@@ -41,7 +41,7 @@
         <hk2.version>2.6.1</hk2.version>
         <ipaddress.version>5.5.1</ipaddress.version>
         <jackson.version>2.19.0</jackson.version>
-        <jackson-databind.version>2.19.0</jackson-databind.version>
+        <jackson-databind.version>2.21.5</jackson-databind.version>
         <jersey.version>2.46</jersey.version>
         <junit.version>5.12.2</junit.version>
         <junit4.version>4.13.2</junit4.version>
