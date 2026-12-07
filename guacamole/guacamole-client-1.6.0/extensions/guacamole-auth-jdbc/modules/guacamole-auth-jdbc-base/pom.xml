@@ -36,6 +36,19 @@
         <relativePath>../../</relativePath>
     </parent>
 
+    <dependencyManagement>
+        <dependencies>
+
+            <!-- Jackson (transitive via guacamole-ext) - patched version -->
+            <dependency>
+                <groupId>com.fasterxml.jackson.core</groupId>
+                <artifactId>jackson-databind</artifactId>
+                <version>2.21.8</version>
+            </dependency>
+
+        </dependencies>
+    </dependencyManagement>
+
     <dependencies>
 
         <!-- Java servlet API -->
