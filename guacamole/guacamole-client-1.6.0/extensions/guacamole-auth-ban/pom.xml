@@ -37,6 +37,12 @@
         <relativePath>../</relativePath>
     </parent>
 
+    <properties>
+        <!-- Override inherited Jackson versions to pick up security fixes -->
+        <jackson.version>2.21</jackson.version>
+        <jackson-databind.version>2.21.8</jackson-databind.version>
+    </properties>
+
     <dependencies>
 
         <!-- Java servlet API -->
