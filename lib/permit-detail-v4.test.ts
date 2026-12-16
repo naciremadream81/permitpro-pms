@@ -164,3 +164,19 @@ describe('override keys are blocker-specific (no carry-over)', () => {
     assert.match(assign, /alreadyPastReview/)
   })
 })
+
+describe('codex review follow-ups', () => {
+  it('a failed inspection stays loggable for reinspection', () => {
+    const rows = [
+      { id: 'a', result: 'PASS', sortOrder: 0 },
+      { id: 'b', result: 'FAIL', sortOrder: 1 },
+    ]
+    assert.equal(nextInspection(rows)?.id, 'b')
+  })
+  it('readiness counts unresolved comments on reopened (resubmitted) reviews', () => {
+    const source = fs.readFileSync(path.join(process.cwd(), 'lib/readiness-engine.ts'), 'utf8')
+    const block = source.slice(source.indexOf('reviewAssignments: {'), source.indexOf('readinessOverrides: {'))
+    assert.doesNotMatch(block, /status:\s*'SENT_BACK'/)
+    assert.match(block, /isResolved: false/)
+  })
+})

@@ -47,7 +47,7 @@ type DialogState =
   | { kind: 'waive'; item: WorkspaceChecklistItem }
   | { kind: 'send_back' }
   | { kind: 'assign' }
-  | { kind: 'inspection' }
+  | { kind: 'inspection'; inspectionId?: string }
   | null
 
 interface ApiFailure {
@@ -486,8 +486,10 @@ export function PermitWorkspace({
               <InspectionsTab
                 inspections={data.inspections}
                 canSeed={canEditPackage && stage === 'issued'}
+                canLog={canEditPackage}
                 seeding={seeding}
                 onSeed={() => void seedInspections()}
+                onLog={(n) => setDialog({ kind: 'inspection', inspectionId: n.id })}
               />
             )}
             {tab === 'checklist' && (
@@ -628,6 +630,7 @@ export function PermitWorkspace({
       {dialog?.kind === 'inspection' && (
         <InspectionDialog
           data={data}
+          inspectionId={dialog.inspectionId}
           onClose={() => setDialog(null)}
           uploadPhoto={(file, type) =>
             uploadDocument({ file, category: 'Inspection', notes: `Inspection photo: ${type}`, isRequired: false })
@@ -706,11 +709,14 @@ function AssignReviewerDialog({
 
 function InspectionDialog({
   data,
+  inspectionId,
   onClose,
   uploadPhoto,
   onConfirm,
 }: {
   data: WorkspaceData
+  /** Row action target; defaults to the next open inspection */
+  inspectionId?: string
   onClose: () => void
   uploadPhoto: (file: File, type: string) => Promise<{ id: string } | string>
   onConfirm: (
@@ -718,7 +724,8 @@ function InspectionDialog({
     body: { result: string; notes: string | null; inspector: string | null; photoDocumentIds: string[] }
   ) => Promise<string | null>
 }) {
-  const target = nextOpenInspection(data.inspections)
+  const target =
+    (inspectionId && data.inspections.find((i) => i.id === inspectionId)) || nextOpenInspection(data.inspections)
   const [result, setResult] = useState<'PASS' | 'PARTIAL' | 'FAIL'>('PASS')
   const [notes, setNotes] = useState('')
   const [inspector, setInspector] = useState(target?.inspector ?? '')

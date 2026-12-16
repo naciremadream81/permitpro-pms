@@ -98,13 +98,17 @@ export function ReviewTab({
 export function InspectionsTab({
   inspections,
   canSeed,
+  canLog,
   seeding,
   onSeed,
+  onLog,
 }: {
   inspections: WorkspaceInspection[]
   canSeed: boolean
+  canLog: boolean
   seeding: boolean
   onSeed: () => void
+  onLog: (inspection: WorkspaceInspection) => void
 }) {
   const passed = inspections.filter((i) => i.result === 'PASS').length
   return (
@@ -148,7 +152,18 @@ export function InspectionsTab({
                       </span>
                     )}
                   </div>
-                  <Tag tone={result.tone}>{result.label}</Tag>
+                  <div className="flex flex-col items-end gap-2">
+                    <Tag tone={result.tone}>{result.label}</Tag>
+                    {canLog && n.result !== 'PASS' && (
+                      <button
+                        type="button"
+                        onClick={() => onLog(n)}
+                        className="px-1 font-heading text-[13px] font-semibold text-accent hover:bg-steel-100 max-[899px]:min-h-11"
+                      >
+                        {n.result === 'FAIL' || n.result === 'PARTIAL' ? 'Log reinspection' : 'Log result'}
+                      </button>
+                    )}
+                  </div>
                 </li>
               )
             })}

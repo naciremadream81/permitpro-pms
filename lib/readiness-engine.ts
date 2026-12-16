@@ -150,10 +150,10 @@ export async function evaluateReadiness(
           },
         },
       },
-      // All SENT_BACK cycles — not just the latest. Unresolved comments on an
-      // older send-back must still block ReadyToSubmit after a later cycle.
+      // Every review cycle — not just the latest, and not only SENT_BACK ones.
+      // Resubmitting reopens a sent-back assignment (ASSIGNED), and its
+      // unresolved comments must still block Approve / ReadyToSubmit.
       reviewAssignments: {
-        where: { status: 'SENT_BACK' },
         include: {
           comments: {
             where: { isResolved: false },

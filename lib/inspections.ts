@@ -28,7 +28,7 @@ export function computeLapsesAt(
   return new Date(latest + permitLifeDays * DAY_MS)
 }
 
-/** The inspection "Log inspection" targets: next scheduled, else first unscheduled. */
+/** The inspection "Log inspection" targets: next scheduled, else first unscheduled, else a failed/partial reinspection. */
 export function nextInspection<T extends { result: string; sortOrder: number }>(
   inspections: T[]
 ): T | null {
@@ -36,6 +36,7 @@ export function nextInspection<T extends { result: string; sortOrder: number }>(
   return (
     sorted.find((i) => i.result === 'SCHEDULED') ??
     sorted.find((i) => i.result === 'NOT_SCHEDULED') ??
+    sorted.find((i) => i.result === 'FAIL' || i.result === 'PARTIAL') ??
     null
   )
 }

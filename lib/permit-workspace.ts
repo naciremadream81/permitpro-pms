@@ -613,7 +613,11 @@ export function railModel(data: WorkspaceData, stage: WorkspaceStage): RailModel
       } else {
         const next = nextOpenInspection(data.inspections)
         rail.primary = canLog ? { label: 'Log inspection', action: 'log_inspection', enabled: !!next } : null
-        rail.hint = next ? `Logs the result for ${next.type}.` : 'All inspections logged.'
+        rail.hint = next
+          ? next.result === 'FAIL' || next.result === 'PARTIAL'
+            ? `Logs the reinspection for ${next.type}.`
+            : `Logs the result for ${next.type}.`
+          : 'All inspections passed.'
       }
       if (canLog && permit.billingStatus === 'NotSent') {
         rail.secondary = { label: 'Send to billing', action: 'send_to_billing' }
@@ -627,11 +631,16 @@ export function railModel(data: WorkspaceData, stage: WorkspaceStage): RailModel
   }
 }
 
+/**
+ * The inspection "Log inspection" targets: next scheduled, else first
+ * unscheduled, else the first failed/partial one awaiting reinspection.
+ */
 export function nextOpenInspection(inspections: WorkspaceInspection[]): WorkspaceInspection | null {
   const sorted = [...inspections].sort((a, b) => a.sortOrder - b.sortOrder)
   return (
     sorted.find((i) => i.result === 'SCHEDULED') ??
     sorted.find((i) => i.result === 'NOT_SCHEDULED') ??
+    sorted.find((i) => i.result === 'FAIL' || i.result === 'PARTIAL') ??
     null
   )
 }

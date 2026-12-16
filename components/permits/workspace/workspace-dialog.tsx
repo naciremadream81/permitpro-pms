@@ -25,6 +25,12 @@ export function WorkspaceDialog({
 }) {
   const titleId = useId()
   const panelRef = useRef<HTMLDivElement>(null)
+  // Callers often pass an inline onClose; keep it in a ref so the focus
+  // effect runs once per open, not on every keystroke in the dialog.
+  const onCloseRef = useRef(onClose)
+  useEffect(() => {
+    onCloseRef.current = onClose
+  }, [onClose])
 
   useEffect(() => {
     const previous = document.activeElement as HTMLElement | null
@@ -33,14 +39,14 @@ export function WorkspaceDialog({
     )
     first?.focus()
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
+      if (e.key === 'Escape') onCloseRef.current()
     }
     document.addEventListener('keydown', onKey)
     return () => {
       document.removeEventListener('keydown', onKey)
       previous?.focus?.()
     }
-  }, [onClose])
+  }, [])
 
   return (
     <div
