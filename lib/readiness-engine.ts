@@ -82,6 +82,9 @@ export interface ReadinessResult {
   overridden: OverriddenBlocker[]
   warnings: ReadinessWarning[]
   checklistPct: number
+  /** Mandatory (gate) requirements complete / total — the basis of checklistPct */
+  mandatoryDone: number
+  mandatoryTotal: number
 }
 
 /** Blocker types an admin may not override: the package data must be fixed. */
@@ -468,6 +471,8 @@ export async function evaluateReadiness(packageId: string): Promise<ReadinessRes
     overridden,
     warnings,
     checklistPct,
+    mandatoryDone: completedRequired,
+    mandatoryTotal: totalRequired,
   }
 }
 

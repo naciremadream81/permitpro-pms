@@ -18,7 +18,10 @@
     "db:studio": "prisma studio"
   },
   "dependencies": {
+    "@fontsource/barlow": "^5.3.1",
+    "@fontsource/barlow-condensed": "^5.3.1",
     "@hookform/resolvers": "^5.2.2",
+    "@prisma/adapter-better-sqlite3": "7.10.0",
     "@prisma/client": "7.10.0",
     "@types/archiver": "^8.0.0",
     "@types/better-sqlite3": "^7.6.13",
@@ -37,8 +40,7 @@
     "react-dom": "^19.3.0",
     "react-hook-form": "^7.86.0",
     "tailwind-merge": "^3.4.0",
-    "zod": "^4.6.2",
-    "@prisma/adapter-better-sqlite3": "7.10.0"
+    "zod": "^4.6.2"
   },
   "overrides": {
     "glob@<10.5.0 >=10.0.0": "10.5.0",

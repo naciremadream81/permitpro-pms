@@ -70,6 +70,8 @@ describe('readiness overrides and approve', () => {
       overridden: [],
       warnings: [],
       checklistPct: 50,
+      mandatoryDone: 1,
+      mandatoryTotal: 2,
       blockers: [
         { ...base, key: 'item:1', type: 'UNVERIFIED_REQUIRED_DOCUMENT', autoVerifiable: true },
         { ...base, key: 'item:2', type: 'UNVERIFIED_REQUIRED_DOCUMENT', autoVerifiable: false },
@@ -112,5 +114,28 @@ describe('permissions', () => {
     assert.equal(can('coordinator', 'waive_item', 'checklist'), false)
     assert.equal(can('coordinator', 'override_readiness', 'checklist'), false)
     assert.equal(can('admin', 'override_readiness', 'checklist'), true)
+  })
+})
+
+describe('permit workspace stage + rail', async () => {
+  const { deriveStage, defaultTab } = await import('./permit-workspace')
+  const a = (status: string, assignedAt = '2026-03-01T00:00:00Z') => ({ status, assignedAt })
+  it('derives stage from status, internal stage and review assignments', () => {
+    assert.equal(deriveStage({ status: 'New', internalStage: 'Assembling', assignments: [] }), 'assembling')
+    assert.equal(deriveStage({ status: 'New', internalStage: 'InProgress', assignments: [a('ASSIGNED')] }), 'in_review')
+    assert.equal(
+      deriveStage({ status: 'New', internalStage: 'InProgress', assignments: [a('SENT_BACK', '2026-03-05T00:00:00Z'), a('APPROVED')] }),
+      'sent_back'
+    )
+    assert.equal(deriveStage({ status: 'New', internalStage: 'ReadyToSubmit', assignments: [a('APPROVED')] }), 'ready')
+    assert.equal(deriveStage({ status: 'Submitted', internalStage: 'WaitingOnCounty', assignments: [] }), 'submitted')
+    assert.equal(deriveStage({ status: 'Issued', internalStage: null, assignments: [] }), 'issued')
+    assert.equal(deriveStage({ status: 'Canceled', internalStage: null, assignments: [] }), 'closed')
+  })
+  it('opens the tab each role needs first', () => {
+    assert.equal(defaultTab('in_review', 'reviewer'), 'review')
+    assert.equal(defaultTab('in_review', 'coordinator'), 'checklist')
+    assert.equal(defaultTab('issued', 'coordinator'), 'inspections')
+    assert.equal(defaultTab('submitted', 'admin'), 'overview')
   })
 })

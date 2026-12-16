@@ -12,20 +12,21 @@ export function Button({
   size = 'md',
   ...props
 }: ButtonProps) {
+  // Industry buttons: Barlow Condensed 600, square, hairline frame
   const baseStyles =
-    'inline-flex items-center justify-center font-medium tracking-[0.01em] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] disabled:opacity-50 disabled:pointer-events-none'
+    'inline-flex items-center justify-center border font-heading font-semibold leading-[1.2] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] disabled:cursor-not-allowed disabled:opacity-45'
 
   const variants = {
-    default: 'bg-accent text-accent-foreground hover:bg-accent-hover shadow-sm',
-    outline: 'border border-border bg-surface text-ink hover:bg-surface-inset shadow-sm',
-    ghost: 'text-ink hover:bg-surface-inset',
-    destructive: 'bg-destructive text-destructive-foreground hover:opacity-90 shadow-sm',
+    default: 'border-accent bg-accent text-accent-foreground hover:bg-steel-600 active:bg-steel-700',
+    outline: 'border-border bg-transparent text-ink hover:bg-[var(--band-hover)]',
+    ghost: 'border-transparent text-accent hover:bg-steel-100',
+    destructive: 'border-destructive bg-destructive text-destructive-foreground hover:opacity-90',
   }
 
   const sizes = {
-    sm: 'h-8 gap-1.5 rounded-[var(--radius-sm)] px-3 text-[12px]',
-    md: 'h-9 gap-2 rounded-[var(--radius-md)] px-4 text-[13px]',
-    lg: 'h-10 gap-2 rounded-[var(--radius-md)] px-5 text-[14px]',
+    sm: 'h-8 gap-1.5 px-3 text-[13px]',
+    md: 'h-9 gap-2 px-4 text-[14px]',
+    lg: 'h-[42px] gap-2 px-5 text-[15px]',
   }
 
   return (

@@ -30,6 +30,7 @@ export const mainNav: NavItem[] = [
 export const adminNav: NavItem[] = [
   { name: 'Counties', href: '/admin/counties', icon: Flag },
   { name: 'Jurisdictions', href: '/admin/jurisdictions', icon: MapPin },
+  { name: 'Reviewers & inspections', href: '/settings/jurisdictions', icon: MapPin },
   { name: 'Export Profiles', href: '/admin/export-profiles', icon: Package },
   { name: 'Settings', href: '/settings', icon: Settings },
 ]

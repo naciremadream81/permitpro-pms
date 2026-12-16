@@ -3,109 +3,154 @@
 @tailwind utilities;
 
 :root {
-  /* Precision Slate — UI/UX Pro Max: Swiss Modernism 2.0 + B2B Service palette
-     Cool off-white field, dark slate nav, sky-blue focus accent.
-     Court colors semantic ownership signal; always solid + white text (WCAG AA). */
-  --canvas: #f8fafc;
-  --surface: #ffffff;
-  --surface-inset: #f1f5f9;
-  --ink: #0f172a;
-  --muted: #64748b;
-  --border: #e2e8f0;
-  --accent: #0f172a;
-  --accent-hover: #1e293b;
-  --accent-foreground: #f8fafc;
-  --accent-muted: #f1f5f9;
-  --focus-ring: #0369a1;
-  --destructive: #b91c1c;
-  --destructive-foreground: #fef2f2;
-  --warning: #b45309;
-  --warning-foreground: #fffbeb;
-  --review: #6d28d9;
-  --review-foreground: #f5f3ff;
-  --success: #15803d;
-  --success-foreground: #f0fdf4;
+  /* Industry — design handoff docs/design-handoff/_ds (Industry styles.css).
+     Mono steel-and-graphite palette, square geometry, hairline frames.
+     Signals are carried by icons (✕ blocker, ▲ warning, ✓ satisfied) as well as
+     tone, so the palette can stay mono. Destructive keeps a red for errors.
+     Legacy token names are kept so every existing screen re-skins in place. */
 
-  /* Status chip tokens — solid fills, near-white foregrounds (WCAG AA) */
-  --status-neutral: #475569;
-  --status-neutral-foreground: #f8fafc;
-  --status-info: #0369a1;
-  --status-info-foreground: #f0f9ff;
-  --status-warning: #b45309;
-  --status-warning-foreground: #fffbeb;
-  --status-success: #15803d;
-  --status-success-foreground: #f0fdf4;
-  --status-danger: #b91c1c;
-  --status-danger-foreground: #fef2f2;
-  --status-review: #6d28d9;
-  --status-review-foreground: #f5f3ff;
+  /* Industry ramps */
+  --ind-neutral-100: #f5f5f8;
+  --ind-neutral-200: #e7e7ea;
+  --ind-neutral-300: #d4d4d7;
+  --ind-neutral-400: #b7b7ba;
+  --ind-neutral-500: #98989b;
+  --ind-neutral-600: #7a7a7d;
+  --ind-neutral-700: #5d5d60;
+  --ind-neutral-800: #424244;
+  --ind-neutral-900: #2b2b2d;
+  --steel-100: #eef6ff;
+  --steel-200: #d6ebff;
+  --steel-300: #b5d9fd;
+  --steel-400: #94bce3;
+  --steel-500: #749dc4;
+  --steel-600: #597ea3;
+  --steel-700: #416180;
+  --steel-800: #2c455d;
+  --steel-900: #1d2d3d;
 
-  /* Band (topbar) */
-  --band: #0f172a;
-  --band-foreground: #f1f5f9;
-  --band-dim: #94a3b8;
+  --canvas: #f2f2f3;
+  --surface: #f2f2f3;
+  --surface-inset: #e9e9ea;
+  --ink: #1d1f20;
+  --muted: #5d5d60;
+  --border: color-mix(in srgb, #1d1f20 16%, transparent);
+  --accent: #5980a6;
+  --accent-hover: #416180;
+  --accent-foreground: #f2f2f3;
+  --accent-muted: #eef6ff;
+  --focus-ring: #5980a6;
+  --destructive: #a8322d;
+  --destructive-foreground: #fdf2f1;
+  --warning: #416180;
+  --warning-foreground: #f2f2f3;
+  --review: #416180;
+  --review-foreground: #f2f2f3;
+  --success: #2c455d;
+  --success-foreground: #f2f2f3;
 
-  /* Ball-in-court ownership colors — lib/court.ts */
+  /* Status chips — Industry tags: light fills with dark text, solid for "sent back" */
+  --status-neutral: #e7e7ea;
+  --status-neutral-foreground: #2b2b2d;
+  --status-info: #eef6ff;
+  --status-info-foreground: #2c455d;
+  --status-warning: #d4d4d7;
+  --status-warning-foreground: #2b2b2d;
+  --status-success: #d6ebff;
+  --status-success-foreground: #1d2d3d;
+  --status-danger: #1d2d3d;
+  --status-danger-foreground: #f2f2f3;
+  --status-review: #416180;
+  --status-review-foreground: #f2f2f3;
+
+  /* Band (topbar) — Industry nav sits on the canvas */
+  --band: #f2f2f3;
+  --band-foreground: #1d1f20;
+  --band-dim: #5d5d60;
+  --band-rule: color-mix(in srgb, #1d1f20 16%, transparent);
+  --band-hover: color-mix(in srgb, #1d1f20 7%, transparent);
+
+  /* Ball-in-court ownership colors — lib/court.ts (semantic, kept in color) */
   --court-us: #b91c1c;
   --court-county: #0369a1;
   --court-contractor: #b45309;
   --court-field: #15803d;
   --court-closed: #475569;
-  --urgent: #dc2626;
+  --urgent: #2c455d;
 
   --background: var(--canvas);
   --foreground: var(--ink);
 
-  /* Swiss modernism: subtle radius (not 0, not bubbly) */
-  --radius-sm: 4px;
-  --radius-md: 6px;
-  --radius-lg: 8px;
+  /* Self-hosted via @fontsource (imported in app/layout.tsx) */
+  --font-heading: 'Barlow Condensed', system-ui, sans-serif;
+  --font-body: 'Barlow', system-ui, sans-serif;
+
+  /* Industry: everything square */
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
 }
 
+/* Industry ships no dark set; this is a graphite inversion of the same ramps
+   so the existing theme toggle keeps working. */
 .dark {
-  --canvas: #0f172a;
-  --surface: #1e293b;
-  --surface-inset: #162032;
-  --ink: #f1f5f9;
-  --muted: #94a3b8;
-  --border: #334155;
-  --accent: #38bdf8;
-  --accent-hover: #7dd3fc;
-  --accent-foreground: #0c1929;
-  --accent-muted: #0f2a40;
-  --focus-ring: #38bdf8;
-  --destructive: #f87171;
-  --destructive-foreground: #1c0505;
-  --warning: #fbbf24;
-  --warning-foreground: #1c1204;
-  --review: #a78bfa;
-  --review-foreground: #150d2a;
-  --success: #4ade80;
-  --success-foreground: #052012;
+  --canvas: #18191a;
+  --surface: #18191a;
+  --surface-inset: #222426;
+  --ink: #e7e7ea;
+  --muted: #a5a5a8;
+  --border: color-mix(in srgb, #e7e7ea 18%, transparent);
+  --accent: #94bce3;
+  --accent-hover: #b5d9fd;
+  --accent-foreground: #1d2d3d;
+  --accent-muted: #1d2d3d;
+  --focus-ring: #94bce3;
+  --destructive: #f19a94;
+  --destructive-foreground: #2a0d0b;
+  --warning: #94bce3;
+  --warning-foreground: #1d2d3d;
+  --review: #94bce3;
+  --review-foreground: #1d2d3d;
+  --success: #b5d9fd;
+  --success-foreground: #1d2d3d;
 
-  --status-neutral: #64748b;
-  --status-neutral-foreground: #f1f5f9;
-  --status-info: #0ea5e9;
-  --status-info-foreground: #030f1f;
-  --status-warning: #f59e0b;
-  --status-warning-foreground: #1c1000;
-  --status-success: #22c55e;
-  --status-success-foreground: #031209;
-  --status-danger: #ef4444;
-  --status-danger-foreground: #1c0202;
-  --status-review: #8b5cf6;
-  --status-review-foreground: #100620;
+  --status-neutral: #2b2b2d;
+  --status-neutral-foreground: #e7e7ea;
+  --status-info: #1d2d3d;
+  --status-info-foreground: #d6ebff;
+  --status-warning: #424244;
+  --status-warning-foreground: #e7e7ea;
+  --status-success: #2c455d;
+  --status-success-foreground: #eef6ff;
+  --status-danger: #d6ebff;
+  --status-danger-foreground: #1d2d3d;
+  --status-review: #749dc4;
+  --status-review-foreground: #18191a;
 
-  --band: #020617;
-  --band-foreground: #e2e8f0;
-  --band-dim: #64748b;
+  --band: #18191a;
+  --band-foreground: #e7e7ea;
+  --band-dim: #a5a5a8;
+  --band-rule: color-mix(in srgb, #e7e7ea 18%, transparent);
+  --band-hover: color-mix(in srgb, #e7e7ea 9%, transparent);
 
   --court-us: #ef4444;
   --court-county: #0ea5e9;
   --court-contractor: #f59e0b;
   --court-field: #22c55e;
   --court-closed: #64748b;
-  --urgent: #f87171;
+  --urgent: #b5d9fd;
+
+  --ind-neutral-100: #222426;
+  --ind-neutral-200: #2b2b2d;
+  --ind-neutral-300: #424244;
+  --ind-neutral-600: #98989b;
+  --ind-neutral-700: #a5a5a8;
+  --steel-100: #1d2d3d;
+  --steel-200: #2c455d;
+  --steel-600: #94bce3;
+  --steel-700: #b5d9fd;
+  --steel-800: #d6ebff;
+  --steel-900: #eef6ff;
 
   --background: var(--canvas);
   --foreground: var(--ink);
@@ -114,7 +159,9 @@
 body {
   color: var(--ink);
   background: var(--canvas);
-  font-family: var(--font-jakarta), system-ui, sans-serif;
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.55;
   font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -137,6 +184,13 @@ body {
   }
 }
 
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.12;
+}
+
 input::placeholder,
 textarea::placeholder {
   color: var(--muted);
@@ -147,9 +201,8 @@ textarea::placeholder {
     @apply block w-full border px-3 py-2 text-sm transition-colors;
     border-radius: var(--radius-md);
     border-color: var(--border);
-    background-color: var(--surface);
+    background-color: var(--surface-inset);
     color: var(--ink);
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
   }
 
   .pp-input:focus-visible {
@@ -177,35 +230,118 @@ textarea::placeholder {
 
   /* Topbar navigation link */
   .pp-band-link {
-    @apply relative text-[13px] font-medium no-underline py-1 transition-colors;
-    color: var(--band-dim);
-    letter-spacing: 0.01em;
+    @apply relative whitespace-nowrap text-[14px] font-medium no-underline py-1 transition-colors;
+    color: var(--band-foreground);
   }
   .pp-band-link::after {
     content: '';
     position: absolute;
     left: 0;
     right: 0;
-    bottom: -14px;
+    bottom: -10px;
     height: 2px;
-    background: var(--band-foreground);
+    background: var(--accent);
     opacity: 0;
     transition: opacity 150ms ease;
   }
   .pp-band-link:hover {
-    color: var(--band-foreground);
+    color: var(--accent);
   }
   .pp-band-link.active {
-    color: var(--band-foreground);
+    color: var(--accent);
     font-weight: 600;
   }
   .pp-band-link.active::after {
     opacity: 1;
   }
   .pp-band-link:focus-visible {
-    outline: 2px solid var(--band-foreground);
+    outline: 2px solid var(--focus-ring);
     outline-offset: 3px;
-    border-radius: 3px;
+  }
+}
+
+@layer components {
+  /* ── Industry blueprint frame: hairline box with + registration marks ──
+     Use <BlueprintFrame> (components/ui/blueprint.tsx) to render the corners. */
+  .pp-blueprint {
+    position: relative;
+    border: 1px solid var(--border);
+  }
+  .pp-corner {
+    position: absolute;
+    width: 11px;
+    height: 11px;
+    pointer-events: none;
+    color: color-mix(in srgb, var(--ink) 55%, transparent);
+  }
+  .pp-corner::before,
+  .pp-corner::after {
+    content: '';
+    position: absolute;
+    background: currentColor;
+  }
+  .pp-corner::before { left: 5px; top: 0; width: 1px; height: 100%; }
+  .pp-corner::after { top: 5px; left: 0; width: 100%; height: 1px; }
+  .pp-corner-tl { top: -6px; left: -6px; }
+  .pp-corner-tr { top: -6px; right: -6px; }
+  .pp-corner-bl { bottom: -6px; left: -6px; }
+  .pp-corner-br { bottom: -6px; right: -6px; }
+
+  /* Industry tags */
+  .pp-tag {
+    @apply inline-flex items-center whitespace-nowrap;
+    font-size: 11px;
+    letter-spacing: 0.02em;
+    line-height: 1.3;
+    padding: 3px 10px;
+  }
+  .pp-tag-neutral { background: var(--ind-neutral-100); color: var(--ind-neutral-800); }
+  .pp-tag-accent { background: var(--steel-100); color: var(--steel-800); }
+  .pp-tag-outline { border: 1px solid var(--accent); color: var(--accent); padding: 2px 9px; }
+  .pp-tag-solid { background: var(--steel-900); color: var(--canvas); }
+  .dark .pp-tag-neutral { background: var(--ind-neutral-200); color: var(--ink); }
+
+  /* Outlined requirement marks (REQUIRED / BLOCKS GATE) */
+  .pp-mark {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 1px 8px;
+    border: 1px solid var(--ind-neutral-600);
+    color: var(--ind-neutral-700);
+  }
+  .pp-mark-gate { border-color: var(--steel-700); color: var(--steel-700); }
+
+  .pp-kicker {
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--steel-700);
+  }
+
+  /* Industry progress: square bar, steel fill on neutral-300 track */
+  .pp-progress {
+    height: 8px;
+    background: var(--ind-neutral-300);
+    overflow: hidden;
+  }
+  .pp-progress > span {
+    display: block;
+    height: 100%;
+    background: var(--accent);
+    transition: width 0.3s;
+  }
+}
+
+/* Permit workspace pins an action bar to the bottom below 900px; lift the
+   floating assistant above it so the two never overlap. */
+@media (max-width: 899px) {
+  body:has([data-mobile-action-bar]) .pp-assistant-fab {
+    bottom: calc(var(--pp-action-bar-h, 132px) + 12px);
+  }
+  body:has([data-mobile-action-bar]) .pp-assistant-panel {
+    bottom: calc(var(--pp-action-bar-h, 132px) + 72px);
   }
 }
 
@@ -213,12 +349,10 @@ textarea::placeholder {
   .text-balance {
     text-wrap: balance;
   }
-  /* Subtle card elevation — replaces flat 0-shadow system */
-  .shadow-card {
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 1px 4px rgba(0, 0, 0, 0.06);
-  }
+  /* Industry: no surface elevation — frames are hairlines */
+  .shadow-card,
   .shadow-card-md {
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.06), 0 4px 8px rgba(0, 0, 0, 0.06);
+    box-shadow: none;
   }
 }
 
