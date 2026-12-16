@@ -140,17 +140,21 @@ export async function POST(request: NextRequest, props: { params: Promise<{ id: 
     // Issue: stamp issuedAt, seed required inspections from the jurisdiction
     // list and start the lapse clock.
     if (validatedData.status === 'Issued' || validatedData.status === 'Inspections') {
-      const seeded = await onPermitIssued(permitPackage.id)
-      if (seeded > 0) {
-        await prisma.activityLog.create({
-          data: {
-            permitPackageId: permitPackage.id,
-            userId: session.user.id,
-            activityType: 'InspectionsSeeded',
-            description: `${seeded} required inspection(s) added from the jurisdiction list`,
-          },
-        })
-      }
+      // One transaction (plus the unique (packageId, sortOrder) index) so two
+      // concurrent issue requests can't seed the list twice.
+      await prisma.$transaction(async (tx) => {
+        const seeded = await onPermitIssued(permitPackage.id, tx)
+        if (seeded > 0) {
+          await tx.activityLog.create({
+            data: {
+              permitPackageId: permitPackage.id,
+              userId: session.user.id,
+              activityType: 'InspectionsSeeded',
+              description: `${seeded} required inspection(s) added from the jurisdiction list`,
+            },
+          })
+        }
+      })
     }
 
     if (validatedData.status === 'Approved') {

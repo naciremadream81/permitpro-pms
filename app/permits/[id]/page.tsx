@@ -85,10 +85,6 @@ async function loadWorkspace(id: string): Promise<Omit<WorkspaceData, 'viewer'> 
         orderBy: { assignedAt: 'desc' },
       },
       inspections: { orderBy: { sortOrder: 'asc' } },
-      readinessOverrides: {
-        where: { revokedAt: null, checklistItemId: { not: null } },
-        include: { createdBy: { select: { name: true } } },
-      },
       _count: { select: { activityLogs: true } },
     },
   })
@@ -111,7 +107,10 @@ async function loadWorkspace(id: string): Promise<Omit<WorkspaceData, 'viewer'> 
   const itemByDoc = new Map(
     permit.checklistItems.filter((i) => i.documentId).map((i) => [i.documentId!, i.requirement.documentName])
   )
-  const overrideByItem = new Map(permit.readinessOverrides.map((o) => [o.checklistItemId!, o]))
+  // Only overrides the engine actually applied to a current blocker
+  const overrideByItem = new Map(
+    readiness.overridden.filter((o) => o.checklistItemId).map((o) => [o.checklistItemId!, o])
+  )
 
   return {
     permit: {
@@ -168,7 +167,7 @@ async function loadWorkspace(id: string): Promise<Omit<WorkspaceData, 'viewer'> 
             : null,
         override: override
           ? {
-              id: override.id,
+              id: override.overrideId,
               reason: override.reason,
               byName: override.createdBy.name,
               at: override.createdAt.toISOString(),

@@ -113,11 +113,14 @@ const LICENSE_EXPIRY_WARN_DAYS = 30
  * @param packageId   The package to evaluate
  * @returns           ReadinessResult with blockers and warnings
  */
-export async function evaluateReadiness(packageId: string): Promise<ReadinessResult> {
+export async function evaluateReadiness(
+  packageId: string,
+  db: Pick<typeof prisma, 'permitPackage' | 'requirement'> = prisma
+): Promise<ReadinessResult> {
   const blockers: BlockerInput[] = []
   const warnings: ReadinessWarning[] = []
 
-  const pkg = await prisma.permitPackage.findUnique({
+  const pkg = await db.permitPackage.findUnique({
     where: { id: packageId },
     include: {
       contractor: {
@@ -192,7 +195,7 @@ export async function evaluateReadiness(packageId: string): Promise<ReadinessRes
   // - deactivated requirements cannot satisfy readiness via leftover VERIFIED items
   // - newly added mandatory requirements block even if syncChecklist was never run
   const catalogRequirements = pkg.jurisdictionId
-    ? await prisma.requirement.findMany({
+    ? await db.requirement.findMany({
         where: {
           jurisdictionId: { equals: pkg.jurisdictionId },
           isActive: true,
@@ -258,7 +261,7 @@ export async function evaluateReadiness(packageId: string): Promise<ReadinessRes
 
       if (!item) {
         blockers.push({
-          key: `req:${req.id}`,
+          key: `req:${req.id}:MISSING_REQUIRED_DOCUMENT`,
           type: 'MISSING_REQUIRED_DOCUMENT',
           message: `Required document not uploaded: "${req.documentName}"`,
           requirementId: req.id,
@@ -270,7 +273,7 @@ export async function evaluateReadiness(packageId: string): Promise<ReadinessRes
 
       if (item.status === 'PENDING' || !item.document) {
         blockers.push({
-          key: `item:${item.id}`,
+          key: `item:${item.id}:MISSING_REQUIRED_DOCUMENT`,
           type: 'MISSING_REQUIRED_DOCUMENT',
           message: `Required document not uploaded: "${req.documentName}"`,
           checklistItemId: item.id,
@@ -278,7 +281,7 @@ export async function evaluateReadiness(packageId: string): Promise<ReadinessRes
         })
       } else if (item.document.category !== item.requirement.documentCategory) {
         blockers.push({
-          key: `item:${item.id}`,
+          key: `item:${item.id}:WRONG_DOCUMENT_CATEGORY`,
           requirementId: req.id,
           type: 'WRONG_DOCUMENT_CATEGORY',
           message: `Linked document category "${item.document.category}" does not match required "${item.requirement.documentCategory}" for "${req.documentName}".`,
@@ -294,7 +297,7 @@ export async function evaluateReadiness(packageId: string): Promise<ReadinessRes
         item.document.status !== 'Verified'
       ) {
         blockers.push({
-          key: `item:${item.id}`,
+          key: `item:${item.id}:UNVERIFIED_REQUIRED_DOCUMENT`,
           requirementId: req.id,
           type: 'UNVERIFIED_REQUIRED_DOCUMENT',
           message: `Required document not verified: "${req.documentName}"`,
@@ -337,13 +340,13 @@ export async function evaluateReadiness(packageId: string): Promise<ReadinessRes
   // License — vault LICENSE with a future expirationDate is required
   if (!licenseDoc) {
     blockers.push({
-      key: 'contractor:LICENSE:none',
+      key: 'contractor:LICENSE:none:CONTRACTOR_LICENSE_MISSING',
       type: 'CONTRACTOR_LICENSE_MISSING',
       message: 'Contractor license document is required before submission.',
     })
   } else if (!licenseDoc.expirationDate) {
     blockers.push({
-      key: `contractor:LICENSE:${licenseDoc.id}`,
+      key: `contractor:LICENSE:${licenseDoc.id}:CONTRACTOR_LICENSE_MISSING`,
       type: 'CONTRACTOR_LICENSE_MISSING',
       message: 'Contractor license is missing an expiration date.',
       contractorDocumentId: licenseDoc.id,
@@ -352,7 +355,7 @@ export async function evaluateReadiness(packageId: string): Promise<ReadinessRes
     const daysUntilExpiry = daysBetween(now, licenseDoc.expirationDate)
     if (daysUntilExpiry < 0) {
       blockers.push({
-        key: `contractor:LICENSE:${licenseDoc.id}`,
+        key: `contractor:LICENSE:${licenseDoc.id}:CONTRACTOR_LICENSE_EXPIRED`,
         type: 'CONTRACTOR_LICENSE_EXPIRED',
         message: `Contractor license expired ${Math.abs(daysUntilExpiry)} day(s) ago.`,
         contractorDocumentId: licenseDoc.id,
@@ -449,16 +452,22 @@ export async function evaluateReadiness(packageId: string): Promise<ReadinessRes
   }
 
   // ── Checklist percentage ─────────────────────────────────────────────────
+  // Only overrides that matched a current blocker count (keys carry the
+  // blocker type, so an override never carries over to a different blocker).
+  const overriddenKeys = new Set(overridden.map((o) => o.key))
+  const overriddenItemIds = new Set(
+    overridden.map((o) => o.checklistItemId).filter((v): v is string => !!v)
+  )
   const totalRequired = mandatoryCatalog.length
   const completedRequired = mandatoryCatalog.filter((req) => {
     const item = itemsByRequirementId.get(req.id)
-    if (activeOverrides.has(`req:${req.id}`)) return true
+    if (overriddenKeys.has(`req:${req.id}:MISSING_REQUIRED_DOCUMENT`)) return true
     return (
       !!item &&
       (item.status === 'VERIFIED' ||
         item.status === 'WAIVED' ||
         item.status === 'NOT_APPLICABLE' ||
-        activeOverrides.has(`item:${item.id}`))
+        overriddenItemIds.has(item.id))
     )
   }).length
   const checklistPct =
@@ -534,7 +543,7 @@ function checkInsuranceExpiry(opts: {
   if (vaultDoc) {
     if (!vaultDoc.expirationDate) {
       blockers.push({
-        key: `contractor:${docType}:${vaultDoc.id}`,
+        key: `contractor:${docType}:${vaultDoc.id}:CONTRACTOR_INSURANCE_MISSING`,
         type: 'CONTRACTOR_INSURANCE_MISSING',
         message: `Contractor ${label} is missing an expiration date.`,
         contractorDocumentId: vaultDoc.id,
@@ -547,7 +556,7 @@ function checkInsuranceExpiry(opts: {
     expiryDate = legacyDate
   } else {
     blockers.push({
-      key: `contractor:${docType}:none`,
+      key: `contractor:${docType}:none:CONTRACTOR_INSURANCE_MISSING`,
       type: 'CONTRACTOR_INSURANCE_MISSING',
       message: `Contractor ${label} with an expiration date is required before submission.`,
     })
@@ -557,14 +566,14 @@ function checkInsuranceExpiry(opts: {
   const days = daysBetween(now, expiryDate)
   if (days < 0) {
     blockers.push({
-      key: `contractor:${docType}:${contractorDocumentId ?? 'legacy'}`,
+      key: `contractor:${docType}:${contractorDocumentId ?? 'legacy'}:CONTRACTOR_INSURANCE_EXPIRED`,
       type: 'CONTRACTOR_INSURANCE_EXPIRED',
       message: `Contractor ${label} expired ${Math.abs(days)} day(s) ago.`,
       contractorDocumentId,
     })
   } else if (days <= blockWithinDays) {
     blockers.push({
-      key: `contractor:${docType}:${contractorDocumentId ?? 'legacy'}`,
+      key: `contractor:${docType}:${contractorDocumentId ?? 'legacy'}:CONTRACTOR_INSURANCE_EXPIRING_SOON`,
       type: 'CONTRACTOR_INSURANCE_EXPIRING_SOON',
       message: `${label} expires in ${days} day(s) — too soon for submission.`,
       contractorDocumentId,

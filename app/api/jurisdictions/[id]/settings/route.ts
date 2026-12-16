@@ -12,6 +12,7 @@ import { prisma } from '@/lib/prisma'
 import { handleApiError, requirePermission } from '@/lib/api-security'
 import { jurisdictionSettingsSchema } from '@/lib/validations'
 import type { Prisma } from '@prisma/client'
+import { computeLapsesAt } from '@/lib/inspections'
 
 export async function PATCH(request: NextRequest, props: { params: Promise<{ id: string }> }) {
   const params = await props.params
@@ -68,6 +69,25 @@ export async function PATCH(request: NextRequest, props: { params: Promise<{ id:
         data: update,
         include: { inspectionTypes: { orderBy: { sortOrder: 'asc' } } },
       })
+      // A new permit life recomputes the lapse date on issued permits here.
+      if (data.permitLifeDays !== undefined && data.permitLifeDays !== existing.permitLifeDays) {
+        const issued = await tx.permitPackage.findMany({
+          where: { jurisdictionId: params.id, issuedAt: { not: null } },
+          select: { id: true, issuedAt: true, inspections: { where: { result: 'PASS' }, select: { loggedAt: true } } },
+        })
+        for (const pkg of issued) {
+          await tx.permitPackage.update({
+            where: { id: pkg.id },
+            data: {
+              lapsesAt: computeLapsesAt(
+                pkg.issuedAt,
+                pkg.inspections.map((i) => i.loggedAt),
+                data.permitLifeDays
+              ),
+            },
+          })
+        }
+      }
       await tx.jurisdictionAuditLog.create({
         data: {
           jurisdictionId: params.id,

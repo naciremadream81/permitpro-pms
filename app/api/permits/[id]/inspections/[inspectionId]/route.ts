@@ -55,8 +55,12 @@ export async function PATCH(
       }
     }
 
+    // Stamp loggedAt only when the result actually changes, so re-saving a
+    // PASS (e.g. to add photos) doesn't push the lapse clock out.
     const isResultLog =
-      data.result !== undefined && ['PASS', 'PARTIAL', 'FAIL'].includes(data.result)
+      data.result !== undefined &&
+      ['PASS', 'PARTIAL', 'FAIL'].includes(data.result) &&
+      data.result !== inspection.result
     const now = new Date()
 
     const update: Prisma.InspectionUpdateInput = {

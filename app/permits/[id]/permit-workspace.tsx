@@ -127,7 +127,15 @@ export function PermitWorkspace({
   const overdue = overdueLabel(data, stage)
   const openComments = data.comments.filter((c) => !c.isResolved).length
   const passed = data.inspections.filter((i) => i.result === 'PASS').length
-  const gateBlockerKeys = useMemo(() => new Set(readiness.blockers.map((b) => b.key)), [readiness.blockers])
+  const overrideKeys = useMemo(
+    () =>
+      new Map(
+        readiness.blockers
+          .filter((b) => b.checklistItemId && b.overridable)
+          .map((b) => [b.checklistItemId!, b.key] as const)
+      ),
+    [readiness.blockers]
+  )
   const commentsOverride = readiness.overridden.find((o) => o.key === 'open_comments')
   const latestAssignment = data.assignments[0] ?? null
   const showInspectionsTab = stage === 'issued' || data.inspections.length > 0
@@ -291,7 +299,8 @@ export function PermitWorkspace({
       ),
     waive: (item: WorkspaceChecklistItem) => setDialog({ kind: 'waive', item }),
     override: (item: WorkspaceChecklistItem) =>
-      setDialog({ kind: 'override', target: `item:${item.id}`, label: item.requirement.documentName }),
+      overrideKeys.has(item.id) &&
+      setDialog({ kind: 'override', target: overrideKeys.get(item.id)!, label: item.requirement.documentName }),
     regenerate: async () => {
       setRegenerating(true)
       const failure = await call(`/api/permits/${permit.id}/checklist`, { method: 'POST' }, 'Failed to regenerate')
@@ -487,7 +496,7 @@ export function PermitWorkspace({
                 documents={data.documents}
                 role={viewer.role}
                 hasJurisdiction={!!permit.jurisdictionId}
-                gateBlockerKeys={gateBlockerKeys}
+                overrideKeys={overrideKeys}
                 busyItem={busyItem}
                 rowError={rowError}
                 highlight={highlight}

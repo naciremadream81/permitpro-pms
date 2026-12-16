@@ -139,3 +139,28 @@ describe('permit workspace stage + rail', async () => {
     assert.equal(defaultTab('submitted', 'admin'), 'overview')
   })
 })
+
+describe('override keys are blocker-specific (no carry-over)', () => {
+  const source = fs.readFileSync(path.join(process.cwd(), 'lib/readiness-engine.ts'), 'utf8')
+  it('item keys carry the blocker type', () => {
+    assert.match(source, /`item:\$\{item\.id\}:MISSING_REQUIRED_DOCUMENT`/)
+    assert.match(source, /`item:\$\{item\.id\}:UNVERIFIED_REQUIRED_DOCUMENT`/)
+    assert.doesNotMatch(source, /key: `item:\$\{item\.id\}`,/)
+  })
+  it('an expiring-soon override cannot cover an expired policy', () => {
+    assert.match(source, /:CONTRACTOR_INSURANCE_EXPIRING_SOON`/)
+    assert.match(source, /:CONTRACTOR_INSURANCE_EXPIRED`/)
+    assert.match(source, /:CONTRACTOR_LICENSE_EXPIRED`/)
+  })
+  it('approve re-checks readiness inside the verifying transaction', () => {
+    const route = fs.readFileSync(path.join(process.cwd(), 'app/api/permits/[id]/review/route.ts'), 'utf8')
+    assert.match(route, /evaluateReadiness\(params\.id, tx\)/)
+    assert.match(route, /ApproveRecheckError/)
+  })
+  it('admin assign uses the same gate as Send to review', () => {
+    const route = fs.readFileSync(path.join(process.cwd(), 'app/api/permits/[id]/review/route.ts'), 'utf8')
+    const assign = route.slice(route.indexOf('if (body.reviewerId)'), route.indexOf('reviewActionSchema.parse(body)'))
+    assert.match(assign, /!readiness\.canSendToReview && !body\.overrideReadiness/)
+    assert.match(assign, /alreadyPastReview/)
+  })
+})

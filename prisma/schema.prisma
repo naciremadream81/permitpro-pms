@@ -909,6 +909,7 @@ model Inspection {
   createdAt   DateTime         @default(now())
   updatedAt   DateTime         @updatedAt
 
+  @@unique([packageId, sortOrder])
   @@index([packageId])
   @@index([result])
 }

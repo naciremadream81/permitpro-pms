@@ -474,6 +474,8 @@ export function railModel(data: WorkspaceData, stage: WorkspaceStage): RailModel
   const gateCount = readiness.blockers.filter((b) => b.gate).length
   const approveCount = readiness.approveBlockerCount
   const reviewerActs = viewer.role === 'reviewer' || (isAdmin && stage === 'in_review')
+  // The server only lets a reviewer act on their own assignment (admins: any).
+  const ownsReview = isAdmin || active?.reviewer.id === viewer.id
 
   const rail: RailModel = {
     title: 'Next action',
@@ -492,6 +494,9 @@ export function railModel(data: WorkspaceData, stage: WorkspaceStage): RailModel
     if (stage === 'assembling') {
       rail.sub = 'Not sent to review yet.'
       rail.hint = 'It lands in your Review Queue when the coordinator sends it.'
+    } else if (stage === 'in_review' && active && !ownsReview) {
+      rail.sub = `With reviewer ${active.reviewer.name}.`
+      rail.hint = 'Assigned to another reviewer. Nothing for you on this package.'
     } else if (stage === 'in_review' && active) {
       if (active.dueDate) {
         const left = daysBetween(data.now, active.dueDate)

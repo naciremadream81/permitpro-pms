@@ -15,6 +15,13 @@ import { prisma } from '@/lib/prisma'
 import { checklistItemUpdateSchema, checklistItemWaiveSchema } from '@/lib/validations'
 import { syncChecklistItemsForDocumentVerification } from '@/lib/checklist-engine'
 
+async function revokeItemOverrides(packageId: string, itemId: string) {
+  await prisma.readinessOverride.updateMany({
+    where: { packageId, checklistItemId: itemId, revokedAt: null },
+    data: { revokedAt: new Date() },
+  })
+}
+
 // PATCH /api/permits/[id]/checklist/[itemId]
 export async function PATCH(
   request: NextRequest,
@@ -55,6 +62,8 @@ export async function PATCH(
       )
 
       const { status: waiveStatus, waiverReason } = checklistItemWaiveSchema.parse(body)
+      // A waiver replaces any override, so restoring later can't revive it.
+      await revokeItemOverrides(params.id, params.itemId)
 
       const item = await prisma.checklistItem.update({
         where: { id: params.itemId, packageId: params.id },
@@ -218,12 +227,10 @@ export async function PATCH(
             include: itemInclude,
           })
 
-    // A new upload/link supersedes an admin override on this item.
-    if (data.documentId) {
-      await prisma.readinessOverride.updateMany({
-        where: { packageId: params.id, target: `item:${item.id}`, revokedAt: null },
-        data: { revokedAt: new Date() },
-      })
+    // Any document change (new upload/link or unlink) supersedes an admin
+    // override on this item; the next blocker must be judged afresh.
+    if (data.documentId !== undefined) {
+      await revokeItemOverrides(params.id, item.id)
     }
 
     await prisma.activityLog.create({

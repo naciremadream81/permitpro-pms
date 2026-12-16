@@ -116,6 +116,9 @@ CREATE INDEX "ReadinessOverride_packageId_target_idx" ON "ReadinessOverride"("pa
 CREATE INDEX "JurisdictionInspectionType_jurisdictionId_idx" ON "JurisdictionInspectionType"("jurisdictionId");
 
 -- CreateIndex
+CREATE UNIQUE INDEX "Inspection_packageId_sortOrder_key" ON "Inspection"("packageId", "sortOrder");
+
+-- CreateIndex
 CREATE INDEX "Inspection_packageId_idx" ON "Inspection"("packageId");
 
 -- CreateIndex

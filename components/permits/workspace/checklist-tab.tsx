@@ -46,14 +46,14 @@ function primaryAction(
   return { label: 'Upload', kind: 'upload' }
 }
 
-function sideAction(item: WorkspaceChecklistItem, role: ViewerRole, gateBlockerKeys: Set<string>) {
+function sideAction(item: WorkspaceChecklistItem, role: ViewerRole, overrideKeys: Map<string, string>) {
   if (isItemDone(item)) return null
   const optional = !item.requirement.isRequired && !item.requirement.isMandatoryForSubmission
   if (optional) return { label: 'Waive…', kind: 'waive' as const }
   if (role !== 'admin') return null
   // Gate items are overridden (they are readiness blockers); required non-gate
   // items aren't blockers, so an admin waives them instead.
-  if (item.requirement.isMandatoryForSubmission && gateBlockerKeys.has(`item:${item.id}`)) {
+  if (item.requirement.isMandatoryForSubmission && overrideKeys.has(item.id)) {
     return { label: 'Override…', kind: 'override' as const }
   }
   return { label: 'Waive…', kind: 'waive' as const }
@@ -113,7 +113,7 @@ export function ChecklistTab({
   documents,
   role,
   hasJurisdiction,
-  gateBlockerKeys,
+  overrideKeys,
   busyItem,
   rowError,
   highlight,
@@ -124,7 +124,8 @@ export function ChecklistTab({
   documents: WorkspaceDocument[]
   role: ViewerRole
   hasJurisdiction: boolean
-  gateBlockerKeys: Set<string>
+  /** checklistItemId → key of its current overridable readiness blocker */
+  overrideKeys: Map<string, string>
   busyItem: string | null
   rowError: { itemId: string; message: string } | null
   highlight: string | null
@@ -175,7 +176,7 @@ export function ChecklistTab({
   const row = (item: WorkspaceChecklistItem, layout: 'desk' | 'mob') => {
     const status = itemStatus(item)
     const act = primaryAction(item, role)
-    const side = sideAction(item, role, gateBlockerKeys)
+    const side = sideAction(item, role, overrideKeys)
     const busy = busyItem === item.id
     const actionButton =
       act.kind === 'upload' ? (

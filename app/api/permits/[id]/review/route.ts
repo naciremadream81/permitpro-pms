@@ -12,9 +12,29 @@ import { getSession, ForbiddenError } from '@/lib/auth-helpers'
 import { enforce, normalizeRole } from '@/lib/permissions'
 import { prisma } from '@/lib/prisma'
 import { reviewAssignSchema, reviewActionSchema } from '@/lib/validations'
-import { blockersForApprove, evaluateReadiness } from '@/lib/readiness-engine'
+import { blockersForApprove, evaluateReadiness, type ReadinessResult } from '@/lib/readiness-engine'
 import { resolveReviewerForJurisdiction } from '@/lib/review-routing'
 import { syncChecklistItemsForDocumentVerification } from '@/lib/checklist-engine'
+
+class ReviewConflictError extends Error {}
+
+class ApproveRecheckError extends Error {
+  constructor(public result: ReadinessResult) {
+    super('Approve re-check failed')
+  }
+}
+
+/** Packages past internal review can't be sent, resubmitted or assigned again. */
+function alreadyPastReview(permit: { internalStage: string | null; status: string }): string | null {
+  if (
+    permit.internalStage === 'ReadyToSubmit' ||
+    permit.internalStage === 'WaitingOnCounty' ||
+    ['Submitted', 'Issued', 'Inspections', 'FinaledClosed', 'Canceled'].includes(permit.status)
+  ) {
+    return 'Package has already passed review'
+  }
+  return null
+}
 
 export async function GET(_request: NextRequest, props: { params: Promise<{ id: string }> }) {
   const params = await props.params;
@@ -62,13 +82,23 @@ export async function POST(request: NextRequest, props: { params: Promise<{ id: 
 
       const data = reviewAssignSchema.parse(body)
 
-      // Validate readiness before assigning (unless admin overrides)
+      const stageError = alreadyPastReview(permit)
+      if (stageError) return NextResponse.json({ error: stageError }, { status: 409 })
+      const inFlightAssign = await prisma.reviewAssignment.findFirst({
+        where: { packageId: params.id, status: { in: ['ASSIGNED', 'IN_REVIEW'] } },
+      })
+      if (inFlightAssign) {
+        return NextResponse.json({ error: 'Package is already in review' }, { status: 409 })
+      }
+
+      // Same gate as Send to review (unless admin overrides): gate blockers
+      // must be clear; unverified uploads and comments are the reviewer's.
       const readiness = await evaluateReadiness(params.id)
-      if (!readiness.isReady && !body.overrideReadiness) {
+      if (!readiness.canSendToReview && !body.overrideReadiness) {
         return NextResponse.json(
           {
             error: 'Package is not ready for review',
-            blockers: readiness.blockers,
+            blockers: readiness.blockers.filter((b) => b.gate),
             warnings: readiness.warnings,
           },
           { status: 422 }
@@ -128,16 +158,8 @@ export async function POST(request: NextRequest, props: { params: Promise<{ id: 
     if (action === 'send' || action === 'resubmit') {
       enforce(role, 'send_to_review', 'review')
 
-      if (
-        permit.internalStage === 'ReadyToSubmit' ||
-        permit.internalStage === 'WaitingOnCounty' ||
-        ['Submitted', 'Issued', 'Inspections', 'FinaledClosed', 'Canceled'].includes(permit.status)
-      ) {
-        return NextResponse.json(
-          { error: 'Package has already passed review' },
-          { status: 409 }
-        )
-      }
+      const stageError = alreadyPastReview(permit)
+      if (stageError) return NextResponse.json({ error: stageError }, { status: 409 })
 
       const inFlight = await prisma.reviewAssignment.findFirst({
         where: { packageId: params.id, status: { in: ['ASSIGNED', 'IN_REVIEW'] } },
@@ -174,6 +196,10 @@ export async function POST(request: NextRequest, props: { params: Promise<{ id: 
           )
         }
         const reopened = await prisma.$transaction(async (tx) => {
+          const raced = await tx.reviewAssignment.findFirst({
+            where: { packageId: params.id, status: { in: ['ASSIGNED', 'IN_REVIEW'] } },
+          })
+          if (raced) throw new ReviewConflictError('Package is already in review')
           const updated = await tx.reviewAssignment.update({
             where: { id: sentBack.id },
             data: { status: 'ASSIGNED', completedAt: null, startedAt: null },
@@ -210,6 +236,12 @@ export async function POST(request: NextRequest, props: { params: Promise<{ id: 
       }
 
       const created = await prisma.$transaction(async (tx) => {
+        // Re-check inside the write transaction so a double-click can't
+        // create two active reviews (SQLite serializes write transactions).
+        const raced = await tx.reviewAssignment.findFirst({
+          where: { packageId: params.id, status: { in: ['ASSIGNED', 'IN_REVIEW'] } },
+        })
+        if (raced) throw new ReviewConflictError('Package is already in review')
         const assignment = await tx.reviewAssignment.create({
           data: { packageId: params.id, reviewerId: reviewer.id, status: 'ASSIGNED' },
           include: { reviewer: { select: { id: true, name: true, email: true } } },
@@ -314,37 +346,38 @@ export async function POST(request: NextRequest, props: { params: Promise<{ id: 
       const toVerify = readiness.blockers.filter(
         (b) => b.type === 'UNVERIFIED_REQUIRED_DOCUMENT' && b.autoVerifiable && b.documentId
       )
-      const updated = await prisma.$transaction(async (tx) => {
-        for (const blocker of toVerify) {
-          await tx.permitDocument.update({
-            where: { id: blocker.documentId! },
-            data: { isVerified: true, status: 'Verified' },
-          })
-          await syncChecklistItemsForDocumentVerification(blocker.documentId!, true, tx)
-        }
-        return tx.reviewAssignment.update({
-          where: { id: activeAssignment.id },
-          data: { status: 'APPROVED', completedAt: new Date() },
-        })
-      })
-
-      if (toVerify.length > 0) {
-        const recheck = await evaluateReadiness(params.id)
-        if (!recheck.isReady) {
-          await prisma.reviewAssignment.update({
+      // Verify, re-check and approve in one transaction: if the re-check
+      // fails, the document verifications roll back with it.
+      let updated
+      try {
+        updated = await prisma.$transaction(async (tx) => {
+          for (const blocker of toVerify) {
+            await tx.permitDocument.update({
+              where: { id: blocker.documentId! },
+              data: { isVerified: true, status: 'Verified' },
+            })
+            await syncChecklistItemsForDocumentVerification(blocker.documentId!, true, tx)
+          }
+          const recheck = await evaluateReadiness(params.id, tx)
+          if (!recheck.isReady) throw new ApproveRecheckError(recheck)
+          return tx.reviewAssignment.update({
             where: { id: activeAssignment.id },
-            data: { status: 'IN_REVIEW', completedAt: null },
+            data: { status: 'APPROVED', completedAt: new Date() },
           })
+        })
+      } catch (err) {
+        if (err instanceof ApproveRecheckError) {
           return NextResponse.json(
             {
               error: 'Package is no longer ready for submission',
-              blockers: recheck.blockers,
-              warnings: recheck.warnings,
-              checklistPct: recheck.checklistPct,
+              blockers: err.result.blockers,
+              warnings: err.result.warnings,
+              checklistPct: err.result.checklistPct,
             },
             { status: 422 }
           )
         }
+        throw err
       }
 
       await prisma.permitPackage.update({
@@ -407,6 +440,8 @@ export async function POST(request: NextRequest, props: { params: Promise<{ id: 
 
     return NextResponse.json({ error: 'Invalid action' }, { status: 400 })
   } catch (error) {
+    if (error instanceof ReviewConflictError)
+      return NextResponse.json({ error: error.message }, { status: 409 })
     if (error instanceof ForbiddenError)
       return NextResponse.json({ error: error.message }, { status: 403 })
     if (error instanceof Error && error.name === 'ZodError')
