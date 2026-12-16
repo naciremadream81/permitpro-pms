@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<link rel="stylesheet" href="../_ds/industry-6cfd5985-98c0-47a9-9543-2c8213437af6/styles.css">
+<script src="../_ds/industry-6cfd5985-98c0-47a9-9543-2c8213437af6/_ds_bundle.js"></script>
+<style>body{margin:0;background:var(--color-neutral-200)}a{color:var(--color-accent-700)}a:hover{color:var(--color-accent-800)}button{font-family:inherit}</style>
+</helmet>
+<div style="padding:40px 48px 80px;display:flex;flex-direction:column;gap:28px;font-family:var(--font-body);color:var(--color-text);font-variant-numeric:tabular-nums">
+
+<div style="display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center">
+<span style="font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--color-neutral-700)">Mock controls</span>
+<span style="font-size:14px;color:var(--color-neutral-700)">Try it: switch templates and clients, pick a permit for the cover sheet, fill the missing billing contact on Gulf Coast.</span>
+<button class="btn btn-ghost" onClick="{{ reset }}">Reset data</button>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:12px">
+<span style="font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--color-neutral-700)">Staff · desktop 1280</span>
+<div data-screen-label="Document generator" style="width:1280px;min-height:940px;background:var(--color-bg);border:1px solid var(--color-divider);box-shadow:var(--shadow-sm);overflow:hidden">
+<header class="nav" style="padding:14px 32px">
+<span class="nav-brand" style="margin-right:12px">PermitPro</span>
+<nav style="display:flex;gap:22px;flex:1;min-width:0">
+<a href="#">Board</a><a href="#">Permits</a><a href="#">Intake</a><a href="#">Customers</a><a href="#" aria-current="page" style="font-weight:700">Documents</a><a href="#">Review Queue</a><a href="#">Reports</a>
+</nav>
+<div style="width:36px;height:36px;border:1px solid var(--color-accent);color:var(--color-accent-800);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700">AK</div>
+</header>
+
+<div style="display:grid;grid-template-columns:260px minmax(0,1fr) 300px;min-height:880px">
+
+<aside style="border-right:1px solid var(--color-divider);padding:24px 20px;display:flex;flex-direction:column;gap:20px">
+<div style="display:flex;flex-direction:column;gap:8px">
+<h5 style="margin:0;color:var(--color-neutral-700)">Template</h5>
+<div style="display:flex;flex-direction:column;border-top:1px solid var(--color-divider)">
+<sc-for list="{{ templates }}" as="t" hint-placeholder-count="6">
+<button onClick="{{ t.pick }}" style="all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-bottom:1px solid var(--color-divider);background:{{ t.bg }}">
+<span style="font-size:15px;font-weight:600">{{ t.name }}</span><span style="font-size:12px;color:var(--color-neutral-700)">{{ t.meta }}</span>
+</button>
+</sc-for>
+</div>
+</div>
+<div class="field"><label>For client</label>
+<select class="input" value="{{ clientId }}" onChange="{{ onClient }}"><sc-for list="{{ clientOpts }}" as="o" hint-placeholder-count="2"><option value="{{ o.id }}">{{ o.name }}</option></sc-for></select>
+</div>
+<div class="field"><label>{{ permitLabel }}</label>
+<select class="input" value="{{ permitId }}" onChange="{{ onPermit }}"><option value="">None</option><sc-for list="{{ permitOpts }}" as="o" hint-placeholder-count="2"><option value="{{ o.id }}">{{ o.label }}</option></sc-for></select>
+</div>
+<div style="display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--color-divider);padding-top:16px">
+<h5 style="margin:0;color:var(--color-neutral-700)">Recent · this client</h5>
+<sc-for list="{{ recent }}" as="r" hint-placeholder-count="2"><div style="display:flex;flex-direction:column;font-size:13px"><a href="#">{{ r.name }}</a><span style="color:var(--color-neutral-700)">{{ r.meta }}</span></div></sc-for>
+<sc-if value="{{ noRecent }}" hint-placeholder-val="{{ false }}"><span style="font-size:13px;color:var(--color-neutral-700)">Nothing generated yet.</span></sc-if>
+</div>
+</aside>
+
+<main style="padding:24px 32px 40px;display:flex;flex-direction:column;gap:16px;min-width:0">
+<div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px">
+<h1 style="margin:0;font-size:34px">{{ tplName }}</h1>
+<span style="font-size:13px;color:var(--color-neutral-700)">{{ tplVersion }}</span>
+</div>
+<div style="display:flex;gap:18px;font-size:13px;color:var(--color-neutral-700);align-items:center">
+<span style="display:flex;gap:6px;align-items:center"><span style="background:var(--color-accent-100);color:var(--color-accent-900);padding:0 6px">Filled</span>from records</span>
+<span style="display:flex;gap:6px;align-items:center"><span style="border-bottom:1px dashed var(--color-accent-700);padding:0 6px">Missing</span>add on the record</span>
+</div>
+
+<sc-if value="{{ needsPermitEmpty }}" hint-placeholder-val="{{ false }}">
+<div class="card blueprint" style="padding:60px 40px;align-items:center;text-align:center;gap:10px"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+<h3 style="margin:0">Pick a permit</h3>
+<span style="font-size:15px;color:var(--color-neutral-700)">This template fills from a permit. Choose one of {{ clientName }}'s permits on the left.</span>
+</div>
+</sc-if>
+
+<sc-if value="{{ showDoc }}" hint-placeholder-val="{{ true }}">
+<article class="card blueprint" style="padding:44px 52px;gap:14px;font-size:15px;line-height:1.6"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+<sc-for list="{{ blocks }}" as="b" hint-placeholder-count="8">
+<sc-if value="{{ b.isKicker }}" hint-placeholder-val="{{ false }}"><span class="card-kicker" style="color:var(--color-accent-700)"><sc-for list="{{ b.parts }}" as="p"><sc-if value="{{ p.plain }}">{{ p.t }}</sc-if><sc-if value="{{ p.filled }}"><span style="background:var(--color-accent-100);color:var(--color-accent-900);padding:0 4px">{{ p.t }}</span></sc-if><sc-if value="{{ p.missing }}"><span style="border-bottom:1px dashed var(--color-accent-700);color:var(--color-neutral-700);padding:0 4px">{{ p.t }}</span></sc-if></sc-for></span></sc-if>
+<sc-if value="{{ b.isH }}" hint-placeholder-val="{{ false }}"><h2 style="margin:0 0 4px;font-size:28px;line-height:1.1"><sc-for list="{{ b.parts }}" as="p"><sc-if value="{{ p.plain }}">{{ p.t }}</sc-if><sc-if value="{{ p.filled }}"><span style="background:var(--color-accent-100);color:var(--color-accent-900);padding:0 4px">{{ p.t }}</span></sc-if><sc-if value="{{ p.missing }}"><span style="border-bottom:1px dashed var(--color-accent-700);color:var(--color-neutral-700);padding:0 4px">{{ p.t }}</span></sc-if></sc-for></h2></sc-if>
+<sc-if value="{{ b.isSec }}" hint-placeholder-val="{{ false }}"><h5 style="margin:8px 0 0">{{ b.text }}</h5></sc-if>
+<sc-if value="{{ b.isP }}" hint-placeholder-val="{{ true }}"><p style="margin:0;max-width:72ch;text-wrap:pretty"><sc-for list="{{ b.parts }}" as="p"><sc-if value="{{ p.plain }}">{{ p.t }}</sc-if><sc-if value="{{ p.filled }}"><span style="background:var(--color-accent-100);color:var(--color-accent-900);padding:0 4px">{{ p.t }}</span></sc-if><sc-if value="{{ p.missing }}"><span style="border-bottom:1px dashed var(--color-accent-700);color:var(--color-neutral-700);padding:0 4px">{{ p.t }}</span></sc-if></sc-for></p></sc-if>
+<sc-if value="{{ b.isKv }}" hint-placeholder-val="{{ false }}"><div style="display:grid;grid-template-columns:200px minmax(0,1fr);gap:16px;padding:8px 0;border-bottom:1px solid var(--color-divider)"><span style="color:var(--color-neutral-700)">{{ b.label }}</span><span><sc-for list="{{ b.parts }}" as="p"><sc-if value="{{ p.plain }}">{{ p.t }}</sc-if><sc-if value="{{ p.filled }}"><span style="background:var(--color-accent-100);color:var(--color-accent-900);padding:0 4px">{{ p.t }}</span></sc-if><sc-if value="{{ p.missing }}"><span style="border-bottom:1px dashed var(--color-accent-700);color:var(--color-neutral-700);padding:0 4px">{{ p.t }}</span></sc-if></sc-for></span></div></sc-if>
+<sc-if value="{{ b.isLi }}" hint-placeholder-val="{{ false }}"><div style="display:grid;grid-template-columns:14px minmax(0,1fr);gap:12px;align-items:start;padding:6px 0;border-bottom:1px solid var(--color-divider)"><span style="width:12px;height:12px;margin-top:6px;border:1px solid var(--color-text)"></span><span>{{ b.text }}</span></div></sc-if>
+</sc-for>
+</article>
+</sc-if>
+</main>
+
+<aside style="border-left:1px solid var(--color-divider);padding:24px 20px;display:flex;flex-direction:column;gap:20px">
+<div style="display:flex;flex-direction:column;gap:0">
+<h5 style="margin:0 0 8px">Merge fields · {{ fieldCount }}</h5>
+<sc-for list="{{ fields }}" as="f" hint-placeholder-count="8">
+<div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:7px 0;border-top:1px solid var(--color-divider);font-size:13px">
+<div style="display:flex;flex-direction:column;min-width:0"><span style="font-family:ui-monospace,monospace;font-size:12px;color:var(--color-neutral-700)">{{ f.key }}</span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ f.shown }}</span></div>
+<sc-if value="{{ f.ok }}" hint-placeholder-val="{{ true }}"><span class="tag tag-accent">Filled</span></sc-if>
+<sc-if value="{{ f.deferred }}" hint-placeholder-val="{{ false }}"><span class="tag tag-neutral">Blank</span></sc-if>
+<sc-if value="{{ f.missing }}" hint-placeholder-val="{{ false }}"><button class="btn btn-secondary" onClick="{{ f.add }}" style="font-size:13px;padding-block:2px">Add</button></sc-if>
+</div>
+</sc-for>
+<sc-if value="{{ hasDeferred }}" hint-placeholder-val="{{ false }}"><span style="font-size:12px;color:var(--color-neutral-700);padding-top:8px">Blank = money terms deferred. They print as blank lines.</span></sc-if>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--color-divider);padding-top:16px">
+<h5 style="margin:0">Output</h5>
+<sc-if value="{{ missingCount }}" hint-placeholder-val="{{ false }}"><span style="font-size:13px;color:var(--color-accent-900)">{{ missingNote }}</span></sc-if>
+<sc-if value="{{ signable }}" hint-placeholder-val="{{ true }}">
+<button class="btn btn-primary btn-block blueprint" onClick="{{ doSign }}" disabled="{{ blockSend }}" style="min-height:40px"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>Send for signature</button>
+</sc-if>
+<sc-if value="{{ isEmail }}" hint-placeholder-val="{{ false }}">
+<button class="btn btn-primary btn-block blueprint" onClick="{{ doEmail }}" disabled="{{ blockSend }}" style="min-height:40px"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>Send email to {{ contactName }}</button>
+</sc-if>
+<div style="display:flex;gap:8px">
+<button class="btn btn-secondary" onClick="{{ doPdf }}" disabled="{{ blockAny }}" style="flex:1">PDF</button>
+<sc-if value="{{ notEmail }}" hint-placeholder-val="{{ true }}"><button class="btn btn-secondary" onClick="{{ doEmail }}" disabled="{{ blockSend }}" style="flex:1">Email</button></sc-if>
+<button class="btn btn-secondary" onClick="{{ doPrint }}" disabled="{{ blockAny }}" style="flex:1">Print</button>
+</div>
+<span style="font-size:12px;color:var(--color-neutral-700)">{{ saveNote }}</span>
+<sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}"><span style="font-size:13px;border:1px solid var(--color-accent);color:var(--color-accent-800);padding:8px 10px">{{ toast }}</span></sc-if>
+</div>
+</aside>
+</div>
+</div>
+</div>
+
+<sc-if value="{{ dlg }}" hint-placeholder-val="{{ false }}">
+<div class="dialog-backdrop" style="z-index:50">
+<div class="dialog blueprint" role="dialog" style="background:var(--color-bg)"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+<div class="dialog-title">Add {{ dlgLabel }}</div>
+<div class="dialog-body">Saves to {{ dlgRecord }}. Every template that uses this field picks it up.</div>
+<div class="field"><label>{{ dlgLabel }}</label><input class="input" value="{{ dlgVal }}" onChange="{{ onDlgVal }}"></div>
+<div class="dialog-actions"><button class="btn btn-secondary" onClick="{{ closeDlg }}">Cancel</button><button class="btn btn-primary" disabled="{{ dlgEmpty }}" onClick="{{ saveDlg }}">Save to record</button></div>
+</div>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+const CLIENTS = {
+  sun: { name: 'Sunshine Homes of Polk', legalName: 'Sunshine Homes of Polk LLC', address: '2211 US Hwy 98 S, Lakeland FL 33801', primaryContact: 'J. Ortiz', email: 'jortiz@sunshinehomes.example', billingContact: 'D. Whitaker', rate: { mh: '$250', mod: '$500', exp: '$200', rev: '$100', retainer: '$3,500 · 10 filings' }, rateLabel: 'custom rate card' },
+  gulf: { name: 'Gulf Coast Modular Builders', legalName: 'Gulf Coast Modular Builders Inc', address: '900 Commerce Blvd, Winter Haven FL 33880', primaryContact: 'M. Brandt', email: 'mbrandt@gulfcoastmod.example', billingContact: null, rate: { mh: '$250', mod: '$500', exp: '$200', rev: '$100', retainer: null }, rateLabel: 'house rate card' }
+};
+const PERMITS = {
+  sun: [
+    { id: 'PERMIT-2026-0198', addr: '412 Lake Ave, Lakeland FL', jur: 'City of Lakeland', src: 'Lakeland building department', parcel: '23-28-04118', structure: 'Double-wide', serials: 'FLHML3A2210A, FLHML3A2210B', po: 'SH-2240', exp: 'No', fee: 'Retainer 9 of 10', status: 'Needs docs · 3 outstanding' },
+    { id: 'PERMIT-2026-0191', addr: '88 Pine Ct, Polk County FL', jur: 'Polk County (unincorporated)', src: 'Polk County BOCC', parcel: '23-28-11902', structure: 'Single-wide', serials: 'FLHML3B1398', po: 'SH-2217', exp: 'Yes', fee: 'Retainer 8 of 10 + $200 expedite', status: 'In county review · day 6 of about 10' },
+    { id: 'PERMIT-2026-0177', addr: '19 Oak Rd, Bartow FL', jur: 'City of Bartow', src: 'Bartow building department', parcel: '23-29-30071', structure: 'Modular', serials: null, po: 'SH-2190', exp: 'No', fee: '$500 + $100 revision', status: 'Issued Sep 9 · 2 of 6 inspections passed' }
+  ],
+  gulf: [
+    { id: 'PERMIT-2026-0203', addr: '77 Bay St, Winter Haven FL', jur: 'City of Winter Haven', src: 'Winter Haven building department', parcel: '26-29-18840', structure: 'Modular', serials: null, po: 'GC-4471', exp: 'No', fee: '$500', status: 'Assembling · 6 of 6 docs in' }
+  ]
+};
+const MH = ['HUD data plate photo', 'Scaled plot plan', 'Stamped tie-down plan', 'Installer license', 'Installer certificate of insurance', 'Recorded notice of commencement', 'Flood zone determination'];
+const MOD = ['State modular plan approval', 'Signed and sealed foundation plan', 'Scaled plot plan', 'Energy calculations', 'Recorded notice of commencement', 'Contractor license'];
+const DEFERRED = ['rate.markupPct', 'rate.deposit'];
+const LABELS = { 'client.billingContact': ['billing contact', 'the client record'], 'client.primaryContact': ['primary contact', 'the client record'], 'permit.serials': ['serial numbers', 'the permit'], 'rate.retainer': ['retainer terms', 'the client rate card'] };
+
+const TPLS = [
+  { id: 'agr', name: 'Service agreement', v: 'v3 · published Aug 12', signable: true, permit: 'no', pages: 3, blocks: () => [
+    ['kicker', 'Service agreement · {client.name}'],
+    ['h', 'Master Services Agreement & Recharge Clause'],
+    ['p', 'This agreement is entered into as of {today} by and between {house.legalName} and {client.legalName}, {client.address} ("Client"). Invoices go to {client.billingContact}.'],
+    ['sec', '2 · Service fees'],
+    ['kv', 'Mobile / manufactured', '{rate.mh} per unit'], ['kv', 'Modular', '{rate.mod} per unit'], ['kv', 'Expedite', '{rate.exp} per filing'], ['kv', 'Revision round', '{rate.rev}'], ['kv', 'Retainer', '{rate.retainer}'],
+    ['sec', '3 · Recharges'],
+    ['p', 'Jurisdiction fees are recharged at cost plus {rate.markupPct} percent. The Client keeps a pre-funded expense deposit of {rate.deposit}. Site visits beyond {house.radius} of {house.baseLocation} bill at {house.perMile} per mile.']
+  ] },
+  { id: 'cover', name: 'Job cover sheet', v: 'v2 · published Jun 3', permit: 'required', pages: 1, blocks: () => [
+    ['kicker', 'Job cover sheet · {permit.id}'],
+    ['h', '{permit.addr}'],
+    ['kv', 'Client', '{client.legalName}'], ['kv', 'Contact', '{client.primaryContact}'], ['kv', 'Jurisdiction', '{permit.jur}'], ['kv', 'Checklist source', '{permit.src}'], ['kv', 'Parcel', '{permit.parcel}'], ['kv', 'Structure', '{permit.structure}'], ['kv', 'Serial numbers', '{permit.serials}'], ['kv', 'Stock / PO', '{permit.po}'], ['kv', 'Expedite', '{permit.exp}'], ['kv', 'Service fee', '{permit.fee}']
+  ] },
+  { id: 'mh', name: 'MH intake checklist', v: 'v4 · published Sep 1', permit: 'optional', pages: 1, blocks: c => [
+    ['kicker', 'Intake checklist · {client.name}'],
+    ['h', 'Mobile / manufactured home'],
+    ['p', c.permit ? 'For {permit.addr}, filed with {permit.jur}. Send these to {house.legalName} before we can submit.' : 'Send these to {house.legalName} for each mobile or manufactured home before we can submit.'],
+    ...MH.map(d => ['li', d])
+  ] },
+  { id: 'mod', name: 'Modular intake checklist', v: 'v2 · published Sep 1', permit: 'optional', pages: 1, blocks: c => [
+    ['kicker', 'Intake checklist · {client.name}'],
+    ['h', 'Modular home'],
+    ['p', c.permit ? 'For {permit.addr}, filed with {permit.jur}. Send these to {house.legalName} before we can submit.' : 'Send these to {house.legalName} for each modular home before we can submit.'],
+    ...MOD.map(d => ['li', d])
+  ] },
+  { id: 'report', name: 'Weekly status report', v: 'v1 · auto-drafts Mondays', permit: 'no', pages: 1, blocks: c => [
+    ['kicker', 'Weekly status · week of {report.week}'],
+    ['h', '{client.name}'],
+    ['p', 'Hi {client.primaryContact}, here is where each of your permits stands this week.'],
+    ...PERMITS[c.cid].map(p => ['kv', p.addr.split(',')[0], '{=' + p.status + '}'])
+  ] },
+  { id: 'email', name: 'Onboarding email', v: 'v2 · published Jul 20', permit: 'no', email: true, pages: 1, blocks: () => [
+    ['kicker', 'To {client.email}'],
+    ['h', 'Welcome to PermitPro, {client.name}'],
+    ['p', 'Hi {client.primaryContact},'],
+    ['p', 'Your client portal is ready at {portal.url}. You can sign your service agreement, request new permits, and upload documents there.'],
+    ['p', 'Your rate card is on file: {rate.mh} per mobile or manufactured home and {rate.mod} per modular home. Invoices will go to {client.billingContact}.'],
+    ['p', 'Questions? Reply to this email or call us at {house.phone}.']
+  ] }
+];
+
+class Component extends DCLogic {
+  state = this.fresh();
+  fresh() { return { tpl: 'agr', cid: 'sun', pid: '', clients: JSON.parse(JSON.stringify(CLIENTS)), recent: { sun: [{ name: 'Service agreement v3.pdf', meta: 'Sent for signature · Sep 24' }, { name: 'Weekly status · Sep 21.pdf', meta: 'Emailed · Sep 21' }], gulf: [] }, toast: '', dlg: null, dlgVal: '' }; }
+  values(cl, permit) {
+    const v = {
+      'today': 'September 28, 2026', 'house.legalName': 'PermitPro LLC', 'house.baseLocation': 'Lakeland, FL', 'house.radius': '25 miles', 'house.perMile': '$0.67', 'house.phone': '(863) 555-0142',
+      'report.week': 'Sep 28', 'portal.url': 'portal.permitpro.example',
+      'client.name': cl.name, 'client.legalName': cl.legalName, 'client.address': cl.address, 'client.primaryContact': cl.primaryContact, 'client.billingContact': cl.billingContact, 'client.email': cl.email,
+      'rate.mh': cl.rate.mh, 'rate.mod': cl.rate.mod, 'rate.exp': cl.rate.exp, 'rate.rev': cl.rate.rev, 'rate.retainer': cl.rate.retainer || 'None · per permit', 'rate.markupPct': null, 'rate.deposit': null
+    };
+    if (permit) Object.entries(permit).forEach(([k, x]) => { v['permit.' + k] = k === 'serials' ? (x || 'None (modular)') : x; });
+    return v;
+  }
+  renderVals() {
+    const S = this.state;
+    const cl = S.clients[S.cid];
+    const tpl = TPLS.find(t => t.id === S.tpl);
+    const permit = PERMITS[S.cid].find(p => p.id === S.pid) || null;
+    const vals = this.values(cl, permit);
+    const needsPermitEmpty = tpl.permit === 'required' && !permit;
+    const used = new Map();
+    const parse = s => s.split(/(\{[^}]+\})/).filter(Boolean).map(seg => {
+      if (seg[0] !== '{') return { t: seg, plain: true };
+      const key = seg.slice(1, -1);
+      if (key[0] === '=') return { t: key.slice(1), filled: true };
+      const val = vals[key];
+      used.set(key, val);
+      if (val == null) return DEFERRED.includes(key) ? { t: '\u2003\u2003\u2003', missing: true } : { t: (LABELS[key] || [key])[0], missing: true };
+      return { t: val, filled: true };
+    });
+    const blocks = needsPermitEmpty ? [] : tpl.blocks({ permit, cid: S.cid }).map(([k, a, b]) => {
+      const o = { isKicker: k === 'kicker', isH: k === 'h', isSec: k === 'sec', isP: k === 'p', isKv: k === 'kv', isLi: k === 'li', text: a, label: a, parts: [] };
+      if (k === 'kicker' || k === 'h' || k === 'p') o.parts = parse(a);
+      if (k === 'kv') o.parts = parse(b);
+      return o;
+    });
+    const fields = [...used.entries()].map(([key, val]) => {
+      const deferred = val == null && DEFERRED.includes(key), missing = val == null && !deferred;
+      return { key, shown: val == null ? (deferred ? 'Deferred' : 'Not on record') : val, ok: val != null, deferred, missing,
+        add: () => this.setState({ dlg: key, dlgVal: '' }) };
+    });
+    const missingCount = fields.filter(f => f.missing).length;
+    const stamp = kind => this.setState(s => ({ toast: kind + ' · saved to ' + cl.name + ' → Documents', recent: { ...s.recent, [s.cid]: [{ name: tpl.name + (permit ? ' · ' + permit.id : '') + '.pdf', meta: kind + ' · today' }, ...s.recent[s.cid]] } }));
+    const dl = S.dlg ? (LABELS[S.dlg] || [S.dlg, 'the record']) : ['', ''];
+    return {
+      reset: () => this.setState(this.fresh()),
+      templates: TPLS.map(t => ({ name: t.name, meta: (t.signable ? 'Signable · ' : t.email ? 'Email · ' : '') + (t.permit === 'required' ? 'needs a permit' : t.permit === 'optional' ? 'permit optional' : 'client only'), bg: t.id === S.tpl ? 'var(--color-accent-100)' : 'transparent', pick: () => this.setState({ tpl: t.id, toast: '' }) })),
+      clientOpts: Object.entries(S.clients).map(([id, c]) => ({ id, name: c.name })),
+      clientId: S.cid, onClient: e => this.setState({ cid: e.target.value, pid: '', toast: '' }),
+      permitOpts: PERMITS[S.cid].map(p => ({ id: p.id, label: p.id.slice(7) + ' · ' + p.addr.split(',')[0] })),
+      permitId: S.pid, onPermit: e => this.setState({ pid: e.target.value, toast: '' }),
+      permitLabel: tpl.permit === 'required' ? 'Permit (required)' : tpl.permit === 'optional' ? 'Permit (optional)' : 'Permit (not used)',
+      recent: S.recent[S.cid], noRecent: !S.recent[S.cid].length, clientName: cl.name,
+      tplName: tpl.name, tplVersion: tpl.v + ' · ' + tpl.pages + (tpl.pages > 1 ? ' pages' : ' page'),
+      needsPermitEmpty, showDoc: !needsPermitEmpty, blocks,
+      fields, fieldCount: fields.length, hasDeferred: fields.some(f => f.deferred),
+      missingCount: missingCount > 0, missingNote: missingCount + ' missing field' + (missingCount > 1 ? 's' : '') + '. PDF and Print show a blank; sending waits until it\u2019s added.',
+      signable: !!tpl.signable, isEmail: !!tpl.email, notEmail: !tpl.email, contactName: cl.primaryContact,
+      blockAny: needsPermitEmpty, blockSend: needsPermitEmpty || missingCount > 0,
+      doSign: () => stamp('Sent for signature'), doEmail: () => stamp('Emailed to ' + cl.primaryContact), doPdf: () => stamp('PDF downloaded'), doPrint: () => stamp('Printed'),
+      saveNote: tpl.signable ? 'Sending freezes a snapshot and opens the Agreement tab status.' : 'Every output is saved to the client\u2019s Documents.',
+      toast: S.toast, hasToast: !!S.toast,
+      dlg: !!S.dlg, dlgLabel: dl[0], dlgRecord: dl[1], dlgVal: S.dlgVal, dlgEmpty: !S.dlgVal.trim(),
+      onDlgVal: e => this.setState({ dlgVal: e.target.value }), closeDlg: () => this.setState({ dlg: null }),
+      saveDlg: () => this.setState(s => { const k = s.dlg.split('.')[1]; return { dlg: null, clients: { ...s.clients, [s.cid]: { ...s.clients[s.cid], [k]: s.dlgVal.trim() } } }; })
+    };
+  }
+}
+</script>
+</body>
+</html>

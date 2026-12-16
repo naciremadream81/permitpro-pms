@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet data-dc-atomics><meta name="design_doc_mode" content="canvas"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Patrick+Hand&display=swap" rel="stylesheet"><style>body{margin:0;background:#f0eee9;font-family:'Patrick Hand',system-ui,sans-serif}a{color:#1a1a1a}a:hover{color:#2a62c9}.dv-turn{padding:40px 44px 32px;border-bottom:1px solid rgba(0,0,0,.08);scroll-margin-top:16px}.dv-thd{display:flex;align-items:baseline;gap:10px;margin:0 0 20px}.dv-tid{font:600 10px ui-monospace,Menlo,monospace;padding:3px 7px;background:#1a1a1a;color:#fff;border-radius:4px;text-decoration:none}.dv-tname{font:600 13px/1.2 system-ui,sans-serif;color:#1a1a1a}.dv-opts{display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start}.dv-opt{flex:none;display:flex;flex-direction:column;gap:9px;scroll-margin-top:16px}.dv-oid{font:600 10.5px ui-monospace,Menlo,monospace;padding:3px 7px;background:rgba(0,0,0,.08);color:#1a1a1a;border-radius:5px;text-decoration:none}.dv-olabel{display:flex;align-items:baseline;gap:8px;font:400 11px/1.3 system-ui,sans-serif;color:rgba(0,0,0,.55)}.dv-card{max-width:100%;background:#fff;border:1px solid rgba(0,0,0,.08);border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,.06);overflow:hidden}.dv-opt:target .dv-oid{background:#2a78d6;color:#fff}.dv-next{margin:22px 0 0;font:12px/1.5 system-ui,sans-serif;color:rgba(0,0,0,.5)}
+.pair{display:flex;gap:28px;align-items:flex-start;padding:22px}.wf{background:#fffdf8;border:2px solid #222;border-radius:6px;overflow:hidden;color:#222;flex:none}.dk{width:860px}.mb{width:300px;border-radius:22px;border-width:3px}.band{background:#222;color:#fffdf8;display:flex;align-items:center;gap:22px;padding:10px 16px}.wm{font:700 18px Kalam}.nv{display:flex;gap:14px;font-size:14px;flex:1}.nv span,.nv b{white-space:nowrap}.nv span{opacity:.65}.t>div{flex:1;min-width:0}.t>span{flex:none}.lane span{white-space:nowrap}.dm .wf{background:#e8e6df;filter:invert(1) hue-rotate(180deg)}.dm .wf .chip,.dm .wf .cu,.dm .wf .cc,.dm .wf .cj,.dm .wf .cf,.dm .wf .band,.dm .wf .mbar,.dm .wf .p{filter:invert(1) hue-rotate(180deg)}.dm .wf .band,.dm .wf .mbar{background:#10302d}.dm .wf .p{background:#1f5a54;border-color:#1f5a54}.nv b{font-weight:400;border-bottom:3px solid #fffdf8}.pg{padding:16px 18px;display:flex;flex-direction:column;gap:14px}.t{font:700 22px/1 Kalam;text-transform:uppercase;border-bottom:2px solid #222;padding-bottom:6px;display:flex;justify-content:space-between;align-items:flex-end;gap:10px}.sh{font:700 14px/1.1 Kalam;text-transform:uppercase;border-bottom:2px solid #222;padding-bottom:3px;display:flex;justify-content:space-between;align-items:flex-end;gap:8px}.ln{height:7px;background:#d6d3cc;border-radius:4px}.r{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px dashed #bbb;font-size:13px}.n{font:700 24px/1 Kalam;width:34px;text-align:right;flex:none}.btn{border:2px solid #222;border-radius:4px;padding:1px 10px;font-size:13px;white-space:nowrap}.p{background:#222;color:#fffdf8}.chip{font-size:11px;padding:1px 6px;color:#fff;background:#5d6a66;text-transform:uppercase;white-space:nowrap}.img{border:2px dashed #999;display:flex;align-items:center;justify-content:center;color:#888;font-size:13px;text-align:center}.inp{border:1.5px solid #222;border-radius:4px;height:26px}.lb{font-size:11px;text-transform:uppercase;color:#666;letter-spacing:.06em}.an{font:15px/1.35 Kalam;color:#2a62c9;display:flex;flex-direction:column;gap:6px;width:220px;flex:none}.mbar{background:#222;color:#fffdf8;display:flex;justify-content:space-between;align-items:center;padding:12px 14px}.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px 22px}.cu{background:#9e3b2e}.cc{background:#7d5113}.cj{background:#0f6066}.cf{background:#2f6b40}.tu{color:#9e3b2e}.col{display:flex;flex-direction:column;gap:5px;flex:1;min-width:0}.tabs{display:flex;gap:14px;font-size:13px;border-bottom:1px solid #222}.tabs{overflow:hidden}.tabs span,.tabs b{white-space:nowrap}.tabs b{font-weight:400;border-bottom:3px solid #222;padding-bottom:2px}.tabs span{color:#777}</style></helmet>
+<section class="dv-turn" id="t6">
+<div class="dv-thd"><a class="dv-tid" href="#t6">6</a><span class="dv-tname">Client toolkit: agreement, rate card, intake, doc generator, portal, weekly report, revenue. Everything fills from the client record.</span></div>
+<div class="dv-opts">
+
+<div class="dv-opt" id="6a"><div class="dv-olabel"><a class="dv-oid" href="#6a">6a</a>Data model: what gets added (recommendation)</div><div class="dv-card"><div class="pair">
+<div class="wf dk" style="width:860px"><div class="pg">
+<div class="t">Where the toolkit data lives<span style="font:12px 'Patrick Hand';text-transform:none;color:#666">new = dashed box</span></div>
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;font-size:13px">
+<div style="border:2px solid #222;padding:8px;display:flex;flex-direction:column;gap:3px"><b style="font:700 15px Kalam">Customer (exists)</b><span>+ primaryContact, billingContact</span><span>+ portalUsers[]</span><span>+ baseLocation for travel radius</span></div>
+<div style="border:2px dashed #222;padding:8px;display:flex;flex-direction:column;gap:3px"><b style="font:700 15px Kalam">RateCard</b><span>customerId (null = house default)</span><span>mhFee · modularFee · expediteFee</span><span>revisionFee · retainer $/mo + filings</span><span>markup % · travel $/mi · radius</span></div>
+<div style="border:2px dashed #222;padding:8px;display:flex;flex-direction:column;gap:3px"><b style="font:700 15px Kalam">ServiceAgreement</b><span>customerId · templateVersion</span><span>status: Draft / Sent / Signed</span><span>mergedSnapshot (frozen at send)</span><span>signedBy · signedAt · ip · pdf</span></div>
+<div style="border:2px solid #222;padding:8px;display:flex;flex-direction:column;gap:3px"><b style="font:700 15px Kalam">PermitPackage (exists)</b><span>+ <b>structureType</b>: SingleWide / DoubleWide / Modular / SiteBuilt</span><span>+ stockOrPo · parcelId · expedite</span><span>+ maxFeeWithoutApproval</span></div>
+<div style="border:2px dashed #222;padding:8px;display:flex;flex-direction:column;gap:3px"><b style="font:700 15px Kalam">IntakeSubmission</b><span>from portal or staff</span><span>status: Submitted / Approved / Rejected</span><span>approve → creates PermitPackage</span></div>
+<div style="border:2px solid #222;padding:8px;display:flex;flex-direction:column;gap:3px"><b style="font:700 15px Kalam">Jurisdiction (exists)</b><span>+ submissionMethod · portalUrl</span><span>+ primaryContact · phone/email</span><span>+ mhTargetDays · modularTargetDays</span><span>+ specialRequirements</span></div>
+<div style="border:2px solid #222;padding:8px;display:flex;flex-direction:column;gap:3px"><b style="font:700 15px Kalam">Requirement (exists)</b><span>+ structureTypes[] filter</span><span>MH items: HUD plate, IBTS, tie-down…</span><span>Modular items: PE foundation, MEP…</span></div>
+<div style="border:2px solid #222;padding:8px;display:flex;flex-direction:column;gap:3px"><b style="font:700 15px Kalam">DocumentTemplate (exists)</b><span>+ kind: Agreement / CoverSheet / StatusReport / Email</span><span>+ merge fields [client.name] …</span></div>
+<div style="border:2px dashed #222;padding:8px;display:flex;flex-direction:column;gap:3px"><b style="font:700 15px Kalam">StatusReport</b><span>customerId · weekOf</span><span>status: Draft / Sent</span><span>snapshot of permits · sentBy</span></div>
+</div>
+<div class="sh">Fee history (read-only, no money movement)</div>
+<div style="font-size:13px">Service fee per permit = rate card × structureType (+ expedite, + revision rounds). Stored on the package when it's submitted, so history doesn't change if the rate card does.</div>
+</div></div>
+<div class="an"><div>Recommendation: keep today's permit types (Building, Electrical…) and add <b>structureType</b> as its own field.</div><div>The checklist engine filters requirements by jurisdiction × permit type × structure type, so MH and modular get different checklists without new permit types.</div><div>The fee also keys off structure type.</div></div>
+</div></div></div>
+
+<div class="dv-opt" id="6b"><div class="dv-olabel"><a class="dv-oid" href="#6b">6b</a>Client detail · Agreement tab</div><div class="dv-card"><div class="pair">
+<div class="wf dk"><div class="band"><div class="wm">PERMITPRO</div><div class="nv"><span>Board</span><span>Permits</span><b>Customers</b><span>Contractors</span><span>Review Queue</span><span>Reports</span></div></div>
+<div class="pg"><div class="t"><div style="display:flex;flex-direction:column;gap:3px">Sunshine Homes of Polk<span style="font:12px 'Patrick Hand';text-transform:none;color:#666">MH dealer · Lakeland FL · retainer client</span></div><span class="chip cc">Agreement sent · day 2</span></div>
+<div class="tabs"><span>Overview</span><span>Permits 12</span><b>Agreement</b><span>Billing</span><span>Contacts</span><span>Portal</span><span>Reports</span></div>
+<div style="display:grid;grid-template-columns:1fr 230px;gap:16px">
+<div style="border:2px solid #222;padding:12px;font-size:12px;display:flex;flex-direction:column;gap:6px;background:#fff">
+<b style="font:700 14px Kalam">MASTER SERVICES AGREEMENT &amp; RECHARGE CLAUSE</b>
+<span>…entered into as of <u style="background:#fff2a8">Sep 24, 2026</u>, by and between <u style="background:#fff2a8">PermitPro LLC</u> and <u style="background:#fff2a8">Sunshine Homes of Polk LLC</u>…</span>
+<span>2.1 Mobile / Manufactured Home Permit Filing: <u style="background:#fff2a8">$250</u> per unit</span>
+<span>Modular Home Permit Filing: <u style="background:#fff2a8">$500</u> per unit</span>
+<span>3.2 Pre-Funded Expense Deposit of <u style="background:#ffd6cc">[missing: escrow amount]</u></span>
+<span>3.4 …outside a <u style="background:#fff2a8">25-mile</u> radius from <u style="background:#fff2a8">Lakeland, FL</u>…</span>
+<div class="ln" style="width:90%"></div><div class="ln" style="width:70%"></div><div class="ln" style="width:80%"></div>
+</div>
+<div style="display:flex;flex-direction:column;gap:9px;border-left:2px solid #222;padding-left:12px">
+<div class="lb">Status</div>
+<div style="font-size:13px">✓ Drafted Sep 22<br>✓ Sent to J. Ortiz Sep 24<br>○ Viewed<br>○ Signed</div>
+<div class="lb">Filled from</div>
+<div style="font-size:12px">Client record · Rate card · House settings</div>
+<div style="font-size:12px" class="tu">✕ 1 field missing: escrow amount (skip — money is off)</div>
+<span class="btn p" style="text-align:center">Send for signature</span>
+<span class="btn" style="text-align:center">Download PDF</span>
+<div style="display:flex;gap:6px"><span class="btn" style="flex:1;text-align:center">Email</span><span class="btn" style="flex:1;text-align:center">Print</span></div>
+<span style="font-size:12px;text-decoration:underline">Edit rate card →</span>
+</div></div>
+</div></div>
+<div class="an"><div>Yellow = filled from records. Red = missing, links to the field that fills it.</div><div>Sending freezes a snapshot. Rate card edits after signing prompt an amendment, not a silent change.</div><div>Section 3.2 escrow is left as a blank for now since money is skipped.</div></div>
+</div></div></div>
+
+<div class="dv-opt" id="6c"><div class="dv-olabel"><a class="dv-oid" href="#6c">6c</a>Client detail · Billing tab (rate card + fee history)</div><div class="dv-card"><div class="pair">
+<div class="wf dk"><div class="band"><div class="wm">PERMITPRO</div><div class="nv"><span>Board</span><span>Permits</span><b>Customers</b><span>…</span></div></div>
+<div class="pg"><div class="t">Sunshine Homes of Polk<span class="chip cf">Agreement signed</span></div>
+<div class="tabs"><span>Overview</span><span>Permits 12</span><span>Agreement</span><b>Billing</b><span>Contacts</span><span>Portal</span></div>
+<div class="sh">Rate card<span style="display:flex;gap:6px"><span style="font:12px 'Patrick Hand';text-transform:none;color:#666">custom · overrides house default</span><span class="btn" style="font-size:11px">Edit</span></span></div>
+<div class="g2" style="font-size:13px">
+<div class="r"><span style="flex:1">Mobile / manufactured filing</span><b>$250</b><span style="color:#999;font-size:11px">house $250</span></div>
+<div class="r"><span style="flex:1">Modular filing</span><b>$500</b><span style="color:#999;font-size:11px">house $500</span></div>
+<div class="r"><span style="flex:1">Expedite surcharge</span><b>$200</b></div>
+<div class="r"><span style="flex:1">Revision round</span><b>$100</b></div>
+<div class="r"><span style="flex:1">Retainer</span><b>$3,500/mo · 10 filings</b></div>
+<div class="r"><span style="flex:1">Recharge markup · travel</span><b>12% · $0.67/mi past 25 mi</b></div>
+</div>
+<div class="sh">Fee history · read only<span style="font:12px 'Patrick Hand';text-transform:none;color:#666">Sep 2026 · 9 of 10 retainer filings used</span></div>
+<div class="r lb" style="border-bottom:2px solid #222"><span style="width:90px">Permit</span><span style="width:90px">Structure</span><span style="flex:1">Address</span><span style="width:80px">Filed</span><span style="width:120px">Service fee</span></div>
+<div class="r"><span style="width:90px">2026-0198</span><span style="width:90px">Double-wide</span><span style="flex:1"><div class="ln" style="width:70%"></div></span><span style="width:80px">Sep 22</span><span style="width:120px">retainer 9/10</span></div>
+<div class="r"><span style="width:90px">2026-0191</span><span style="width:90px">Single-wide</span><span style="flex:1"><div class="ln" style="width:60%"></div></span><span style="width:80px">Sep 18</span><span style="width:120px">retainer 8/10 + $200 exp.</span></div>
+<div class="r"><span style="width:90px">2026-0177</span><span style="width:90px">Modular</span><span style="flex:1"><div class="ln" style="width:65%"></div></span><span style="width:80px">Sep 9</span><span style="width:120px">$500 + $100 rev.</span></div>
+</div></div>
+<div class="an"><div>No balances, no invoices. Shows what each permit <i>would</i> bill, computed from the rate card when it was filed.</div><div>Retainer usage counter tells staff when filings exceed the plan.</div></div>
+</div></div></div>
+
+<div class="dv-opt" id="6d"><div class="dv-olabel"><a class="dv-oid" href="#6d">6d</a>New client onboarding wizard</div><div class="dv-card"><div class="pair">
+<div class="wf dk" style="width:760px"><div class="band"><div class="wm">PERMITPRO</div><div class="nv"><span>…</span><b>Customers</b><span>…</span></div></div>
+<div class="pg"><div class="t">New client</div>
+<div style="display:flex;gap:6px;font-size:13px"><span class="btn">1 Company ✓</span><span class="btn">2 Contacts ✓</span><span class="btn p">3 Rate card</span><span class="btn" style="opacity:.5">4 Agreement</span><span class="btn" style="opacity:.5">5 Portal invite</span></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+<div style="display:flex;flex-direction:column;gap:8px">
+<div class="lb">Client type</div><div style="display:flex;gap:6px"><span class="btn p">MH dealer</span><span class="btn">Modular builder</span><span class="btn">Developer</span></div>
+<div class="lb">Pricing</div><div style="display:flex;gap:6px"><span class="btn p">Per permit</span><span class="btn">Retainer</span></div>
+<div class="lb">MH filing</div><div class="inp" style="width:120px;padding:2px 6px;font-size:13px">$250</div>
+<div class="lb">Modular filing</div><div class="inp" style="width:120px;padding:2px 6px;font-size:13px">$500</div>
+<div style="font-size:12px;color:#666">Prefilled from house rate card. Change only what's negotiated.</div>
+</div>
+<div style="border:2px dashed #999;padding:10px;font-size:12px;display:flex;flex-direction:column;gap:5px"><div class="lb">Live preview · agreement §2</div><span>Mobile / Manufactured: <u style="background:#fff2a8">$250</u> per unit</span><span>Modular: <u style="background:#fff2a8">$500</u> per unit</span><div class="ln"></div><div class="ln" style="width:70%"></div></div>
+</div>
+<div style="display:flex;justify-content:space-between;border-top:2px solid #222;padding-top:10px"><span class="btn">Back</span><span class="btn p">Next: review agreement</span></div>
+</div></div>
+<div class="an"><div>Step 4 shows the merged agreement (<a class="dv-oid" href="#6b">6b</a>) with Send for signature.</div><div>Step 5 invites the primary contact to the portal. Signing happens there.</div><div>Client type presets the rate card and default structure types.</div></div>
+</div></div></div>
+
+<div class="dv-opt" id="6e"><div class="dv-olabel"><a class="dv-oid" href="#6e">6e</a>Permit intake form (replaces the cover sheet) · portal + staff approval</div><div class="dv-card"><div class="pair">
+<div class="wf mb"><div class="mbar"><span>←</span><span class="wm">New permit</span><span>⋯</span></div>
+<div class="pg" style="padding:12px;gap:9px">
+<div class="lb">Structure type</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:13px"><span class="btn">Single-wide</span><span class="btn p">Double-wide</span><span class="btn">Modular</span><span class="btn">Other</span></div>
+<div class="lb">Site address</div><div class="inp"></div>
+<div style="font-size:12px;color:#666">→ Polk County (auto from address) · parcel 23-28-…</div>
+<div class="lb">Stock / PO #</div><div class="inp"></div>
+<div class="lb">Serial #s (double-wide: 2)</div><div style="display:flex;gap:6px"><div class="inp" style="flex:1"></div><div class="inp" style="flex:1"></div></div>
+<div class="lb">Expedite?</div><div style="display:flex;gap:6px"><span class="btn">No</span><span class="btn">Yes +$200</span></div>
+<div class="sh" style="font-size:12px">You'll need (MH · Polk)<span>7</span></div>
+<div style="font-size:12px;display:flex;flex-direction:column;gap:2px"><span>☐ HUD data plate photo</span><span>☐ Scaled plot plan</span><span>☐ Stamped tie-down plan</span><span>☐ Installer license + COI</span><span style="color:#666">+3 more</span></div>
+<span class="btn p" style="text-align:center">Submit for review</span>
+</div></div>
+<div class="wf" style="width:460px"><div class="band"><div class="wm">PERMITPRO</div><div class="nv"><b>Intake queue · 3</b></div></div>
+<div class="pg">
+<div class="r" style="align-items:flex-start"><span class="chip cc">New</span><div class="col"><div>Sunshine Homes · Double-wide · 412 Lake Ave</div><div style="font-size:12px;color:#666">J. Ortiz via portal · 2h ago · 4 of 7 docs attached</div></div></div>
+<div style="border:2px solid #222;padding:10px;display:flex;flex-direction:column;gap:6px;font-size:13px">
+<div class="g2"><span>Jurisdiction <b>Polk County</b></span><span>Parcel <b>23-28-14…</b></span><span>Structure <b>Double-wide</b></span><span>Fee <b>retainer 10/10</b></span></div>
+<div class="tu" style="font-size:12px">! Retainer limit reached. This filing bills $250.</div>
+<div style="display:flex;gap:6px"><span class="btn">Reject w/ note</span><span class="btn">Edit</span><span class="btn p" style="flex:1;text-align:center">Approve → create permit</span></div>
+</div>
+<div class="r"><span class="chip">New</span><div class="col"><div class="ln" style="width:70%"></div></div></div>
+<div class="r"><span class="chip">New</span><div class="col"><div class="ln" style="width:60%"></div></div></div>
+</div></div>
+<div class="an" style="width:190px"><div>Picking structure type swaps the "You'll need" list live (MH vs modular checklist).</div><div>Only intake needs approval. Approving creates the package with its checklist and attaches uploaded docs to matching items.</div><div>Staff use the same form from the Permits page. It skips the queue.</div></div>
+</div></div></div>
+
+<div class="dv-opt" id="6f"><div class="dv-olabel"><a class="dv-oid" href="#6f">6f</a>Document generator</div><div class="dv-card"><div class="pair">
+<div class="wf dk"><div class="band"><div class="wm">PERMITPRO</div><div class="nv"><span>…</span><b>Documents</b><span>…</span></div></div>
+<div style="display:grid;grid-template-columns:190px 1fr 220px">
+<div class="pg" style="border-right:2px solid #222"><div class="lb">Template</div>
+<div class="r"><b>Service agreement</b></div><div class="r"><span>Job cover sheet</span></div><div class="r"><span>MH intake checklist</span></div><div class="r"><span>Modular intake checklist</span></div><div class="r"><span>Weekly status report</span></div><div class="r"><span>Onboarding email</span></div>
+<div class="lb">For</div><div class="inp" style="font-size:13px;padding:2px 6px">Sunshine Homes ▾</div>
+<div class="inp" style="font-size:13px;padding:2px 6px;color:#999">Permit (optional) ▾</div></div>
+<div class="pg"><div class="sh">Preview<span style="font:12px 'Patrick Hand';text-transform:none">page 1 of 3</span></div>
+<div class="img" style="height:260px;flex-direction:column;gap:6px;background:#fff">merged document preview<span style="font-size:11px">filled fields highlighted</span></div></div>
+<div class="pg" style="border-left:2px solid #222;background:#f6f4ee"><div class="lb">Merge fields · 14</div>
+<div style="font-size:12px;display:flex;flex-direction:column;gap:3px"><span>✓ client.legalName</span><span>✓ client.address</span><span>✓ rate.mhFee · $250</span><span>✓ rate.modularFee · $500</span><span>✓ house.baseLocation</span><span class="tu">✕ client.billingContact <u>add</u></span><span>+8 more ✓</span></div>
+<div class="lb">Output</div>
+<span class="btn p" style="text-align:center">Send for signature</span>
+<div style="display:flex;gap:6px"><span class="btn" style="flex:1;text-align:center">PDF</span><span class="btn" style="flex:1;text-align:center">Email</span><span class="btn" style="flex:1;text-align:center">Print</span></div>
+<div style="font-size:11px;color:#666">Saved to client → Documents</div></div>
+</div></div>
+<div class="an" style="width:180px"><div>One screen for every template. Pick a template and a client (and optionally a permit), and it merges.</div><div>Missing fields link straight to the record that fills them.</div><div>Send for signature only appears on signable templates.</div></div>
+</div></div></div>
+
+<div class="dv-opt" id="6g"><div class="dv-olabel"><a class="dv-oid" href="#6g">6g</a>Admin · house rate card + templates</div><div class="dv-card"><div class="pair">
+<div class="wf dk"><div class="band"><div class="wm">PERMITPRO</div><div class="nv"><span>…</span><b>Admin</b></div></div>
+<div class="pg"><div class="tabs"><span>Counties</span><span>Jurisdictions</span><span>Export profiles</span><b>Rate card</b><span>Templates</span></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:18px">
+<div style="display:flex;flex-direction:column;gap:6px"><div class="sh">House rate card<span class="btn" style="font-size:11px">Save</span></div>
+<div class="r"><span style="flex:1">MH filing</span><div class="inp" style="width:80px"></div></div>
+<div class="r"><span style="flex:1">Modular filing</span><div class="inp" style="width:80px"></div></div>
+<div class="r"><span style="flex:1">Expedite</span><div class="inp" style="width:80px"></div></div>
+<div class="r"><span style="flex:1">Revision round</span><div class="inp" style="width:80px"></div></div>
+<div class="r"><span style="flex:1">Retainer tiers</span><span class="btn" style="font-size:11px">+ tier</span></div>
+<div class="r"><span style="flex:1">Markup % · travel $/mi · radius</span><div class="inp" style="width:80px"></div></div>
+<div style="font-size:12px;color:#666">14 clients use the house card · 3 have overrides</div></div>
+<div style="display:flex;flex-direction:column;gap:6px"><div class="sh">Template · Service agreement v3<span class="btn" style="font-size:11px">Publish v4</span></div>
+<div style="border:2px solid #222;padding:8px;font-size:12px;background:#fff;display:flex;flex-direction:column;gap:4px"><span>2.1 Mobile / Manufactured Home Permit Filing: <span class="chip" style="background:#2a62c9">rate.mhFee</span> per unit</span><div class="ln"></div><div class="ln" style="width:80%"></div></div>
+<div class="lb">Insert field</div><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="btn" style="font-size:11px">client.*</span><span class="btn" style="font-size:11px">rate.*</span><span class="btn" style="font-size:11px">permit.*</span><span class="btn" style="font-size:11px">jurisdiction.*</span><span class="btn" style="font-size:11px">house.*</span></div>
+<div style="font-size:12px;color:#666">Signed agreements keep the version they were signed on.</div></div>
+</div></div></div>
+</div></div></div>
+
+<div class="dv-opt" id="6h"><div class="dv-olabel"><a class="dv-oid" href="#6h">6h</a>Client portal · home, sign, upload</div><div class="dv-card"><div class="pair">
+<div class="wf mb"><div class="mbar"><span class="wm">Sunshine Homes</span><span>☰</span></div>
+<div class="pg" style="padding:12px;gap:9px">
+<div style="border:2px solid #222;padding:8px;background:#fff2a8;font-size:13px;display:flex;flex-direction:column;gap:6px">Your service agreement is ready to sign.<span class="btn p" style="text-align:center">Review &amp; sign</span></div>
+<div class="sh">Your permits<span>9</span></div>
+<div class="r"><div class="col"><div>412 Lake Ave · DW</div><div style="font-size:11px;color:#666">3 docs needed</div></div><span class="chip cu">Needs docs</span></div>
+<div class="r"><div class="col"><div>88 Pine Ct · SW</div><div style="font-size:11px;color:#666">day 6 of ~10</div></div><span class="chip cj">In review</span></div>
+<div class="r"><div class="col"><div>19 Oak Rd · Mod</div></div><span class="chip cf">Issued</span></div>
+<span class="btn" style="text-align:center">+ New permit</span>
+<span style="font-size:12px;text-decoration:underline">Company info &amp; contacts</span>
+</div></div>
+<div class="wf mb"><div class="mbar"><span>←</span><span class="wm">412 Lake Ave</span><span></span></div>
+<div class="pg" style="padding:12px;gap:9px">
+<div class="lb">Needed from you · 3</div>
+<div class="r"><span>☐</span><div class="col">HUD data plate photo</div><span class="btn" style="font-size:11px">📷 Add</span></div>
+<div class="r"><span>☐</span><div class="col">Stamped tie-down plan</div><span class="btn" style="font-size:11px">Upload</span></div>
+<div class="r"><span>☐</span><div class="col">Installer COI</div><span class="btn" style="font-size:11px">Upload</span></div>
+<div class="lb">Done · 4</div><div class="ln"></div><div class="ln" style="width:70%"></div>
+<div class="lb">Status</div><div style="font-size:12px">Submitted? not yet · waiting on your docs</div>
+</div></div>
+<div class="wf mb"><div class="mbar"><span>←</span><span class="wm">Sign</span><span></span></div>
+<div class="pg" style="padding:12px;gap:9px">
+<div class="img" style="height:190px">agreement · scroll to read</div>
+<div class="lb">Type your full name</div><div class="inp"></div>
+<div style="font-size:12px">☐ I agree on behalf of Sunshine Homes of Polk LLC</div>
+<span class="btn p" style="text-align:center">Sign agreement</span>
+<div style="font-size:11px;color:#666">Name, time and IP recorded. You'll get a signed PDF by email.</div>
+</div></div>
+<div class="an" style="width:170px"><div>Portal scope: sign agreement, see status, upload to checklist, edit company info. None of these need approval.</div><div>Client uploads go into the checklist as Uploaded. Staff still Verify.</div><div>Status wording is plain language, not internal stages.</div></div>
+</div></div></div>
+
+<div class="dv-opt" id="6i"><div class="dv-olabel"><a class="dv-oid" href="#6i">6i</a>Weekly status report · staff preview, then send</div><div class="dv-card"><div class="pair">
+<div class="wf dk" style="width:760px"><div class="band"><div class="wm">PERMITPRO</div><div class="nv"><span>…</span><b>Reports</b></div></div>
+<div class="pg"><div class="t">Monday reports · Sep 28<span style="font:13px 'Patrick Hand';text-transform:none">6 drafts ready · 2 sent</span></div>
+<div style="display:grid;grid-template-columns:220px 1fr;gap:16px">
+<div style="display:flex;flex-direction:column"><div class="r"><span>☑</span><b style="flex:1;font-weight:400">Sunshine Homes</b><span class="chip cc">Draft</span></div><div class="r"><span>☑</span><span style="flex:1">Coastal Modular</span><span class="chip cc">Draft</span></div><div class="r"><span>☐</span><span style="flex:1">Polk Setup Co</span><span class="chip cf">Sent</span></div><div class="r"><span>☑</span><span style="flex:1">…3 more</span></div>
+<span class="btn p" style="text-align:center;margin-top:10px">Send 5 selected</span></div>
+<div style="border:2px solid #222;padding:10px;background:#fff;font-size:13px;display:flex;flex-direction:column;gap:6px">
+<b style="font:700 15px Kalam">Sunshine Homes · week of Sep 28</b>
+<div class="lb">Needs your action · 1</div><div class="r"><span style="flex:1">412 Lake Ave · 3 docs missing</span></div>
+<div class="lb">In review · 4</div><div class="r"><span style="flex:1">88 Pine Ct · day 6 / target 10</span></div><div class="r tu"><span style="flex:1">5 Elm St · day 14 / target 10 · overdue</span></div>
+<div class="lb">Issued this week · 2</div><div class="ln" style="width:60%"></div>
+<div style="display:flex;gap:6px"><span class="btn">Add note</span><span class="btn">PDF</span><span class="btn">Print</span></div>
+</div></div></div></div>
+<div class="an" style="width:180px"><div>Drafts build Sunday night from live permit data. Staff skim, add a note, and send the batch.</div><div>Overdue = days in review past the jurisdiction's MH or modular target days.</div><div>Also shown on the client's portal.</div></div>
+</div></div></div>
+
+<div class="dv-opt" id="6j"><div class="dv-olabel"><a class="dv-oid" href="#6j">6j</a>Revenue · live report + what-if planner</div><div class="dv-card"><div class="pair">
+<div class="wf dk"><div class="band"><div class="wm">PERMITPRO</div><div class="nv"><span>…</span><b>Reports</b></div></div>
+<div class="pg"><div class="tabs"><span>Pipeline</span><span>Stalled</span><b>Revenue</b></div>
+<div style="display:flex;gap:6px"><span class="btn p">Actual</span><span class="btn">What-if</span><span style="flex:1"></span><span class="btn">Sep 2026 ▾</span></div>
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px">
+<div style="border:2px solid #222;padding:8px"><div class="lb">MH filings</div><div class="n" style="width:auto;text-align:left">8</div><div style="font-size:12px">$2,000</div></div>
+<div style="border:2px solid #222;padding:8px"><div class="lb">Modular</div><div class="n" style="width:auto;text-align:left">4</div><div style="font-size:12px">$2,000</div></div>
+<div style="border:2px solid #222;padding:8px"><div class="lb">Retainers</div><div class="n" style="width:auto;text-align:left">1</div><div style="font-size:12px">$3,500</div></div>
+<div style="border:2px solid #222;padding:8px"><div class="lb">Service revenue</div><div class="n" style="width:auto;text-align:left">$7.5k</div><div style="font-size:12px">from rate cards</div></div>
+</div>
+<div class="img" style="height:110px">bar chart · service revenue by week, MH vs modular</div>
+<div class="sh">What-if planner</div>
+<div class="g2" style="font-size:13px">
+<div class="r"><span style="width:130px">MH / month</span><span style="flex:1;height:4px;background:#222;position:relative"></span><b>8</b></div>
+<div class="r"><span style="width:130px">Modular / month</span><span style="flex:1;height:4px;background:#222"></span><b>4</b></div>
+<div class="r"><span style="width:130px">Retainer clients</span><span style="flex:1;height:4px;background:#222"></span><b>1</b></div>
+<div class="r"><span style="width:130px">Operating cost</span><span style="flex:1;height:4px;background:#222"></span><b>$1,200</b></div>
+</div>
+<div style="font:700 20px Kalam">Net ≈ $6,300 / mo · 84% margin</div>
+</div></div>
+<div class="an" style="width:170px"><div>Actual uses real filings × each client's rate card (same numbers as <a class="dv-oid" href="#6c">6c</a>).</div><div>What-if starts from this month's actuals, so sliders move from reality.</div><div>Recharge markup is left out while money is skipped.</div></div>
+</div></div></div>
+
+</div>
+<p class="dv-next">Try next: "3 alternatives for the intake form <a class="dv-oid" href="#6e">6e</a>" · "take <a class="dv-oid" href="#6b">6b</a> and <a class="dv-oid" href="#6h">6h</a> to hi-fi in Industry" · "show the modular version of the intake checklist"</p>
+</section>
+<section class="dv-turn dm" id="t5">
+<div class="dv-thd"><a class="dv-tid" href="#t5">5</a><span class="dv-tname">Dark mode — <a class="dv-oid" href="#3a">3a</a> and <a class="dv-oid" href="#4a">4a</a> on the dark theme · use the Dark mode tweak to flip every wireframe</span></div>
+<div class="dv-opts">
+<div class="dv-opt" id="5a"><div class="dv-olabel"><a class="dv-oid" href="#5a">5a</a>3a in dark mode</div><div class="dv-card"><div class="pair">
+<div class="wf dk" style="width:820px"><div class="band"><div class="wm">PERMITPRO</div><div class="nv"><span>Board</span><b>Permits</b><span>Customers</span><span>Contractors</span><span>Review Queue</span><span>…</span></div><span style="border:1.5px solid #fffdf8;border-radius:10px;padding:0 8px;font-size:12px;white-space:nowrap">☀ / ☾</span></div>
+<div style="display:grid;grid-template-columns:1fr 230px">
+<div class="pg"><div class="t"><div style="display:flex;flex-direction:column;gap:3px">Riverside Plaza Renovation<span style="font:12px 'Patrick Hand';text-transform:none;color:#666">2026-0142 · 1420 Riverside Dr, Tampa FL</span></div></div>
+<div class="tabs" style="gap:10px;font-size:12px"><span>Overview</span><b>Checklist 67%</b><span>Review · 2</span><span>Property</span><span>Tasks 3</span><span>Docs 7</span><span>Activity</span><span>AI check</span></div>
+<div class="sh">County checklist — 4 of 6<span class="btn" style="font-size:11px">Regenerate</span></div>
+<div class="r"><span>☐</span><div class="col"><div>Signed &amp; sealed site plan</div></div><span class="btn" style="font-size:10px">REQUIRED</span><span class="btn" style="font-size:10px;border-color:#9e3b2e;color:#9e3b2e">BLOCKS GATE</span><span class="chip">Pending</span><span class="btn" style="font-size:11px">Upload</span></div>
+<div class="r"><span>☐</span><div class="col"><div>Energy calc</div></div><span class="btn" style="font-size:10px">REQUIRED</span><span class="chip">Pending</span><span class="btn" style="font-size:11px">Upload</span></div>
+<div class="r"><span>☑</span><div class="col"><div class="ln" style="width:50%"></div></div><span class="chip cf">Verified</span><span class="btn" style="font-size:11px">Replace</span></div>
+<div class="r"><span>☑</span><div class="col"><div class="ln" style="width:45%"></div></div><span class="chip cf">Verified</span><span class="btn" style="font-size:11px">Replace</span></div>
+<div class="r"><span>☑</span><div class="col"><div class="ln" style="width:55%"></div></div><span class="chip cf">Uploaded</span><span class="btn" style="font-size:11px">Replace</span></div>
+<div class="r"><span>–</span><div class="col"><div class="ln" style="width:40%"></div></div><span class="chip">Waived</span></div>
+</div>
+<div style="border-left:2px solid #222;padding:14px;display:flex;flex-direction:column;gap:10px;background:#f6f4ee"><div class="lb">Status</div><span class="chip cj" style="align-self:flex-start">In review · day 4</span><div class="lb">Readiness to submit</div><div style="font:700 26px/1 Kalam">67%</div><div style="font-size:12px" class="tu">✕ Site plan missing (blocks gate)</div><div style="font-size:12px" class="tu">✕ Target date not set</div><div style="font-size:12px">✓ Jurisdiction linked</div><div class="lb">Review</div><div style="font-size:12px">Dana Cole · due Mar 12<br><span style="color:#7d5113">2 open comments</span></div><span class="btn" style="text-align:center">Send back</span><span class="btn p" style="text-align:center">Approve</span><div style="font-size:11px;color:#666">📌 stays put across tabs</div></div>
+</div></div>
+<div class="wf mb" style="width:260px"><div class="mbar"><span>←</span><span class="wm">2026-0142</span><span>⋯</span></div>
+<div style="background:#f6f4ee;border-bottom:2px solid #222;padding:10px;display:flex;flex-direction:column;gap:4px"><div style="display:flex;justify-content:space-between;align-items:center"><span class="chip cj">In review · day 4</span><b style="font:700 18px Kalam">67% ▾</b></div><div style="font-size:12px" class="tu">2 blockers · tap to expand</div></div>
+<div class="pg" style="padding:10px"><div class="tabs" style="overflow:hidden"><span>Overview</span><b>Checklist</b><span>Review</span><span>Docs</span></div>
+<div class="r"><span>☐</span><div class="col"><div style="font-size:12px">Site plan</div></div><span class="chip">Pending</span></div><div class="r"><span>☐</span><div class="col"><div style="font-size:12px">Energy calc</div></div><span class="chip">Pending</span></div><div class="r"><span>☑</span><div class="col"><div class="ln"></div></div><span class="chip cf">Verified</span></div>
+<div style="height:24px"></div><div style="display:flex;gap:8px;border-top:2px solid #222;padding-top:10px"><span class="btn" style="flex:1;text-align:center">Send back</span><span class="btn p" style="flex:1;text-align:center">Approve</span></div></div></div>
+<div class="an" style="width:180px"><div>Left side works like <a class="dv-oid" href="#2e">2e</a>: short tabbed pages with counts.</div><div>Right rail from <a class="dv-oid" href="#2f">2f</a> is unchanged and persists on every tab.</div><div>Mobile: rail collapses to a summary strip under the header; actions pinned at the bottom.</div></div>
+</div></div></div>
+<div class="dv-opt" id="5b"><div class="dv-olabel"><a class="dv-oid" href="#5b">5b</a>4a in dark mode</div><div class="dv-card"><div class="pair">
+<div class="wf dk" style="width:720px"><div class="band"><div class="wm">PERMITPRO</div><div class="nv"><span>Board</span><b>Permits</b><span>Review Queue</span><span>…</span></div><span style="border:1.5px solid #fffdf8;border-radius:10px;padding:0 8px;font-size:12px;white-space:nowrap">☀ / ☾</span></div>
+<div style="display:grid;grid-template-columns:1fr 210px">
+<div class="pg"><div class="t" style="font-size:18px"><div>Riverside Plaza Renovation</div></div>
+<div class="tabs" style="gap:10px;font-size:12px"><span>Overview</span><span>Checklist 67%</span><b>Review · 2</b><span>Tasks 3</span><span>Docs 7</span><span>Activity</span></div>
+<div class="sh">Open comments — 2<span class="btn" style="font-size:11px">+ Comment</span></div>
+<div class="r" style="align-items:flex-start"><span>○</span><div class="col"><div>Site plan missing setback dimensions</div><div style="font-size:12px;color:#666">Dana Cole · Mar 8 · on: Site plan</div></div><span class="btn" style="font-size:11px">Resolve</span></div>
+<div class="r" style="align-items:flex-start"><span>○</span><div class="col"><div class="ln" style="width:75%"></div><div class="ln" style="width:40%"></div></div><span class="btn" style="font-size:11px">Resolve</span></div>
+<div class="sh">Resolved — 3<span>▸</span></div>
+<div class="sh">History</div><div style="font-size:12px;display:flex;flex-direction:column;gap:4px"><span>Mar 4 · Assigned to Dana Cole</span><span>Mar 5 · Review started</span></div>
+</div>
+<div style="border-left:2px solid #222;padding:12px;display:flex;flex-direction:column;gap:9px;background:#f6f4ee"><div class="lb">Your review</div><span class="chip cj" style="align-self:flex-start">In review · day 4</span><div style="font-size:12px" class="tu">Due Mar 12 · 2 days left</div><div class="lb">Gate check</div><div style="font:700 24px/1 Kalam">67%</div><div style="font-size:12px" class="tu">✕ 1 blocking item</div><div style="font-size:12px;color:#7d5113">2 open comments</div><span class="btn" style="text-align:center">Send back</span><span class="btn p" style="text-align:center;opacity:.45">Approve</span><div style="font-size:11px;color:#666">Approve disabled until blockers clear</div></div>
+</div></div>
+<div class="an" style="width:170px"><div>Reviewer's rail: due date and a gate check. Approve stays disabled while blockers remain.</div></div>
+</div></div></div>
+
+</div>
+<p class="dv-next">Try next: "dark mode for the Board <a class="dv-oid" href="#1a">1a</a>" · "follow the OS setting by default" · "put the theme toggle in the user menu"</p>
+</section>
+<section class="dv-turn" id="t4">
+<div class="dv-thd"><a class="dv-tid" href="#t4">4</a><span class="dv-tname">Developing <a class="dv-oid" href="#3a">3a</a> — other tabs, rail by role, same pattern on contractor detail</span></div>
+<div class="dv-opts">
+
+<div class="dv-opt" id="4a"><div class="dv-olabel"><a class="dv-oid" href="#4a">4a</a>Review tab · reviewer's rail</div><div class="dv-card"><div class="pair">
+<div class="wf dk" style="width:720px"><div class="band"><div class="wm">PERMITPRO</div><div class="nv"><span>Board</span><b>Permits</b><span>Review Queue</span><span>…</span></div></div>
+<div style="display:grid;grid-template-columns:1fr 210px">
+<div class="pg"><div class="t" style="font-size:18px"><div>Riverside Plaza Renovation</div></div>
+<div class="tabs" style="gap:10px;font-size:12px"><span>Overview</span><span>Checklist 67%</span><b>Review · 2</b><span>Tasks 3</span><span>Docs 7</span><span>Activity</span></div>
+<div class="sh">Open comments — 2<span class="btn" style="font-size:11px">+ Comment</span></div>
+<div class="r" style="align-items:flex-start"><span>○</span><div class="col"><div>Site plan missing setback dimensions</div><div style="font-size:12px;color:#666">Dana Cole · Mar 8 · on: Site plan</div></div><span class="btn" style="font-size:11px">Resolve</span></div>
+<div class="r" style="align-items:flex-start"><span>○</span><div class="col"><div class="ln" style="width:75%"></div><div class="ln" style="width:40%"></div></div><span class="btn" style="font-size:11px">Resolve</span></div>
+<div class="sh">Resolved — 3<span>▸</span></div>
+<div class="sh">History</div><div style="font-size:12px;display:flex;flex-direction:column;gap:4px"><span>Mar 4 · Assigned to Dana Cole</span><span>Mar 5 · Review started</span></div>
+</div>
+<div style="border-left:2px solid #222;padding:12px;display:flex;flex-direction:column;gap:9px;background:#f6f4ee"><div class="lb">Your review</div><span class="chip cj" style="align-self:flex-start">In review · day 4</span><div style="font-size:12px" class="tu">Due Mar 12 · 2 days left</div><div class="lb">Gate check</div><div style="font:700 24px/1 Kalam">67%</div><div style="font-size:12px" class="tu">✕ 1 blocking item</div><div style="font-size:12px;color:#7d5113">2 open comments</div><span class="btn" style="text-align:center">Send back</span><span class="btn p" style="text-align:center;opacity:.45">Approve</span><div style="font-size:11px;color:#666">Approve disabled until blockers clear</div></div>
+</div></div>
+<div class="an" style="width:170px"><div>Reviewer's rail: due date and a gate check. Approve stays disabled while blockers remain.</div></div>
+</div></div></div>
+
+<div class="dv-opt" id="4b"><div class="dv-olabel"><a class="dv-oid" href="#4b">4b</a>Docs tab · coordinator rail, ready to submit</div><div class="dv-card"><div class="pair">
+<div class="wf dk" style="width:720px"><div class="band"><div class="wm">PERMITPRO</div><div class="nv"><span>Board</span><b>Permits</b><span>Review Queue</span><span>…</span></div></div>
+<div style="display:grid;grid-template-columns:1fr 210px">
+<div class="pg"><div class="t" style="font-size:18px"><div>Riverside Plaza Renovation</div></div>
+<div class="tabs" style="gap:10px;font-size:12px"><span>Overview</span><span>Checklist 100%</span><span>Review ✓</span><span>Tasks</span><b>Docs 9</b><span>Activity</span></div>
+<div class="sh">Documents — 9<span style="display:flex;gap:6px"><span class="btn" style="font-size:11px">Download ZIP</span><span class="btn p" style="font-size:11px">Upload</span></span></div>
+<div class="r lb" style="border-bottom:2px solid #222"><span style="flex:1.4">File</span><span style="flex:1">Checklist item</span><span style="flex:.6">Added</span></div>
+<div class="r"><span style="flex:1.4">site-plan-rev2.pdf</span><span style="flex:1">Site plan</span><span style="flex:.6;font-size:12px">Mar 10</span></div>
+<div class="r"><span style="flex:1.4"><div class="ln" style="width:70%"></div></span><span style="flex:1"><div class="ln" style="width:60%"></div></span><span style="flex:.6"><div class="ln" style="width:50%"></div></span></div>
+<div class="r"><span style="flex:1.4"><div class="ln" style="width:60%"></div></span><span style="flex:1;color:#888;font-size:12px">— unlinked</span><span style="flex:.6"><div class="ln" style="width:50%"></div></span></div>
+</div>
+<div style="border-left:2px solid #222;padding:12px;display:flex;flex-direction:column;gap:9px;background:#f6f4ee"><div class="lb">Status</div><span class="chip cf" style="align-self:flex-start">Ready to submit</span><div class="lb">Readiness</div><div style="font:700 24px/1 Kalam">100%</div><div style="font-size:12px">✓ All gate items verified</div><div style="font-size:12px">✓ Review approved Mar 11</div><div class="lb">Export</div><div style="font-size:12px">Profile: Tampa e-permit</div><span class="btn p" style="text-align:center">Submit to county</span><span class="btn" style="text-align:center">Preview export</span></div>
+</div></div>
+<div class="an" style="width:170px"><div>Coordinator's rail: once the package passes review, the main action becomes Submit to county.</div><div>The rail's content changes by role and stage; its position stays the same.</div></div>
+</div></div></div>
+
+<div class="dv-opt" id="4c"><div class="dv-olabel"><a class="dv-oid" href="#4c">4c</a>Issued package · fieldwork rail</div><div class="dv-card"><div class="pair">
+<div class="wf dk" style="width:720px"><div class="band"><div class="wm">PERMITPRO</div><div class="nv"><span>Board</span><b>Permits</b><span>Review Queue</span><span>…</span></div></div>
+<div style="display:grid;grid-template-columns:1fr 210px">
+<div class="pg"><div class="t" style="font-size:18px"><div>Harbor Point Duplex</div></div>
+<div class="tabs" style="gap:10px;font-size:12px"><b>Overview</b><span>Inspections 2/5</span><span>Tasks 1</span><span>Docs 12</span><span>Activity</span></div>
+<div class="g2"><div class="col"><span class="lb">Permit no.</span><div>BLD-26-004411</div></div><div class="col"><span class="lb">Issued</span><div class="ln" style="width:40%"></div></div><div class="col"><span class="lb">Customer</span><div class="ln" style="width:60%"></div></div><div class="col"><span class="lb">Contractor</span><div class="ln" style="width:55%"></div></div></div>
+<div class="sh">Inspections</div>
+<div class="r"><span>☑</span><div class="col"><div>Footing</div></div><span class="chip cf">Passed</span></div><div class="r"><span>☑</span><div class="col"><div>Slab</div></div><span class="chip cf">Passed</span></div><div class="r"><span>☐</span><div class="col"><div>Framing</div></div><span style="font-size:12px">Sched. Mar 18</span></div>
+</div>
+<div style="border-left:2px solid #222;padding:12px;display:flex;flex-direction:column;gap:9px;background:#f6f4ee"><div class="lb">Status</div><span class="chip cf" style="align-self:flex-start">Inspections · day 14</span><div class="lb">Progress</div><div style="font:700 24px/1 Kalam">2 / 5</div><div style="font-size:12px">Next: Framing · Mar 18</div><div class="lb">Billing</div><span class="chip" style="align-self:flex-start">Not sent</span><span class="btn" style="text-align:center">Send to billing</span><span class="btn p" style="text-align:center">Log inspection</span></div>
+</div></div>
+<div class="an" style="width:170px"><div>After issue, the rail shows inspection progress and billing handoff in place of readiness.</div><div>Inspections isn't in the current data model; confirm before building.</div></div>
+</div></div></div>
+
+<div class="dv-opt" id="4d"><div class="dv-olabel"><a class="dv-oid" href="#4d">4d</a>Contractor detail in the same pattern</div><div class="dv-card"><div class="pair">
+<div class="wf dk" style="width:720px"><div class="band"><div class="wm">PERMITPRO</div><div class="nv"><span>Board</span><span>Permits</span><span>Customers</span><b>Contractors</b><span>…</span></div></div>
+<div style="display:grid;grid-template-columns:1fr 210px">
+<div class="pg"><div class="t" style="font-size:18px"><div>Acme Development LLC</div></div>
+<div class="tabs" style="gap:10px;font-size:12px"><b>Compliance</b><span>Packages 4</span><span>Profile</span><span>Activity</span></div>
+<div class="sh">Compliance vault<span class="btn p" style="font-size:11px">+ Upload doc</span></div>
+<div class="r"><span style="flex:1.3">General liability COI</span><span style="flex:.8" class="tu">in 18 days</span><span class="chip cu">Expiring</span></div>
+<div class="r"><span style="flex:1.3">State license</span><span style="flex:.8">Nov 2027</span><span class="chip cf">Current</span></div>
+<div class="r"><span style="flex:1.3">Workers comp</span><span style="flex:.8">Feb 2027</span><span class="chip cf">Current</span></div>
+<div class="r"><span style="flex:1.3;color:#888">W-9</span><span style="flex:.8">—</span><span class="chip">Missing</span></div>
+</div>
+<div style="border-left:2px solid #222;padding:12px;display:flex;flex-direction:column;gap:9px;background:#f6f4ee"><div class="lb">Compliance</div><span class="chip cu" style="align-self:flex-start">1 expiring · 1 missing</span><div style="font-size:12px" class="tu">✕ COI expires Apr 3</div><div style="font-size:12px" class="tu">✕ W-9 not on file</div><div class="lb">Blocking</div><div style="font-size:12px">2 active packages need a current COI</div><span class="btn p" style="text-align:center">Request updated COI</span><span class="btn" style="text-align:center">Email contractor</span></div>
+</div></div>
+<div class="an" style="width:170px"><div>The same tabs + rail shell carries over: the rail summarizes compliance risk and its fix.</div><div>Customer detail would follow the same pattern, with packages and billing in the rail.</div></div>
+</div></div></div>
+
+</div>
+<p class="dv-next">Try next: "mobile versions of <a class="dv-oid" href="#4a">4a</a>–<a class="dv-oid" href="#4d">4d</a>" · "a send-back dialog from <a class="dv-oid" href="#4a">4a</a>" · "apply this to customer detail"</p>
+</section>
+<section class="dv-turn" id="t3">
+<div class="dv-thd"><a class="dv-tid" href="#t3">3</a><span class="dv-tname">Permit detail — tabs from <a class="dv-oid" href="#2e">2e</a> + readiness rail from <a class="dv-oid" href="#2f">2f</a></span></div>
+<div class="dv-opts">
+<div class="dv-opt" id="3a"><div class="dv-olabel"><a class="dv-oid" href="#3a">3a</a>Tabbed workspace, sticky rail</div><div class="dv-card"><div class="pair">
+<div class="wf dk" style="width:820px"><div class="band"><div class="wm">PERMITPRO</div><div class="nv"><span>Board</span><b>Permits</b><span>Customers</span><span>Contractors</span><span>Review Queue</span><span>…</span></div></div>
+<div style="display:grid;grid-template-columns:1fr 230px">
+<div class="pg"><div class="t"><div style="display:flex;flex-direction:column;gap:3px">Riverside Plaza Renovation<span style="font:12px 'Patrick Hand';text-transform:none;color:#666">2026-0142 · 1420 Riverside Dr, Tampa FL</span></div></div>
+<div class="tabs" style="gap:10px;font-size:12px"><span>Overview</span><b>Checklist 67%</b><span>Review · 2</span><span>Property</span><span>Tasks 3</span><span>Docs 7</span><span>Activity</span><span>AI check</span></div>
+<div class="sh">County checklist — 4 of 6<span class="btn" style="font-size:11px">Regenerate</span></div>
+<div class="r"><span>☐</span><div class="col"><div>Signed &amp; sealed site plan</div></div><span class="btn" style="font-size:10px">REQUIRED</span><span class="btn" style="font-size:10px;border-color:#9e3b2e;color:#9e3b2e">BLOCKS GATE</span><span class="chip">Pending</span><span class="btn" style="font-size:11px">Upload</span></div>
+<div class="r"><span>☐</span><div class="col"><div>Energy calc</div></div><span class="btn" style="font-size:10px">REQUIRED</span><span class="chip">Pending</span><span class="btn" style="font-size:11px">Upload</span></div>
+<div class="r"><span>☑</span><div class="col"><div class="ln" style="width:50%"></div></div><span class="chip cf">Verified</span><span class="btn" style="font-size:11px">Replace</span></div>
+<div class="r"><span>☑</span><div class="col"><div class="ln" style="width:45%"></div></div><span class="chip cf">Verified</span><span class="btn" style="font-size:11px">Replace</span></div>
+<div class="r"><span>☑</span><div class="col"><div class="ln" style="width:55%"></div></div><span class="chip cf">Uploaded</span><span class="btn" style="font-size:11px">Replace</span></div>
+<div class="r"><span>–</span><div class="col"><div class="ln" style="width:40%"></div></div><span class="chip">Waived</span></div>
+</div>
+<div style="border-left:2px solid #222;padding:14px;display:flex;flex-direction:column;gap:10px;background:#f6f4ee"><div class="lb">Status</div><span class="chip cj" style="align-self:flex-start">In review · day 4</span><div class="lb">Readiness to submit</div><div style="font:700 26px/1 Kalam">67%</div><div style="font-size:12px" class="tu">✕ Site plan missing (blocks gate)</div><div style="font-size:12px" class="tu">✕ Target date not set</div><div style="font-size:12px">✓ Jurisdiction linked</div><div class="lb">Review</div><div style="font-size:12px">Dana Cole · due Mar 12<br><span style="color:#7d5113">2 open comments</span></div><span class="btn" style="text-align:center">Send back</span><span class="btn p" style="text-align:center">Approve</span><div style="font-size:11px;color:#666">📌 stays put across tabs</div></div>
+</div></div>
+<div class="wf mb" style="width:260px"><div class="mbar"><span>←</span><span class="wm">2026-0142</span><span>⋯</span></div>
+<div style="background:#f6f4ee;border-bottom:2px solid #222;padding:10px;display:flex;flex-direction:column;gap:4px"><div style="display:flex;justify-content:space-between;align-items:center"><span class="chip cj">In review · day 4</span><b style="font:700 18px Kalam">67% ▾</b></div><div style="font-size:12px" class="tu">2 blockers · tap to expand</div></div>
+<div class="pg" style="padding:10px"><div class="tabs" style="overflow:hidden"><span>Overview</span><b>Checklist</b><span>Review</span><span>Docs</span></div>
+<div class="r"><span>☐</span><div class="col"><div style="font-size:12px">Site plan</div></div><span class="chip">Pending</span></div><div class="r"><span>☐</span><div class="col"><div style="font-size:12px">Energy calc</div></div><span class="chip">Pending</span></div><div class="r"><span>☑</span><div class="col"><div class="ln"></div></div><span class="chip cf">Verified</span></div>
+<div style="height:24px"></div><div style="display:flex;gap:8px;border-top:2px solid #222;padding-top:10px"><span class="btn" style="flex:1;text-align:center">Send back</span><span class="btn p" style="flex:1;text-align:center">Approve</span></div></div></div>
+<div class="an" style="width:180px"><div>Left side works like <a class="dv-oid" href="#2e">2e</a>: short tabbed pages with counts.</div><div>Right rail from <a class="dv-oid" href="#2f">2f</a> is unchanged and persists on every tab.</div><div>Mobile: rail collapses to a summary strip under the header; actions pinned at the bottom.</div></div>
+</div></div></div>
+</div>
+<p class="dv-next">Try next: "show <a class="dv-oid" href="#3a">3a</a> on the Review tab" · "rail content per role (coordinator vs reviewer)" · "apply this to contractor detail"</p>
+</section>
+<section class="dv-turn" id="t2">
+<div class="dv-thd"><a class="dv-tid" href="#t2">2</a><span class="dv-tname">Alternatives — Board layouts (vs. <a class="dv-oid" href="#1a">1a</a>) and Permit detail structure (vs. <a class="dv-oid" href="#1c">1c</a>)</span></div>
+<div class="dv-opts">
+
+<div class="dv-opt" id="2a"><div class="dv-olabel"><a class="dv-oid" href="#2a">2a</a>Board as court lanes (kanban)</div><div class="dv-card"><div class="pair">
+<div class="wf dk" style="width:760px"><div class="band"><div class="wm">PERMITPRO</div><div class="nv"><b>Board</b><span>Permits</span><span>Review</span><span>…</span></div><span class="btn" style="border-color:#fffdf8;font-size:12px">+ New</span></div>
+<div class="pg"><div style="display:flex;gap:6px"><span class="btn" style="font-size:11px">STALLED 4</span><span class="btn" style="font-size:11px">EXPIRING 2</span><span class="btn" style="font-size:11px">COMMENTS 7</span><span style="margin-left:auto;font-size:12px;white-space:nowrap">Group: court ▾ · Mine only ☐</span></div>
+<div class="lane" style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px">
+<div class="col" style="gap:8px"><div style="border-bottom:4px solid #9e3b2e;display:flex;gap:6px;align-items:flex-end"><b class="tu" style="font:700 24px/1 Kalam">8</b><span style="font:700 13px Kalam">OUR COURT</span></div><div style="border:1.5px solid #222;padding:6px;display:flex;gap:6px"><span class="n tu" style="font-size:20px;width:24px">12</span><div class="col"><div style="font-size:12px">Riverside Plaza</div><div class="ln" style="width:70%"></div><span class="chip cu" style="align-self:flex-start">Revisions</span></div></div><div style="border:1.5px solid #222;padding:6px;display:flex;gap:6px"><span class="n" style="font-size:20px;width:24px">3</span><div class="col"><div class="ln"></div><div class="ln" style="width:60%"></div></div></div><div style="border:1.5px solid #222;padding:6px;display:flex;gap:6px"><span class="n" style="font-size:20px;width:24px">2</span><div class="col"><div class="ln"></div><div class="ln" style="width:50%"></div></div></div></div>
+<div class="col" style="gap:8px"><div style="border-bottom:4px solid #7d5113;display:flex;gap:6px;align-items:flex-end"><b style="font:700 24px/1 Kalam;color:#7d5113">5</b><span style="font:700 13px Kalam">CONTRACTOR</span></div><div style="border:1.5px solid #222;padding:6px;display:flex;gap:6px"><span class="n" style="font-size:20px;width:24px">6</span><div class="col"><div class="ln"></div><div class="ln" style="width:60%"></div></div></div><div style="border:1.5px solid #222;padding:6px;display:flex;gap:6px"><span class="n" style="font-size:20px;width:24px">1</span><div class="col"><div class="ln"></div></div></div></div>
+<div class="col" style="gap:8px"><div style="border-bottom:4px solid #0f6066;display:flex;gap:6px;align-items:flex-end"><b style="font:700 24px/1 Kalam;color:#0f6066">7</b><span style="font:700 13px Kalam">JURISDICTION</span></div><div style="border:1.5px solid #222;padding:6px;display:flex;gap:6px"><span class="n tu" style="font-size:20px;width:24px">21</span><div class="col"><div class="ln"></div><div class="ln" style="width:60%"></div></div></div><div style="border:1.5px solid #222;padding:6px;display:flex;gap:6px"><span class="n" style="font-size:20px;width:24px">9</span><div class="col"><div class="ln"></div></div></div><div style="border:1.5px solid #222;padding:6px;display:flex;gap:6px"><span class="n" style="font-size:20px;width:24px">4</span><div class="col"><div class="ln"></div></div></div></div>
+<div class="col" style="gap:8px"><div style="border-bottom:4px solid #2f6b40;display:flex;gap:6px;align-items:flex-end"><b style="font:700 24px/1 Kalam;color:#2f6b40">3</b><span style="font:700 13px Kalam">FIELDWORK</span></div><div style="border:1.5px solid #222;padding:6px;display:flex;gap:6px"><span class="n" style="font-size:20px;width:24px">14</span><div class="col"><div class="ln"></div><div class="ln" style="width:60%"></div></div></div></div>
+</div></div></div>
+<div class="wf mb" style="width:260px"><div class="mbar"><span>☰</span><span class="wm">BOARD</span><span>＋</span></div><div class="pg" style="padding:10px"><div class="tabs" style="overflow:hidden"><b>Ours 8</b><span>Contr. 5</span><span>Juris. 7</span><span>Field 3</span></div><div style="border:1.5px solid #222;padding:8px;display:flex;gap:8px"><span class="n tu">12</span><div class="col"><div>Riverside Plaza</div><div class="ln" style="width:70%"></div></div></div><div style="border:1.5px solid #222;padding:8px;display:flex;gap:8px"><span class="n">3</span><div class="col"><div class="ln"></div><div class="ln" style="width:60%"></div></div></div><div style="border:1.5px solid #222;padding:8px;display:flex;gap:8px"><span class="n">2</span><div class="col"><div class="ln"></div></div></div><div style="font-size:12px;color:#666;text-align:center">swipe ← → between courts</div></div></div>
+<div class="an" style="width:180px"><div>Whole pipeline visible at once; lanes replace the distribution bar.</div><div>Risk: drag-to-move implies changing status — should lanes be read-only?</div></div>
+</div></div></div>
+
+<div class="dv-opt" id="2b"><div class="dv-olabel"><a class="dv-oid" href="#2b">2b</a>Board as "my next actions" inbox</div><div class="dv-card"><div class="pair">
+<div class="wf dk" style="width:760px"><div class="band"><div class="wm">PERMITPRO</div><div class="nv"><b>Board</b><span>Permits</span><span>Review</span><span>…</span></div></div>
+<div class="pg"><div class="t">Good morning, Dana<span style="font:13px 'Patrick Hand';text-transform:none">11 things need you today</span></div>
+<div class="tabs"><b>Mine 11</b><span>Team 23</span><span>Waiting on others 12</span></div>
+<div class="sh">Overdue · 3</div>
+<div class="r"><span>☐</span><span class="n tu">12</span><div class="col"><div><b style="font-weight:400" class="tu">Return county comments</b> — Riverside Plaza</div><div style="font-size:12px;color:#666">Hillsborough · 2 comments · since Mar 2</div></div><span class="btn p" style="font-size:12px">Open comments</span></div>
+<div class="r"><span>☐</span><span class="n tu">5</span><div class="col"><div class="ln" style="width:65%"></div><div class="ln" style="width:40%"></div></div><span class="btn" style="font-size:12px">Chase contractor</span></div>
+<div class="sh">Today · 5</div>
+<div class="r"><span>☐</span><span class="n">1</span><div class="col"><div class="ln" style="width:55%"></div><div class="ln" style="width:35%"></div></div><span class="btn" style="font-size:12px">Submit to county</span></div>
+<div class="r"><span>☐</span><span class="n">0</span><div class="col"><div class="ln" style="width:60%"></div><div class="ln" style="width:30%"></div></div><span class="btn" style="font-size:12px">Assemble intake</span></div>
+<div class="sh">This week · 3<span>▸</span></div>
+<div style="display:flex;height:10px;gap:2px"><div class="cu" style="flex:8"></div><div class="cc" style="flex:5"></div><div class="cj" style="flex:7"></div><div class="cf" style="flex:3"></div></div><div style="font-size:11px;color:#666">Firm pipeline: 23 packages by court →</div>
+</div></div>
+<div class="wf mb" style="width:260px"><div class="mbar"><span>☰</span><span class="wm">TODAY</span><span>＋</span></div><div class="pg" style="padding:10px"><div style="font:700 16px Kalam">11 need you</div><div class="sh" style="font-size:12px">Overdue · 3</div><div class="r" style="align-items:flex-start"><span class="n tu">12</span><div class="col"><div class="tu">Return county comments</div><div style="font-size:12px;color:#666">Riverside Plaza</div></div></div><div class="r"><span class="n tu">5</span><div class="col"><div class="ln"></div><div class="ln" style="width:60%"></div></div></div><div class="sh" style="font-size:12px">Today · 5</div><div class="r"><span class="n">1</span><div class="col"><div class="ln"></div></div></div><div class="r"><span class="n">0</span><div class="col"><div class="ln" style="width:80%"></div></div></div></div></div>
+<div class="an" style="width:180px"><div>Rows are actions, not packages — the verb comes first with a one-click CTA.</div><div>Grouped by urgency; court shrinks to a footer bar.</div><div>Best fit for mobile.</div></div>
+</div></div></div>
+
+<div class="dv-opt" id="2c"><div class="dv-olabel"><a class="dv-oid" href="#2c">2c</a>Board as list + preview pane (triage)</div><div class="dv-card"><div class="pair">
+<div class="wf dk" style="width:760px"><div class="band"><div class="wm">PERMITPRO</div><div class="nv"><b>Board</b><span>Permits</span><span>Review</span><span>…</span></div></div>
+<div style="display:grid;grid-template-columns:150px 1fr 250px;min-height:380px">
+<div style="border-right:2px solid #222;padding:12px;display:flex;flex-direction:column;gap:8px;font-size:13px"><div class="lb">Courts</div><b style="font-weight:400;border-left:4px solid #9e3b2e;padding-left:6px">Our court 8</b><span style="padding-left:10px">Contractor 5</span><span style="padding-left:10px">Jurisdiction 7</span><span style="padding-left:10px">Fieldwork 3</span><div class="lb" style="margin-top:8px">Notices</div><span style="padding-left:10px" class="tu">Stalled 4</span><span style="padding-left:10px">Expiring 2</span><span style="padding-left:10px">Comments 7</span></div>
+<div style="padding:12px;display:flex;flex-direction:column"><div class="sh">Our court — 8</div><div class="r" style="background:#eceae3;padding-left:4px"><span class="n tu">12</span><div class="col"><div>Riverside Plaza</div><div class="ln" style="width:50%"></div></div><span class="chip cu">Rev.</span></div><div class="r"><span class="n">3</span><div class="col"><div class="ln" style="width:70%"></div><div class="ln" style="width:40%"></div></div><span class="chip">New</span></div><div class="r"><span class="n">2</span><div class="col"><div class="ln" style="width:65%"></div><div class="ln" style="width:45%"></div></div><span class="chip">New</span></div><div class="r"><span class="n">1</span><div class="col"><div class="ln" style="width:60%"></div><div class="ln" style="width:40%"></div></div><span class="chip cf">Appr.</span></div></div>
+<div style="border-left:2px solid #222;padding:12px;display:flex;flex-direction:column;gap:8px"><div style="font:700 15px Kalam">Riverside Plaza Renovation</div><div style="font-size:12px;color:#666">2026-0142 · Hillsborough</div><div class="lb">Next action</div><div class="tu" style="font-size:13px">Return 2 county comments</div><div class="lb">Checklist</div><div style="height:8px;border:1.5px solid #222"><div class="cf" style="width:67%;height:100%"></div></div><div class="lb">Last activity</div><div class="ln"></div><div class="ln" style="width:70%"></div><span class="btn p" style="text-align:center">Open package →</span></div>
+</div></div>
+<div class="wf mb" style="width:260px"><div class="mbar"><span>☰</span><span class="wm">OUR COURT ▾</span><span>＋</span></div><div class="pg" style="padding:10px"><div class="r"><span class="n tu">12</span><div class="col"><div>Riverside Plaza</div><div class="ln" style="width:60%"></div></div><span>›</span></div><div class="r"><span class="n">3</span><div class="col"><div class="ln"></div></div><span>›</span></div><div class="r"><span class="n">2</span><div class="col"><div class="ln"></div></div><span>›</span></div><div style="border-top:2px solid #222;padding-top:8px;display:flex;flex-direction:column;gap:6px"><div class="lb">Tap → preview sheet</div><div class="img" style="height:70px">bottom sheet w/ next action</div></div></div></div>
+<div class="an" style="width:180px"><div>Email-client model: scan the list with arrow keys, preview without leaving the Board.</div><div>Keyboard-heavy coordinators would move fastest here.</div></div>
+</div></div></div>
+
+<div class="dv-opt" id="2d"><div class="dv-olabel"><a class="dv-oid" href="#2d">2d</a>Board as aging grid (court × days)</div><div class="dv-card"><div class="pair">
+<div class="wf dk" style="width:760px"><div class="band"><div class="wm">PERMITPRO</div><div class="nv"><b>Board</b><span>Permits</span><span>Review</span><span>…</span></div></div>
+<div class="pg"><div class="t">Where work is sitting</div>
+<div style="display:grid;grid-template-columns:130px repeat(4,1fr);border:2px solid #222;font-size:13px">
+<div style="padding:6px" class="lb"></div><div class="lb" style="padding:6px;border-left:1px dashed #bbb">0–2 days</div><div class="lb" style="padding:6px;border-left:1px dashed #bbb">3–7</div><div class="lb" style="padding:6px;border-left:1px dashed #bbb">8–14</div><div class="lb tu" style="padding:6px;border-left:1px dashed #bbb">15+</div>
+<div style="padding:8px;border-top:1px dashed #bbb">■ Our court</div><div style="padding:8px;border-top:1px dashed #bbb;border-left:1px dashed #bbb;font:700 22px Kalam">3</div><div style="padding:8px;border-top:1px dashed #bbb;border-left:1px dashed #bbb;font:700 22px Kalam">3</div><div class="cu" style="padding:8px;color:#fff;font:700 22px Kalam">2</div><div style="padding:8px;border-top:1px dashed #bbb;border-left:1px dashed #bbb;color:#bbb">—</div>
+<div style="padding:8px;border-top:1px dashed #bbb">■ Contractor</div><div style="padding:8px;border-top:1px dashed #bbb;border-left:1px dashed #bbb;font:700 22px Kalam">2</div><div style="padding:8px;border-top:1px dashed #bbb;border-left:1px dashed #bbb;font:700 22px Kalam">2</div><div style="padding:8px;border-top:1px dashed #bbb;border-left:1px dashed #bbb;font:700 22px Kalam">1</div><div style="padding:8px;border-top:1px dashed #bbb;border-left:1px dashed #bbb;color:#bbb">—</div>
+<div style="padding:8px;border-top:1px dashed #bbb">■ Jurisdiction</div><div style="padding:8px;border-top:1px dashed #bbb;border-left:1px dashed #bbb;font:700 22px Kalam">1</div><div style="padding:8px;border-top:1px dashed #bbb;border-left:1px dashed #bbb;font:700 22px Kalam">3</div><div style="padding:8px;border-top:1px dashed #bbb;border-left:1px dashed #bbb;font:700 22px Kalam">2</div><div class="cu" style="padding:8px;color:#fff;font:700 22px Kalam">1</div>
+<div style="padding:8px;border-top:1px dashed #bbb">■ Fieldwork</div><div style="padding:8px;border-top:1px dashed #bbb;border-left:1px dashed #bbb;color:#bbb">—</div><div style="padding:8px;border-top:1px dashed #bbb;border-left:1px dashed #bbb;font:700 22px Kalam">1</div><div style="padding:8px;border-top:1px dashed #bbb;border-left:1px dashed #bbb;font:700 22px Kalam">2</div><div style="padding:8px;border-top:1px dashed #bbb;border-left:1px dashed #bbb;color:#bbb">—</div>
+</div>
+<div class="sh">Selected: Our court · 8–14 days (2)</div>
+<div class="r"><span class="n tu">12</span><div class="col"><div>Riverside Plaza Renovation</div></div><span class="tu" style="font-size:12px">Return comments</span></div><div class="r"><span class="n tu">9</span><div class="col"><div class="ln" style="width:50%"></div></div><div class="ln" style="width:100px"></div></div>
+</div></div>
+<div class="wf mb" style="width:260px"><div class="mbar"><span>☰</span><span class="wm">BOARD</span><span>＋</span></div><div class="pg" style="padding:10px"><div style="display:grid;grid-template-columns:70px repeat(4,1fr);font-size:11px;border:2px solid #222;text-align:center"><span></span><span class="lb">0–2</span><span class="lb">3–7</span><span class="lb">8–14</span><span class="lb tu">15+</span><span style="text-align:left;padding:4px">Ours</span><b>3</b><b>3</b><b class="cu" style="color:#fff">2</b><span>—</span><span style="text-align:left;padding:4px">Contr.</span><b>2</b><b>2</b><b>1</b><span>—</span><span style="text-align:left;padding:4px">Juris.</span><b>1</b><b>3</b><b>2</b><b class="cu" style="color:#fff">1</b><span style="text-align:left;padding:4px">Field</span><span>—</span><b>1</b><b>2</b><span>—</span></div><div class="lb">Tap a cell to list</div><div class="r"><span class="n tu">12</span><div class="col"><div class="ln"></div></div></div><div class="r"><span class="n tu">9</span><div class="col"><div class="ln"></div></div></div></div></div>
+<div class="an" style="width:180px"><div>Answers "how long has it been waiting" as a single picture; old buckets go solid red.</div><div>More of a leadership view — could live as a toggle on <a class="dv-oid" href="#1a">1a</a>.</div></div>
+</div></div></div>
+
+<div class="dv-opt" id="2e"><div class="dv-olabel"><a class="dv-oid" href="#2e">2e</a>Permit detail — tabs</div><div class="dv-card"><div class="pair">
+<div class="wf dk" style="width:680px"><div class="band"><div class="wm">PERMITPRO</div><div class="nv"><span>Board</span><b>Permits</b><span>…</span></div></div>
+<div class="pg"><div class="t"><div style="display:flex;flex-direction:column;gap:3px">Riverside Plaza Renovation<span style="font:12px 'Patrick Hand';text-transform:none;color:#666">2026-0142 · 1420 Riverside Dr</span></div><span style="display:flex;gap:6px"><span class="chip cj">In review</span><span class="btn p" style="font-size:12px">Approve</span></span></div>
+<div class="tabs"><b>Overview</b><span>Checklist 67%</span><span>Review · 2</span><span>Property</span><span>Tasks 3</span><span>Docs 7</span><span>Activity</span><span>AI check</span></div>
+<div class="g2"><div class="col"><span class="lb">Customer</span><div class="ln" style="width:60%"></div></div><div class="col"><span class="lb">Contractor</span><div class="ln" style="width:55%"></div></div><div class="col"><span class="lb">Type</span><div class="ln" style="width:40%"></div></div><div class="col"><span class="lb">Jurisdiction</span><div class="ln" style="width:65%"></div></div><div class="col"><span class="lb">Opened</span><div class="ln" style="width:35%"></div></div><div class="col"><span class="lb">Target issue</span><div class="ln" style="width:35%"></div></div></div>
+<div class="col"><span class="lb">Jurisdiction notes</span><div class="ln"></div><div class="ln" style="width:80%"></div></div>
+</div></div>
+<div class="an" style="width:180px"><div>Short pages, counts on tabs show where work is.</div><div>Cost: can't see checklist and review side by side.</div></div>
+</div></div></div>
+
+<div class="dv-opt" id="2f"><div class="dv-olabel"><a class="dv-oid" href="#2f">2f</a>Permit detail — scroll + sticky readiness rail</div><div class="dv-card"><div class="pair">
+<div class="wf dk" style="width:760px"><div class="band"><div class="wm">PERMITPRO</div><div class="nv"><span>Board</span><b>Permits</b><span>…</span></div></div>
+<div style="display:grid;grid-template-columns:1fr 230px">
+<div class="pg"><div class="t" style="font-size:18px">Riverside Plaza Renovation</div>
+<div class="sh">Overview</div><div class="g2"><div class="col"><span class="lb">Customer</span><div class="ln" style="width:60%"></div></div><div class="col"><span class="lb">Contractor</span><div class="ln" style="width:55%"></div></div><div class="col"><span class="lb">Type</span><div class="ln" style="width:40%"></div></div><div class="col"><span class="lb">Jurisdiction</span><div class="ln" style="width:65%"></div></div></div>
+<div class="sh">County checklist</div><div class="r"><span>☐</span><div class="col"><div>Site plan</div></div><span class="chip">Pending</span></div><div class="r"><span>☑</span><div class="col"><div class="ln" style="width:50%"></div></div><span class="chip cf">Verified</span></div>
+<div class="sh">Tasks · Documents · Activity</div><div class="img" style="height:50px">…scroll continues</div></div>
+<div style="border-left:2px solid #222;padding:14px;display:flex;flex-direction:column;gap:10px;background:#f6f4ee"><div class="lb">Status</div><span class="chip cj" style="align-self:flex-start">In review · day 4</span><div class="lb">Readiness to submit</div><div style="font:700 26px/1 Kalam">67%</div><div style="font-size:12px" class="tu">✕ Site plan missing (blocks gate)</div><div style="font-size:12px" class="tu">✕ Target date not set</div><div style="font-size:12px">✓ Jurisdiction linked</div><div class="lb">Review</div><div style="font-size:12px">Dana Cole · due Mar 12<br><span style="color:#7d5113">2 open comments</span></div><span class="btn" style="text-align:center">Send back</span><span class="btn p" style="text-align:center">Approve</span><div style="font-size:11px;color:#666">📌 sticky while scrolling</div></div>
+</div></div>
+<div class="an" style="width:180px"><div>Keeps one long scroll (current build) but the gate and primary action never scroll away.</div><div>On mobile the rail becomes a collapsible top summary.</div></div>
+</div></div></div>
+
+<div class="dv-opt" id="2g"><div class="dv-olabel"><a class="dv-oid" href="#2g">2g</a>Permit detail — checklist-first workbench</div><div class="dv-card"><div class="pair">
+<div class="wf dk" style="width:760px"><div class="band"><div class="wm">PERMITPRO</div><div class="nv"><span>Board</span><b>Permits</b><span>…</span></div></div>
+<div class="pg"><div class="t" style="font-size:18px">Riverside Plaza Renovation<span style="display:flex;gap:6px;align-items:center;font:13px 'Patrick Hand';text-transform:none">New → Review → <b style="font-weight:400;border-bottom:2px solid #222">Ready</b> → Submitted → Issued</span></div>
+<div style="display:grid;grid-template-columns:1.3fr 1fr;gap:18px">
+<div class="col" style="gap:6px"><div class="sh">Checklist — 4 of 6</div><div class="r"><span>☐</span><div class="col"><div>Signed & sealed site plan</div></div><span class="btn" style="font-size:10px;color:#9e3b2e;border-color:#9e3b2e">GATE</span></div><div class="r" style="background:#eceae3;padding-left:4px"><span>☐</span><div class="col"><div>Energy calc</div></div><span class="chip">Pending</span></div><div class="r"><span>☑</span><div class="col"><div class="ln" style="width:60%"></div></div><span class="chip cf">Verified</span></div><div class="r"><span>☑</span><div class="col"><div class="ln" style="width:55%"></div></div><span class="chip cf">Verified</span></div></div>
+<div class="col" style="gap:8px"><div class="sh">Energy calc</div><div class="img" style="height:120px">drop file here<br>or link existing doc ▾</div><div class="lb">Reviewer comments</div><div class="ln"></div><div class="ln" style="width:70%"></div><div style="display:flex;gap:6px"><span class="btn">Waive</span><span class="btn">N/A</span><span class="btn p">Mark verified</span></div></div>
+</div>
+<div style="font-size:12px;color:#666">Overview · Property · Tasks · Activity · AI check → secondary drawer</div>
+</div></div>
+<div class="an" style="width:180px"><div>Treats the package as "get to submittable": a stage stepper plus a two-pane checklist → document editor.</div><div>Strongest for coordinators; weakest for issued/field packages.</div></div>
+</div></div></div>
+
+</div>
+<p class="dv-next">Try next: "combine <a class="dv-oid" href="#2b">2b</a> for mobile with <a class="dv-oid" href="#1a">1a</a> for desktop" · "develop <a class="dv-oid" href="#2f">2f</a> on mobile" · "alternatives for the review queue"</p>
+</section>
+<section class="dv-turn" id="t1">
+<div class="dv-thd"><a class="dv-tid" href="#t1">1</a><span class="dv-tname">Screen inventory — desktop + mobile per screen, current IA (band shell, ball-in-court)</span></div>
+<div class="dv-opts" style="flex-direction:column">
+
+<div class="dv-opt" id="1a"><div class="dv-olabel"><a class="dv-oid" href="#1a">1a</a>Operations Board (/dashboard)</div><div class="dv-card"><div class="pair">
+<div class="wf dk"><div class="band"><div class="wm">PERMITPRO</div><div class="nv"><b>Board</b><span>Permits</span><span>Customers</span><span>Contractors</span><span>Review Queue</span><span>Reports</span><span>Admin ▾</span></div><div style="font-size:12px">Dana C. · Coordinator</div></div>
+<div class="pg"><div class="t">Operations Board<span class="btn p">+ New permit</span></div>
+<div class="sh">Notices — requires action</div>
+<div class="r"><span class="btn" style="font-size:11px">STALLED</span><div class="col"><div>4 packages with no activity in 3+ days</div></div><b class="tu">4 →</b></div>
+<div class="r"><span class="btn" style="font-size:11px">EXPIRING</span><div class="col"><div>2 contractor compliance docs expire in 30 days</div></div><b>2 →</b></div>
+<div class="r"><span class="btn" style="font-size:11px">COMMENTS</span><div class="col"><div>7 review comments unresolved</div></div><b>7 →</b></div>
+<div class="sh">Active pipeline — 23 packages by court</div>
+<div style="display:flex;height:22px;gap:2px"><div class="cu" style="flex:8"></div><div class="cc" style="flex:5"></div><div class="cj" style="flex:7"></div><div class="cf" style="flex:3"></div></div>
+<div style="display:flex;gap:16px;font-size:12px"><span>■ 8 our court</span><span>■ 5 with contractor</span><span>■ 7 with jurisdiction</span><span>■ 3 fieldwork</span></div>
+<div style="display:flex;align-items:flex-end;gap:10px;border-bottom:4px solid #222;padding-bottom:4px"><span style="font:700 34px/1 Kalam" class="tu">8</span><span style="font:700 16px Kalam">OUR COURT</span><span style="font-size:12px;color:#666">Revisions to return, intakes to assemble</span></div>
+<div class="r lb" style="border-bottom:2px solid #222"><span style="width:34px">days</span><span style="flex:1.4">Package</span><span style="flex:1">Customer / contractor</span><span style="flex:.7">Stage</span><span style="flex:1">Next action</span></div>
+<div class="r"><span class="n tu">12</span><div class="col" style="flex:1.4"><div>Riverside Plaza Renovation</div><div class="ln" style="width:60%"></div></div><div class="col"><div class="ln"></div><div class="ln" style="width:70%"></div></div><div style="flex:.7"><span class="chip cu">Revisions</span></div><div style="flex:1" class="tu">Return county comments</div></div>
+<div class="r"><span class="n">3</span><div class="col" style="flex:1.4"><div class="ln" style="width:80%"></div><div class="ln" style="width:50%"></div></div><div class="col"><div class="ln"></div><div class="ln" style="width:60%"></div></div><div style="flex:.7"><span class="chip">New</span></div><div style="flex:1"><div class="ln" style="width:70%"></div></div></div>
+<div style="display:flex;align-items:flex-end;gap:10px;border-bottom:4px solid #222;padding-bottom:4px"><span style="font:700 34px/1 Kalam;color:#7d5113">5</span><span style="font:700 16px Kalam">WITH CONTRACTOR</span><span style="font-size:12px;color:#666">Open tasks outstanding</span></div>
+<div class="r"><span class="n">6</span><div class="col"><div class="ln" style="width:70%"></div></div><div class="col"><div class="ln"></div></div></div>
+</div></div>
+<div class="wf mb"><div class="mbar"><span style="font-size:18px">☰</span><span class="wm">PERMITPRO</span><span style="font-size:18px">＋</span></div>
+<div class="pg" style="padding:12px"><div class="t" style="font-size:18px">Board</div>
+<div style="display:flex;gap:6px;overflow:hidden"><span class="btn" style="font-size:11px">STALLED 4</span><span class="btn" style="font-size:11px">EXPIRING 2</span><span class="btn" style="font-size:11px">COMMENTS 7</span></div>
+<div style="display:flex;height:16px;gap:2px"><div class="cu" style="flex:8"></div><div class="cc" style="flex:5"></div><div class="cj" style="flex:7"></div><div class="cf" style="flex:3"></div></div>
+<div style="display:flex;align-items:flex-end;gap:8px;border-bottom:4px solid #222;padding-bottom:3px"><span style="font:700 28px/1 Kalam" class="tu">8</span><span style="font:700 14px Kalam">OUR COURT</span></div>
+<div class="r" style="align-items:flex-start"><span class="n tu">12</span><div class="col"><div>Riverside Plaza Reno.</div><div style="font-size:12px;color:#666">Acme Dev · Hillsborough</div><div class="tu" style="font-size:12px">→ Return county comments</div></div></div>
+<div class="r" style="align-items:flex-start"><span class="n">3</span><div class="col"><div class="ln" style="width:80%"></div><div class="ln" style="width:55%"></div><div class="ln" style="width:65%"></div></div></div>
+<div class="r" style="align-items:flex-start"><span class="n">2</span><div class="col"><div class="ln" style="width:70%"></div><div class="ln" style="width:50%"></div></div></div>
+<div style="display:flex;align-items:flex-end;gap:8px;border-bottom:4px solid #222;padding-bottom:3px"><span style="font:700 28px/1 Kalam;color:#7d5113">5</span><span style="font:700 14px Kalam">WITH CONTRACTOR</span></div>
+<div class="r"><span class="n">6</span><div class="col"><div class="ln" style="width:75%"></div></div></div>
+<div style="display:flex;align-items:flex-end;gap:8px;border-bottom:4px solid #222;padding-bottom:3px"><span style="font:700 28px/1 Kalam;color:#0f6066">7</span><span style="font:700 14px Kalam">WITH JURISDICTION</span><span style="margin-left:auto">▸</span></div>
+</div></div>
+<div class="an"><div>Notices collapse to a chip row on mobile; tap filters the list.</div><div>Rows keep the days counter on the left at both sizes — the loudest thing on the page.</div><div>Court groups below the fold collapse on mobile.</div></div>
+</div></div></div>
+
+<div class="dv-opt" id="1b"><div class="dv-olabel"><a class="dv-oid" href="#1b">1b</a>Permits register (/permits)</div><div class="dv-card"><div class="pair">
+<div class="wf dk"><div class="band"><div class="wm">PERMITPRO</div><div class="nv"><span>Board</span><b>Permits</b><span>Customers</span><span>Contractors</span><span>Review Queue</span><span>Reports</span><span>Admin ▾</span></div></div>
+<div class="pg"><div class="t">Permits<span class="btn p">+ New permit</span></div>
+<div style="display:flex;gap:10px;align-items:center"><div class="inp" style="flex:1;display:flex;align-items:center;padding-left:8px;font-size:12px;color:#888">Search project, address, permit no…</div><span class="btn">Status ▾</span><span class="btn">Court ▾</span><span class="btn">County ▾</span><span class="btn">Type ▾</span></div>
+<div style="display:flex;gap:6px;font-size:12px"><span class="btn" style="font-size:11px">court: our court ✕</span><span class="btn" style="font-size:11px">stalled ✕</span></div>
+<div class="lb">Register — 142 items</div>
+<div class="r lb" style="border-bottom:2px solid #222"><span style="width:34px">days</span><span style="flex:.8">Permit #</span><span style="flex:1.5">Project</span><span style="flex:1">Customer</span><span style="flex:.8">County</span><span style="flex:.7">Status</span><span style="flex:.6">Billing</span></div>
+<div class="r"><span class="n tu">12</span><span style="flex:.8">2026-0142</span><div class="col" style="flex:1.5"><div>Riverside Plaza Renovation</div></div><div class="col"><div class="ln"></div></div><div style="flex:.8"><div class="ln" style="width:70%"></div></div><div style="flex:.7"><span class="chip cu">Revisions</span></div><div style="flex:.6"><div class="ln" style="width:60%"></div></div></div>
+<div class="r"><span class="n">4</span><span style="flex:.8"><div class="ln" style="width:70%"></div></span><div class="col" style="flex:1.5"><div class="ln" style="width:75%"></div></div><div class="col"><div class="ln"></div></div><div style="flex:.8"><div class="ln" style="width:70%"></div></div><div style="flex:.7"><span class="chip cj">In review</span></div><div style="flex:.6"><div class="ln" style="width:60%"></div></div></div>
+<div class="r"><span class="n">9</span><span style="flex:.8"><div class="ln" style="width:70%"></div></span><div class="col" style="flex:1.5"><div class="ln" style="width:60%"></div></div><div class="col"><div class="ln"></div></div><div style="flex:.8"><div class="ln" style="width:70%"></div></div><div style="flex:.7"><span class="chip cf">Issued</span></div><div style="flex:.6"><div class="ln" style="width:60%"></div></div></div>
+<div class="r"><span class="n">1</span><span style="flex:.8"><div class="ln" style="width:70%"></div></span><div class="col" style="flex:1.5"><div class="ln" style="width:85%"></div></div><div class="col"><div class="ln"></div></div><div style="flex:.8"><div class="ln" style="width:70%"></div></div><div style="flex:.7"><span class="chip">New</span></div><div style="flex:.6"><div class="ln" style="width:60%"></div></div></div>
+<div style="border-top:2px solid #222;padding-top:6px;display:flex;justify-content:space-between;font-size:12px"><span>1–25 of 142</span><span>← Prev · 1 2 3 … 6 · Next →</span></div>
+</div></div>
+<div class="wf mb"><div class="mbar"><span style="font-size:18px">☰</span><span class="wm">PERMITS</span><span style="font-size:18px">＋</span></div>
+<div class="pg" style="padding:12px"><div class="inp" style="display:flex;align-items:center;padding-left:8px;font-size:12px;color:#888">Search…</div>
+<div style="display:flex;gap:6px"><span class="btn" style="font-size:12px">Filters (2)</span><span class="btn" style="font-size:12px">Sort: days ▾</span></div>
+<div class="lb">142 items</div>
+<div class="r" style="align-items:flex-start"><span class="n tu">12</span><div class="col"><div>Riverside Plaza Reno.</div><div style="font-size:12px;color:#666">2026-0142 · Hillsborough</div><div><span class="chip cu">Revisions</span></div></div></div>
+<div class="r" style="align-items:flex-start"><span class="n">4</span><div class="col"><div class="ln" style="width:80%"></div><div class="ln" style="width:60%"></div><div><span class="chip cj">In review</span></div></div></div>
+<div class="r" style="align-items:flex-start"><span class="n">9</span><div class="col"><div class="ln" style="width:70%"></div><div class="ln" style="width:55%"></div><div><span class="chip cf">Issued</span></div></div></div>
+<div class="r" style="align-items:flex-start"><span class="n">1</span><div class="col"><div class="ln" style="width:75%"></div><div class="ln" style="width:50%"></div><div><span class="chip">New</span></div></div></div>
+<div class="btn" style="text-align:center">Load more</div>
+</div></div>
+<div class="an"><div>Table becomes stacked rows; filters move into a bottom sheet.</div><div>Active filter chips mirror Board links (court, stalled).</div></div>
+</div></div></div>
+
+<div class="dv-opt" id="1c"><div class="dv-olabel"><a class="dv-oid" href="#1c">1c</a>Permit detail (/permits/[id]) — the main workspace</div><div class="dv-card"><div class="pair">
+<div class="wf dk"><div class="band"><div class="wm">PERMITPRO</div><div class="nv"><span>Board</span><b>Permits</b><span>Customers</span><span>Contractors</span><span>Review Queue</span><span>Reports</span><span>Admin ▾</span></div></div>
+<div class="pg"><div style="font-size:12px;color:#666">Permits / PERMIT-2026-0142</div>
+<div class="t"><div style="display:flex;flex-direction:column;gap:4px">Riverside Plaza Renovation<span style="font:13px 'Patrick Hand';text-transform:none;color:#666">1420 Riverside Dr, Tampa FL</span></div><span style="display:flex;gap:6px"><span class="chip cj">In review</span><span class="chip">Not billed</span></span></div>
+<div style="display:grid;grid-template-columns:170px 1fr;gap:22px">
+<div style="display:flex;flex-direction:column;gap:6px;font-size:13px;border-right:1px dashed #bbb;padding-right:12px"><b style="font-weight:400;border-left:3px solid #222;padding-left:6px">Overview</b><span>County checklist · 67%</span><span>Review</span><span>Property</span><span>Tasks (3)</span><span>Documents (7)</span><span>Activity</span><span>AI package check</span></div>
+<div style="display:flex;flex-direction:column;gap:12px">
+<div class="sh">Overview<span class="btn" style="font-size:11px">Edit</span></div>
+<div class="g2"><div class="col"><span class="lb">Customer</span><div class="ln" style="width:60%"></div></div><div class="col"><span class="lb">Contractor</span><div class="ln" style="width:55%"></div></div><div class="col"><span class="lb">Type</span><div class="ln" style="width:40%"></div></div><div class="col"><span class="lb">County / jurisdiction</span><div class="ln" style="width:65%"></div></div><div class="col"><span class="lb">Opened</span><div class="ln" style="width:35%"></div></div><div class="col"><span class="lb">Target issue</span><div class="ln" style="width:35%"></div></div></div>
+<div class="sh">County checklist — 67% complete<span class="btn" style="font-size:11px">Regenerate</span></div>
+<div style="height:8px;border:1.5px solid #222"><div class="cf" style="width:67%;height:100%"></div></div>
+<div class="r"><span>☐</span><div class="col"><div>Signed & sealed site plan</div></div><span class="btn" style="font-size:10px">REQUIRED</span><span class="btn" style="font-size:10px;border-color:#9e3b2e;color:#9e3b2e">BLOCKS GATE</span><span class="chip">Pending</span><span class="btn" style="font-size:11px">Upload</span></div>
+<div class="r"><span>☑</span><div class="col"><div class="ln" style="width:50%"></div></div><span class="chip cf">Verified</span><span class="btn" style="font-size:11px">Replace</span></div>
+<div class="sh">Review<span style="display:flex;gap:6px"><span class="btn" style="font-size:11px">Send back</span><span class="btn p" style="font-size:11px">Approve</span></span></div>
+<div style="font-size:13px">Reviewer: Dana Cole · Due Mar 12 · <span style="color:#7d5113">2 open comments</span></div>
+<div class="sh">Tasks · Documents · Activity · AI check</div><div class="img" style="height:40px">…remaining sections continue in the scroll</div>
+</div></div></div></div>
+<div class="wf mb"><div class="mbar"><span style="font-size:18px">←</span><span class="wm">2026-0142</span><span style="font-size:18px">⋯</span></div>
+<div class="pg" style="padding:12px"><div style="font:700 18px/1.1 Kalam">Riverside Plaza Renovation</div><div style="font-size:12px;color:#666;margin-top:-8px">1420 Riverside Dr, Tampa FL</div>
+<div style="display:flex;gap:6px"><span class="chip cj">In review</span><span class="chip">Not billed</span></div>
+<div class="tabs" style="overflow:hidden"><b>Overview</b><span>Checklist</span><span>Review</span><span>Docs</span><span>Tasks</span></div>
+<div class="col"><span class="lb">Customer</span><div class="ln" style="width:60%"></div></div><div class="col"><span class="lb">Contractor</span><div class="ln" style="width:55%"></div></div><div class="col"><span class="lb">County</span><div class="ln" style="width:65%"></div></div><div class="col"><span class="lb">Target issue</span><div class="ln" style="width:35%"></div></div>
+<div class="sh" style="font-size:13px">Checklist 67%<span>›</span></div>
+<div style="height:8px;border:1.5px solid #222"><div class="cf" style="width:67%;height:100%"></div></div>
+<div class="r"><span>☐</span><div class="col"><div style="font-size:12px">Site plan</div></div><span class="chip">Pending</span></div>
+<div style="height:30px"></div>
+<div style="display:flex;gap:8px;border-top:2px solid #222;padding-top:10px"><span class="btn" style="flex:1;text-align:center">Send back</span><span class="btn p" style="flex:1;text-align:center">Approve</span></div>
+</div></div>
+<div class="an"><div>Desktop adds a section index on the left so the 8-section scroll stays navigable (open question: keep one long scroll?).</div><div>Mobile swaps to tabs; the role's primary action is pinned at the bottom.</div></div>
+</div></div></div>
+
+<div class="dv-opt" id="1d"><div class="dv-olabel"><a class="dv-oid" href="#1d">1d</a>New permit intake (/permits/new)</div><div class="dv-card"><div class="pair">
+<div class="wf dk"><div class="band"><div class="wm">PERMITPRO</div><div class="nv"><span>Board</span><b>Permits</b><span>Customers</span><span>Contractors</span><span>Review Queue</span><span>Reports</span><span>Admin ▾</span></div></div>
+<div class="pg" style="max-width:600px"><div class="t">New permit package</div>
+<div class="sh">Project</div><div class="col"><span class="lb">Project name</span><div class="inp"></div></div><div class="col"><span class="lb">Site address</span><div class="inp"></div></div>
+<div class="g2"><div class="col"><span class="lb">Permit type</span><div class="inp"></div></div><div class="col"><span class="lb">County / jurisdiction</span><div class="inp"></div></div></div>
+<div class="sh">Parties</div><div class="g2"><div class="col"><span class="lb">Customer</span><div class="inp"></div><span style="font-size:12px;color:#2a62c9">+ New customer</span></div><div class="col"><span class="lb">Contractor</span><div class="inp"></div><span style="font-size:12px;color:#2a62c9">+ New contractor</span></div></div>
+<div class="sh">Dates</div><div class="g2"><div class="col"><span class="lb">Target issue date</span><div class="inp"></div></div></div>
+<div style="display:flex;gap:8px;justify-content:flex-end"><span class="btn">Cancel</span><span class="btn p">Create package</span></div>
+</div></div>
+<div class="wf mb"><div class="mbar"><span style="font-size:18px">✕</span><span class="wm">NEW PERMIT</span><span></span></div>
+<div class="pg" style="padding:12px"><div class="lb">Step 1 of 3 · Project</div><div style="display:flex;gap:4px"><div class="cf" style="flex:1;height:4px"></div><div style="flex:1;height:4px;background:#ccc"></div><div style="flex:1;height:4px;background:#ccc"></div></div>
+<div class="col"><span class="lb">Project name</span><div class="inp" style="height:36px"></div></div><div class="col"><span class="lb">Site address</span><div class="inp" style="height:36px"></div></div><div class="col"><span class="lb">Permit type</span><div class="inp" style="height:36px"></div></div><div class="col"><span class="lb">County</span><div class="inp" style="height:36px"></div></div>
+<div style="height:60px"></div><span class="btn p" style="text-align:center;padding:8px">Next: parties →</span></div></div>
+<div class="an"><div>Desktop: one form, three ruled groups. Mobile: same groups as 3 steps with 44px inputs.</div><div>Picking a county here is what unlocks the checklist on the detail page.</div></div>
+</div></div></div>
+
+<div class="dv-opt" id="1e"><div class="dv-olabel"><a class="dv-oid" href="#1e">1e</a>Review queue (/review-queue)</div><div class="dv-card"><div class="pair">
+<div class="wf dk"><div class="band"><div class="wm">PERMITPRO</div><div class="nv"><span>Board</span><span>Permits</span><span>Customers</span><span>Contractors</span><b>Review Queue</b><span>Reports</span><span>Admin ▾</span></div></div>
+<div class="pg"><div class="t">Review queue<span style="font:13px 'Patrick Hand';text-transform:none">5 in review · 3 ready to submit</span></div>
+<div class="tabs"><b>In review 5</b><span>Ready to submit 3</span><span>Sent back 2</span><span>Completed 9</span><span>All 14</span></div>
+<div class="r" style="align-items:flex-start;padding:10px 0"><div style="display:flex;flex-direction:column;align-items:flex-end;width:40px"><span class="n tu">12</span><span style="font-size:10px">days</span></div><div class="col"><div style="display:flex;gap:8px;align-items:center">Riverside Plaza Renovation <span class="chip cj">In review</span><span class="chip cu">Overdue</span></div><div style="font-size:12px;color:#666">Building · Hillsborough · Acme Dev</div><div style="font-size:12px"><span class="tu">Due Mar 12</span> · <span style="color:#7d5113">2 open comments</span> · Reviewer: Dana Cole</div></div><span class="btn">Send back</span><span class="btn p">Approve</span><span style="font-size:13px">Open →</span></div>
+<div class="r" style="align-items:flex-start;padding:10px 0"><div style="display:flex;flex-direction:column;align-items:flex-end;width:40px"><span class="n">3</span><span style="font-size:10px">days</span></div><div class="col"><div class="ln" style="width:45%"></div><div class="ln" style="width:35%"></div><div class="ln" style="width:55%"></div></div><span class="btn p">Start review</span><span style="font-size:13px">Open →</span></div>
+<div class="r" style="align-items:flex-start;padding:10px 0"><div style="display:flex;flex-direction:column;align-items:flex-end;width:40px"><span class="n">1</span><span style="font-size:10px">days</span></div><div class="col"><div class="ln" style="width:50%"></div><div class="ln" style="width:30%"></div><div class="ln" style="width:45%"></div></div><span class="btn">Send back</span><span class="btn p">Approve</span><span style="font-size:13px">Open →</span></div>
+</div></div>
+<div class="wf mb"><div class="mbar"><span style="font-size:18px">☰</span><span class="wm">REVIEW</span><span></span></div>
+<div class="pg" style="padding:12px"><div class="tabs" style="overflow:hidden"><b>In review 5</b><span>Ready 3</span><span>Sent back 2</span></div>
+<div class="r" style="align-items:flex-start;flex-wrap:wrap"><span class="n tu">12</span><div class="col"><div>Riverside Plaza Reno.</div><div style="font-size:12px;color:#666">Building · Hillsborough</div><div style="font-size:12px"><span class="tu">Overdue · Mar 12</span> · 2 comments</div><div style="display:flex;gap:6px;margin-top:4px"><span class="btn" style="flex:1;text-align:center">Send back</span><span class="btn p" style="flex:1;text-align:center">Approve</span></div></div></div>
+<div class="r" style="align-items:flex-start"><span class="n">3</span><div class="col"><div class="ln" style="width:80%"></div><div class="ln" style="width:55%"></div><span class="btn p" style="text-align:center;margin-top:4px">Start review</span></div></div>
+<div class="r" style="align-items:flex-start"><span class="n">1</span><div class="col"><div class="ln" style="width:70%"></div><div class="ln" style="width:50%"></div></div></div>
+</div></div>
+<div class="an"><div>Inline actions let a reviewer clear a batch without opening packages.</div><div>"Ready to submit" lane is the coordinator's queue — Submit to county replaces Approve there.</div><div>Send back opens a comment dialog (not drawn).</div></div>
+</div></div></div>
+
+<div class="dv-opt" id="1f"><div class="dv-olabel"><a class="dv-oid" href="#1f">1f</a>Contractors register + contractor detail / compliance vault</div><div class="dv-card"><div class="pair">
+<div class="wf dk"><div class="band"><div class="wm">PERMITPRO</div><div class="nv"><span>Board</span><span>Permits</span><span>Customers</span><b>Contractors</b><span>Review Queue</span><span>Reports</span><span>Admin ▾</span></div></div>
+<div class="pg"><div style="font-size:12px;color:#666">Contractors / Acme Development LLC</div>
+<div class="t">Acme Development LLC<span style="display:flex;gap:6px"><span class="chip cu">1 expiring</span><span class="btn" style="font-size:12px">Edit</span></span></div>
+<div style="display:grid;grid-template-columns:1fr 1.6fr;gap:24px">
+<div style="display:flex;flex-direction:column;gap:10px"><div class="sh">Profile</div><div class="col"><span class="lb">License #</span><div class="ln" style="width:50%"></div></div><div class="col"><span class="lb">Contact</span><div class="ln" style="width:70%"></div><div class="ln" style="width:55%"></div></div><div class="col"><span class="lb">Trade</span><div class="ln" style="width:40%"></div></div>
+<div class="sh">Active packages (4)</div><div class="r"><span class="n" style="font-size:18px">12</span><div class="ln" style="flex:1"></div><span class="chip cu">Rev.</span></div><div class="r"><span class="n" style="font-size:18px">4</span><div class="ln" style="flex:1"></div><span class="chip cj">Rev.</span></div></div>
+<div style="display:flex;flex-direction:column;gap:8px"><div class="sh">Compliance vault<span class="btn" style="font-size:11px">+ Upload doc</span></div>
+<div class="r lb" style="border-bottom:2px solid #222"><span style="flex:1.3">Document</span><span style="flex:.8">Expires</span><span style="flex:.7">State</span><span style="width:50px"></span></div>
+<div class="r"><span style="flex:1.3">General liability COI</span><span style="flex:.8" class="tu">in 18 days</span><span style="flex:.7"><span class="chip cu">Expiring</span></span><span style="width:50px;font-size:12px">History</span></div>
+<div class="r"><span style="flex:1.3">State license</span><span style="flex:.8">Nov 2027</span><span style="flex:.7"><span class="chip cf">Current</span></span><span style="width:50px;font-size:12px">History</span></div>
+<div class="r"><span style="flex:1.3">Workers comp</span><span style="flex:.8">Feb 2027</span><span style="flex:.7"><span class="chip cf">Current</span></span><span style="width:50px;font-size:12px">History</span></div>
+<div class="r"><span style="flex:1.3;color:#888">W-9</span><span style="flex:.8">—</span><span style="flex:.7"><span class="chip">Missing</span></span><span style="width:50px"></span></div>
+</div></div></div></div>
+<div class="wf mb"><div class="mbar"><span style="font-size:18px">←</span><span class="wm">CONTRACTOR</span><span></span></div>
+<div class="pg" style="padding:12px"><div style="font:700 18px/1.1 Kalam">Acme Development LLC</div><div style="display:flex;gap:6px"><span class="chip cu">1 expiring</span></div>
+<div class="tabs"><b>Compliance</b><span>Packages 4</span><span>Profile</span></div>
+<div class="r" style="align-items:flex-start"><div class="col"><div>General liability COI</div><div class="tu" style="font-size:12px">Expires in 18 days</div></div><span class="chip cu">Expiring</span></div>
+<div class="r"><div class="col"><div>State license</div><div style="font-size:12px;color:#666">Nov 2027</div></div><span class="chip cf">Current</span></div>
+<div class="r"><div class="col"><div>Workers comp</div><div style="font-size:12px;color:#666">Feb 2027</div></div><span class="chip cf">Current</span></div>
+<div class="r"><div class="col"><div style="color:#888">W-9</div></div><span class="chip">Missing</span></div>
+<span class="btn p" style="text-align:center;padding:8px">+ Upload document</span></div></div>
+<div class="an"><div>Register (not drawn) follows <a class="dv-oid" href="#1b">1b</a> with a compliance column.</div><div>Detail leads with the vault — that's what the Board's EXPIRING notice lands on.</div><div>Customers list/detail reuse this layout with Packages first.</div></div>
+</div></div></div>
+
+<div class="dv-opt" id="1g"><div class="dv-olabel"><a class="dv-oid" href="#1g">1g</a>Reports (/reports)</div><div class="dv-card"><div class="pair">
+<div class="wf dk"><div class="band"><div class="wm">PERMITPRO</div><div class="nv"><span>Board</span><span>Permits</span><span>Customers</span><span>Contractors</span><span>Review Queue</span><b>Reports</b><span>Admin ▾</span></div></div>
+<div class="pg"><div class="t">Reports<span style="display:flex;gap:6px"><span class="btn" style="font-size:12px">Last 90 days ▾</span><span class="btn" style="font-size:12px">Export CSV</span></span></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:22px">
+<div style="display:flex;flex-direction:column;gap:8px"><div class="sh">Days held by court</div><div class="img" style="height:130px">bar chart — median / p90 days per court</div></div>
+<div style="display:flex;flex-direction:column;gap:8px"><div class="sh">Throughput</div><div class="img" style="height:130px">line — opened vs. issued per week</div></div>
+<div style="display:flex;flex-direction:column;gap:8px"><div class="sh">By jurisdiction</div><div class="r lb" style="border-bottom:2px solid #222"><span style="flex:1">County</span><span style="width:60px">Active</span><span style="width:70px">Avg days out</span></div><div class="r"><div class="ln" style="flex:1"></div><span style="width:60px">9</span><span style="width:70px" class="tu">21</span></div><div class="r"><div class="ln" style="flex:1"></div><span style="width:60px">6</span><span style="width:70px">11</span></div><div class="r"><div class="ln" style="flex:1"></div><span style="width:60px">4</span><span style="width:70px">8</span></div></div>
+<div style="display:flex;flex-direction:column;gap:8px"><div class="sh">Billing handoff</div><div style="display:flex;height:22px;gap:2px"><div style="flex:6;background:#5d6a66"></div><div class="cj" style="flex:3"></div><div class="cf" style="flex:4"></div><div style="flex:2;background:#222"></div></div><div style="font-size:12px;display:flex;gap:12px"><span>■ Not sent 6</span><span>■ Sent 3</span><span>■ Billed 4</span><span>■ Paid 2</span></div></div>
+</div></div></div>
+<div class="wf mb"><div class="mbar"><span style="font-size:18px">☰</span><span class="wm">REPORTS</span><span></span></div>
+<div class="pg" style="padding:12px"><span class="btn" style="font-size:12px;align-self:flex-start">Last 90 days ▾</span>
+<div class="sh" style="font-size:13px">Days held by court</div><div class="img" style="height:100px">bar chart</div>
+<div class="sh" style="font-size:13px">Throughput</div><div class="img" style="height:90px">line chart</div>
+<div class="sh" style="font-size:13px">By jurisdiction</div><div class="r"><div class="ln" style="flex:1"></div><span class="tu">21d</span></div><div class="r"><div class="ln" style="flex:1"></div><span>11d</span></div>
+</div></div>
+<div class="an"><div>No KPI card grid — ruled sections with flat bars, per DESIGN.md.</div><div>Which reports leadership actually needs is an open question.</div></div>
+</div></div></div>
+
+<div class="dv-opt" id="1h"><div class="dv-olabel"><a class="dv-oid" href="#1h">1h</a>Admin — jurisdiction detail (requirements)</div><div class="dv-card"><div class="pair">
+<div class="wf dk"><div class="band"><div class="wm">PERMITPRO</div><div class="nv"><span>Board</span><span>Permits</span><span>Customers</span><span>Contractors</span><span>Review Queue</span><span>Reports</span><b>Admin ▾</b></div></div>
+<div class="pg"><div class="tabs"><span>Counties</span><b>Jurisdictions</b><span>Permit types</span><span>Export profiles</span><span>Users</span></div>
+<div class="t">City of Tampa (TPA)<span style="display:flex;gap:6px"><span class="chip cf">Active</span><span class="btn" style="font-size:12px">Edit</span></span></div>
+<div style="display:grid;grid-template-columns:1fr 2fr;gap:24px">
+<div style="display:flex;flex-direction:column;gap:10px"><div class="sh">Details</div><div class="col"><span class="lb">County</span><div class="ln" style="width:55%"></div></div><div class="col"><span class="lb">Portal URL</span><div class="ln" style="width:80%"></div></div><div class="col"><span class="lb">Export profile</span><div class="ln" style="width:50%"></div></div><div class="col"><span class="lb">Notes</span><div class="ln"></div><div class="ln" style="width:70%"></div></div></div>
+<div style="display:flex;flex-direction:column;gap:8px"><div class="sh">Document requirements<span style="display:flex;gap:6px"><span class="btn" style="font-size:11px">Permit type: Building ▾</span><span class="btn p" style="font-size:11px">+ Requirement</span></span></div>
+<div class="r lb" style="border-bottom:2px solid #222"><span style="width:16px"></span><span style="flex:1.4">Document</span><span style="flex:.8">Category</span><span style="width:60px">Required</span><span style="width:60px">Gate</span></div>
+<div class="r"><span style="width:16px">⋮⋮</span><span style="flex:1.4">Signed & sealed site plan</span><span style="flex:.8"><div class="ln" style="width:70%"></div></span><span style="width:60px">☑</span><span style="width:60px">☑</span></div>
+<div class="r"><span style="width:16px">⋮⋮</span><span style="flex:1.4"><div class="ln" style="width:65%"></div></span><span style="flex:.8"><div class="ln" style="width:70%"></div></span><span style="width:60px">☑</span><span style="width:60px">☐</span></div>
+<div class="r"><span style="width:16px">⋮⋮</span><span style="flex:1.4"><div class="ln" style="width:55%"></div></span><span style="flex:.8"><div class="ln" style="width:70%"></div></span><span style="width:60px">☐</span><span style="width:60px">☐</span></div>
+</div></div></div></div>
+<div class="wf mb"><div class="mbar"><span style="font-size:18px">←</span><span class="wm">TAMPA (TPA)</span><span></span></div>
+<div class="pg" style="padding:12px"><div class="tabs"><b>Requirements</b><span>Details</span></div><span class="btn" style="font-size:12px;align-self:flex-start">Building ▾</span>
+<div class="r"><div class="col"><div>Site plan</div><div style="font-size:11px;color:#666">Required · Blocks gate</div></div><span>›</span></div>
+<div class="r"><div class="col"><div class="ln" style="width:70%"></div><div class="ln" style="width:45%"></div></div><span>›</span></div>
+<div class="r"><div class="col"><div class="ln" style="width:60%"></div><div class="ln" style="width:35%"></div></div><span>›</span></div>
+<span class="btn p" style="text-align:center;padding:8px">+ Requirement</span>
+<div style="font-size:12px;color:#666">Admin editing on mobile: view + light edits only?</div></div></div>
+<div class="an"><div>Admin screens sit under one tab strip (Counties, Jurisdictions, Permit types, Export profiles, Users/Settings) instead of a dropdown maze.</div><div>Requirements drive the county checklist in <a class="dv-oid" href="#1c">1c</a>.</div></div>
+</div></div></div>
+
+<div class="dv-opt" id="1i"><div class="dv-olabel"><a class="dv-oid" href="#1i">1i</a>Settings — users &amp; roles</div><div class="dv-card"><div class="pair">
+<div class="wf dk"><div class="band"><div class="wm">PERMITPRO</div><div class="nv"><span>Board</span><span>Permits</span><span>Customers</span><span>Contractors</span><span>Review Queue</span><span>Reports</span><b>Admin ▾</b></div></div>
+<div class="pg"><div class="tabs"><span>Counties</span><span>Jurisdictions</span><span>Permit types</span><span>Export profiles</span><b>Users</b></div>
+<div class="t">Users<span class="btn p" style="font-size:12px">+ Invite user</span></div>
+<div class="r lb" style="border-bottom:2px solid #222"><span style="flex:1.2">Name</span><span style="flex:1.4">Email</span><span style="flex:.8">Role</span><span style="flex:.6">Status</span><span style="width:40px"></span></div>
+<div class="r"><span style="flex:1.2">Dana Cole</span><span style="flex:1.4"><div class="ln" style="width:75%"></div></span><span style="flex:.8"><span class="btn" style="font-size:11px">Reviewer ▾</span></span><span style="flex:.6"><span class="chip cf">Active</span></span><span style="width:40px">⋯</span></div>
+<div class="r"><span style="flex:1.2"><div class="ln" style="width:60%"></div></span><span style="flex:1.4"><div class="ln" style="width:70%"></div></span><span style="flex:.8"><span class="btn" style="font-size:11px">Coordinator ▾</span></span><span style="flex:.6"><span class="chip cf">Active</span></span><span style="width:40px">⋯</span></div>
+<div class="r"><span style="flex:1.2"><div class="ln" style="width:55%"></div></span><span style="flex:1.4"><div class="ln" style="width:65%"></div></span><span style="flex:.8"><span class="btn" style="font-size:11px">Admin ▾</span></span><span style="flex:.6"><span class="chip">Invited</span></span><span style="width:40px">⋯</span></div>
+</div></div>
+<div class="wf mb"><div class="mbar"><span style="font-size:18px">☰</span><span class="wm">USERS</span><span style="font-size:18px">＋</span></div>
+<div class="pg" style="padding:12px"><div class="r"><div class="col"><div>Dana Cole</div><div style="font-size:12px;color:#666">Reviewer</div></div><span class="chip cf">Active</span></div><div class="r"><div class="col"><div class="ln" style="width:60%"></div><div class="ln" style="width:40%"></div></div><span class="chip cf">Active</span></div><div class="r"><div class="col"><div class="ln" style="width:55%"></div><div class="ln" style="width:35%"></div></div><span class="chip">Invited</span></div></div></div>
+<div class="an"><div>Role changes inline; three roles only (admin / coordinator / reviewer).</div></div>
+</div></div></div>
+
+<div class="dv-opt" id="1j"><div class="dv-olabel"><a class="dv-oid" href="#1j">1j</a>Login + mobile nav drawer</div><div class="dv-card"><div class="pair">
+<div class="wf dk" style="display:grid;grid-template-columns:1fr 1fr;min-height:360px"><div style="background:#222;color:#fffdf8;padding:28px;display:flex;flex-direction:column;justify-content:space-between"><div class="wm" style="font-size:24px">PERMITPRO</div><div style="font:700 26px/1.1 Kalam">Permit operations,<br>by who holds the ball.</div></div>
+<div style="padding:40px;display:flex;flex-direction:column;gap:12px;justify-content:center"><div class="t" style="font-size:18px">Sign in</div><div class="col"><span class="lb">Email</span><div class="inp"></div></div><div class="col"><span class="lb">Password</span><div class="inp"></div></div><span class="btn p" style="text-align:center;padding:5px">Sign in</span><span style="font-size:12px;color:#666">Forgot password?</span></div></div>
+<div class="wf mb" style="display:flex;min-height:420px"><div style="width:210px;background:#222;color:#fffdf8;padding:16px;display:flex;flex-direction:column;gap:12px"><div class="wm">PERMITPRO</div><div style="font-size:12px;opacity:.7">Dana C. · Coordinator</div><b style="font-weight:400;border-left:3px solid #fffdf8;padding-left:8px">Board</b><span>Permits</span><span>Customers</span><span>Contractors</span><span>Review Queue</span><span>Reports</span><div style="font-size:11px;opacity:.6;margin-top:8px">ADMIN</div><span>Counties</span><span>Jurisdictions</span><span>Export profiles</span><span>Settings</span></div><div style="flex:1;background:#bbb"></div></div>
+<div class="an"><div>Mobile keeps the existing drawer; admin group only shown to admins.</div><div>Alternative to consider: bottom tab bar (Board / Permits / Review / More).</div></div>
+</div></div></div>
+
+</div>
+<p class="dv-next">Try next: "3 alternative layouts for the Board <a class="dv-oid" href="#1a">1a</a>" · "explore tabs vs. long scroll for <a class="dv-oid" href="#1c">1c</a>" · "wireframe customers and export profiles"</p>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;darkMode&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;}}">
+class Component extends DCLogic {
+  sync() { document.body.classList.toggle('dm', !!this.props.darkMode); }
+  componentDidMount() { this.sync(); }
+  componentDidUpdate() { this.sync(); }
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

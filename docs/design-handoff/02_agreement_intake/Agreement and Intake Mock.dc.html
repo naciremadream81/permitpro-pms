@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<link rel="stylesheet" href="../_ds/industry-6cfd5985-98c0-47a9-9543-2c8213437af6/styles.css">
+<script src="../_ds/industry-6cfd5985-98c0-47a9-9543-2c8213437af6/_ds_bundle.js"></script>
+<style>.tag-sent{background:var(--color-accent-900);color:var(--color-bg)}body{margin:0;background:var(--color-neutral-200)}a{color:var(--color-accent-700)}a:hover{color:var(--color-accent-800)}button{font-family:inherit}input[type=checkbox]{accent-color:var(--color-accent);width:20px;height:20px;margin:0}</style>
+</helmet>
+<div style="padding:40px 48px 80px;display:flex;flex-direction:column;gap:28px;font-family:var(--font-body);color:var(--color-text);font-variant-numeric:tabular-nums">
+
+<div style="display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center">
+<span style="font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--color-neutral-700)">Mock controls</span>
+<span style="font-size:14px;color:var(--color-neutral-700)">Try it: Send for signature → sign on the phone → submit a new permit → approve it under Intake.</span>
+<button class="btn btn-ghost" onClick="{{ reset }}">Reset data</button>
+</div>
+
+<div style="display:flex;gap:56px;align-items:flex-start;flex-wrap:wrap">
+
+<div style="display:flex;flex-direction:column;gap:12px">
+<span style="font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--color-neutral-700)">Staff · desktop 1280</span>
+<div data-screen-label="Staff desktop" style="width:1280px;min-height:980px;background:var(--color-bg);border:1px solid var(--color-divider);box-shadow:var(--shadow-sm);overflow:hidden">
+<header class="nav" style="padding:14px 32px">
+<span class="nav-brand" style="margin-right:12px">PermitPro</span>
+<nav style="display:flex;gap:22px;flex:1;min-width:0;align-items:center">
+<a href="#">Board</a><a href="#">Permits</a>
+<sc-if value="{{ onIntake }}" hint-placeholder-val="{{ false }}"><a href="#" aria-current="page" onClick="{{ goIntake }}" style="font-weight:700">Intake · {{ newCount }}</a></sc-if>
+<sc-if value="{{ offIntake }}" hint-placeholder-val="{{ true }}"><a href="#" onClick="{{ goIntake }}">Intake · {{ newCount }}</a></sc-if>
+<sc-if value="{{ onAgr }}" hint-placeholder-val="{{ true }}"><a href="#" aria-current="page" onClick="{{ goAgr }}" style="font-weight:700">Customers</a></sc-if>
+<sc-if value="{{ offAgr }}" hint-placeholder-val="{{ false }}"><a href="#" onClick="{{ goAgr }}">Customers</a></sc-if>
+<a href="#">Contractors</a><a href="#">Review Queue</a><a href="#">Reports</a>
+</nav>
+<div style="width:36px;height:36px;border:1px solid var(--color-accent);color:var(--color-accent-800);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700">AK</div>
+</header>
+
+<sc-if value="{{ onAgr }}" hint-placeholder-val="{{ true }}">
+<main style="padding:12px 32px 48px;display:flex;flex-direction:column;gap:22px">
+<div style="font-size:13px;color:var(--color-neutral-700);display:flex;gap:6px"><a href="#" style="color:var(--color-neutral-700);text-decoration:none">Customers</a><span>/</span><span>Sunshine Homes of Polk</span></div>
+<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap">
+<div style="display:flex;flex-direction:column;gap:6px;min-width:0">
+<h1 style="margin:0;font-size:40px">Sunshine Homes of Polk</h1>
+<div style="font-size:14px;color:var(--color-neutral-700)">MH dealer · Lakeland FL · Retainer client · 12 permits</div>
+</div>
+<span class="{{ agrTagClass }}">{{ agrTagLabel }}</span>
+</div>
+<div role="tablist" style="display:flex;gap:6px;flex-wrap:wrap">
+<button class="btn btn-secondary" role="tab" style="font-weight:600">Overview</button>
+<button class="btn btn-secondary" role="tab" style="font-weight:600">Permits<span style="font-size:12px;font-weight:400;opacity:.8">12</span></button>
+<button class="btn btn-primary" role="tab" aria-selected="true" style="font-weight:600">Agreement</button>
+<button class="btn btn-secondary" role="tab" style="font-weight:600">Billing</button>
+<button class="btn btn-secondary" role="tab" style="font-weight:600">Contacts</button>
+<button class="btn btn-secondary" role="tab" style="font-weight:600">Portal</button>
+</div>
+
+<div style="display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:32px;align-items:start">
+<article class="card blueprint" style="padding:44px 52px;gap:18px;font-size:15px;line-height:1.6"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+<div style="display:flex;justify-content:space-between;gap:12px;align-items:baseline"><span class="card-kicker" style="color:var(--color-accent-700)">Service agreement · template v3</span><span style="font-size:13px;color:var(--color-neutral-700)">{{ snapshotLabel }}</span></div>
+<h2 style="margin:0;font-size:30px;line-height:1.1">Master Services Agreement &amp; Recharge Clause</h2>
+<p style="margin:0;max-width:72ch;text-wrap:pretty">This agreement is entered into as of <span style="background:var(--color-accent-100);color:var(--color-accent-900);padding:0 4px">September 28, 2026</span> by and between <span style="background:var(--color-accent-100);color:var(--color-accent-900);padding:0 4px">PermitPro LLC</span> ("PermitPro") and <span style="background:var(--color-accent-100);color:var(--color-accent-900);padding:0 4px">Sunshine Homes of Polk LLC</span>, <span style="background:var(--color-accent-100);color:var(--color-accent-900);padding:0 4px">2211 US Hwy 98 S, Lakeland FL 33801</span> ("Client").</p>
+<div style="display:flex;flex-direction:column;gap:6px"><h5 style="margin:0">1 · Services</h5><p style="margin:0;max-width:72ch;text-wrap:pretty">PermitPro prepares, files and tracks building permit applications for the Client's mobile, manufactured and modular homes with the county BOCC or city building department that has jurisdiction over each site.</p></div>
+<div style="display:flex;flex-direction:column;gap:6px"><h5 style="margin:0">2 · Service fees</h5>
+<div style="display:grid;grid-template-columns:minmax(0,1fr) auto;border-top:1px solid var(--color-divider)">
+<span style="padding:8px 0;border-bottom:1px solid var(--color-divider)">2.1 Mobile / manufactured home permit filing, per unit</span><span style="padding:8px 0;border-bottom:1px solid var(--color-divider);text-align:right"><span style="background:var(--color-accent-100);color:var(--color-accent-900);padding:0 4px">$250</span></span>
+<span style="padding:8px 0;border-bottom:1px solid var(--color-divider)">2.2 Modular home permit filing, per unit</span><span style="padding:8px 0;border-bottom:1px solid var(--color-divider);text-align:right"><span style="background:var(--color-accent-100);color:var(--color-accent-900);padding:0 4px">$500</span></span>
+<span style="padding:8px 0;border-bottom:1px solid var(--color-divider)">2.3 Expedite surcharge, per filing</span><span style="padding:8px 0;border-bottom:1px solid var(--color-divider);text-align:right"><span style="background:var(--color-accent-100);color:var(--color-accent-900);padding:0 4px">$200</span></span>
+<span style="padding:8px 0;border-bottom:1px solid var(--color-divider)">2.4 Additional revision round</span><span style="padding:8px 0;border-bottom:1px solid var(--color-divider);text-align:right"><span style="background:var(--color-accent-100);color:var(--color-accent-900);padding:0 4px">$100</span></span>
+<span style="padding:8px 0;border-bottom:1px solid var(--color-divider)">2.5 Monthly retainer, covering <span style="background:var(--color-accent-100);color:var(--color-accent-900);padding:0 4px">10</span> filings per month</span><span style="padding:8px 0;border-bottom:1px solid var(--color-divider);text-align:right"><span style="background:var(--color-accent-100);color:var(--color-accent-900);padding:0 4px">$3,500</span></span>
+</div></div>
+<div style="display:flex;flex-direction:column;gap:6px"><h5 style="margin:0">3 · Recharges</h5>
+<p style="margin:0;max-width:72ch;text-wrap:pretty">3.1 Jurisdiction fees paid on the Client's behalf are recharged at cost plus <span style="border-bottom:1px dashed var(--color-accent-700);color:var(--color-neutral-700);padding:0 18px">&nbsp;</span> percent.</p>
+<p style="margin:0;max-width:72ch;text-wrap:pretty">3.2 The Client maintains a pre-funded expense deposit of <span style="border-bottom:1px dashed var(--color-accent-700);color:var(--color-neutral-700);padding:0 32px">&nbsp;</span>.</p>
+<p style="margin:0;max-width:72ch;text-wrap:pretty">3.3 Site visits outside a <span style="background:var(--color-accent-100);color:var(--color-accent-900);padding:0 4px">25-mile</span> radius of <span style="background:var(--color-accent-100);color:var(--color-accent-900);padding:0 4px">Lakeland, FL</span> bill at <span style="background:var(--color-accent-100);color:var(--color-accent-900);padding:0 4px">$0.67</span> per mile.</p>
+</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:32px;margin-top:12px">
+<div style="display:flex;flex-direction:column;gap:6px"><div style="height:40px;border-bottom:1px solid var(--color-text);display:flex;align-items:flex-end;font-family:var(--font-heading);font-size:22px">A. Kessler</div><span style="font-size:13px;color:var(--color-neutral-700)">For PermitPro LLC · signed at send</span></div>
+<div style="display:flex;flex-direction:column;gap:6px"><div style="height:40px;border-bottom:1px solid var(--color-text);display:flex;align-items:flex-end;font-family:var(--font-heading);font-size:22px">{{ signedBy }}</div><span style="font-size:13px;color:var(--color-neutral-700)">{{ clientSigLine }}</span></div>
+</div>
+</article>
+
+<aside style="display:flex;flex-direction:column;gap:22px">
+<div style="display:flex;flex-direction:column;gap:12px">
+<h4 style="margin:0">Status</h4>
+<sc-for list="{{ steps }}" as="s" hint-placeholder-count="4">
+<div style="display:grid;grid-template-columns:12px minmax(0,1fr);gap:12px;align-items:start">
+<span style="width:10px;height:10px;margin-top:6px;border:1px solid var(--color-accent);background:{{ s.fill }}"></span>
+<div style="display:flex;flex-direction:column"><span style="font-size:15px;font-weight:600">{{ s.label }}</span><span style="font-size:13px;color:var(--color-neutral-700)">{{ s.when }}</span></div>
+</div>
+</sc-for>
+</div>
+<div style="display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--color-divider);padding-top:16px">
+<h5 style="margin:0">Filled from records · 14</h5>
+<span style="font-size:14px;color:var(--color-neutral-700)">Client record · Custom rate card · House settings</span>
+<a href="#" style="font-size:14px">Edit rate card</a>
+</div>
+<div style="display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--color-divider);padding-top:16px">
+<h5 style="margin:0">Left blank · 2</h5>
+<span style="font-size:14px">Recharge markup (§3.1) and expense deposit (§3.2)</span>
+<span style="font-size:13px;color:var(--color-neutral-700)">Money terms are deferred. They print as blank lines and don't block sending.</span>
+</div>
+<div style="display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--color-divider);padding-top:16px">
+<sc-if value="{{ isDraft }}" hint-placeholder-val="{{ true }}">
+<button class="btn btn-primary btn-block blueprint" onClick="{{ send }}" style="min-height:40px"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>Send for signature</button>
+<span style="font-size:13px;color:var(--color-neutral-700)">Goes to J. Ortiz's portal and email. Sending freezes a snapshot.</span>
+</sc-if>
+<sc-if value="{{ isWaiting }}" hint-placeholder-val="{{ false }}">
+<span style="font-size:14px">Waiting on J. Ortiz to sign in the portal.</span>
+<button class="btn btn-secondary btn-block" onClick="{{ resend }}" style="min-height:40px">{{ resendLabel }}</button>
+</sc-if>
+<sc-if value="{{ isSigned }}" hint-placeholder-val="{{ false }}">
+<button class="btn btn-primary btn-block blueprint" style="min-height:40px"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>Download signed PDF</button>
+<span style="font-size:13px;color:var(--color-neutral-700)">Rate card edits from here on start an amendment.</span>
+</sc-if>
+<div style="display:flex;gap:8px"><button class="btn btn-secondary" style="flex:1">Download PDF</button><button class="btn btn-secondary" style="flex:1">Print</button></div>
+</div>
+</aside>
+</div>
+</main>
+</sc-if>
+
+<sc-if value="{{ onIntake }}" hint-placeholder-val="{{ false }}">
+<main style="padding:24px 32px 48px;display:flex;flex-direction:column;gap:22px">
+<div style="display:flex;flex-direction:column;gap:6px">
+<h1 style="margin:0;font-size:40px">Intake queue</h1>
+<div style="font-size:14px;color:var(--color-neutral-700)">Permit requests from the client portal. Approving one creates the permit and its checklist. Permits entered by staff skip this queue.</div>
+</div>
+<div style="display:grid;grid-template-columns:400px minmax(0,1fr);gap:32px;align-items:start">
+<div class="card blueprint" style="padding:0;gap:0"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+<sc-for list="{{ queue }}" as="q" hint-placeholder-count="3">
+<button onClick="{{ q.pick }}" style="all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:start;padding:14px 20px;border-bottom:1px solid var(--color-divider);background:{{ q.bg }}">
+<div style="display:flex;flex-direction:column;gap:3px;min-width:0"><span style="font-size:15px;font-weight:600">{{ q.addr }}</span><span style="font-size:13px;color:var(--color-neutral-700)">{{ q.client }} · {{ q.typeLabel }}</span><span style="font-size:13px;color:var(--color-neutral-700)">{{ q.meta }}</span></div>
+<span class="{{ q.tagClass }}">{{ q.statusLabel }}</span>
+</button>
+</sc-for>
+</div>
+
+<div class="card blueprint" style="padding:28px 32px;gap:20px"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px">
+<div style="display:flex;flex-direction:column;gap:4px"><h2 style="margin:0;font-size:30px">{{ cur.addr }}</h2><span style="font-size:14px;color:var(--color-neutral-700)">{{ cur.contact }} for {{ cur.client }} · via portal · {{ cur.when }}</span></div>
+<span class="{{ cur.tagClass }}">{{ cur.statusLabel }}</span>
+</div>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 24px">
+<sc-for list="{{ curFacts }}" as="f" hint-placeholder-count="6"><div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:12px;color:var(--color-neutral-700)">{{ f.k }}</span><span style="font-size:15px;font-weight:600">{{ f.v }}</span></div></sc-for>
+</div>
+<div style="display:flex;flex-direction:column;gap:0">
+<div style="display:flex;justify-content:space-between;align-items:baseline;padding-bottom:8px"><h5 style="margin:0">Documents · {{ cur.att }} of {{ cur.total }} attached</h5><span style="font-size:13px;color:var(--color-neutral-700)">{{ cur.checklistSrc }}</span></div>
+<sc-for list="{{ curDocs }}" as="d" hint-placeholder-count="6"><div style="display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--color-divider);font-size:14px"><span>{{ d.name }}</span><span class="{{ d.tagClass }}">{{ d.label }}</span></div></sc-for>
+</div>
+<sc-if value="{{ cur.over }}" hint-placeholder-val="{{ false }}"><div style="border:1px solid var(--color-accent-700);padding:10px 14px;font-size:14px;color:var(--color-accent-900)">Retainer limit reached (10 of 10 used in September). This filing bills {{ cur.overFee }}.</div></sc-if>
+<sc-if value="{{ cur.isNew }}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;gap:8px;border-top:1px solid var(--color-divider);padding-top:18px">
+<button class="btn btn-secondary" onClick="{{ openReject }}">Return with note</button>
+<button class="btn btn-secondary">Edit</button>
+<span style="flex:1"></span>
+<button class="btn btn-primary blueprint" onClick="{{ approve }}" style="min-width:240px;min-height:40px"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>Approve and create permit</button>
+</div>
+<span style="font-size:13px;color:var(--color-neutral-700)">Approving creates the permit, builds the checklist for {{ cur.typeLabel }} in {{ cur.jur }}, and attaches the uploaded files to matching items.</span>
+</sc-if>
+<sc-if value="{{ cur.isApproved }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;gap:12px;align-items:center;border-top:1px solid var(--color-divider);padding-top:18px;font-size:15px">Created <a href="#" style="font-weight:600">{{ cur.permitId }}</a><span style="color:var(--color-neutral-700)">· {{ cur.att }} files attached to checklist items as Uploaded</span></div>
+</sc-if>
+<sc-if value="{{ cur.isReturned }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:4px;border-top:1px solid var(--color-divider);padding-top:18px"><span style="font-size:13px;color:var(--color-neutral-700)">Returned to {{ cur.contact }} with note</span><span style="font-size:15px">{{ cur.note }}</span></div>
+</sc-if>
+</div>
+</div>
+</main>
+</sc-if>
+</div>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:12px">
+<span style="font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--color-neutral-700)">Client portal · 390</span>
+<div data-screen-label="Client portal" style="width:390px;height:844px;background:var(--color-bg);border:1px solid var(--color-divider);box-shadow:var(--shadow-sm);display:flex;flex-direction:column;overflow:hidden;position:relative">
+<header style="height:60px;flex:none;display:flex;align-items:center;gap:8px;padding:0 12px;border-bottom:1px solid var(--color-divider)">
+<sc-if value="{{ pBack }}" hint-placeholder-val="{{ false }}"><button class="btn btn-ghost" onClick="{{ goHome }}" aria-label="Back" style="width:44px;height:44px;padding:0;justify-content:center;font-size:20px">‹</button></sc-if>
+<span style="font-family:var(--font-heading);font-size:20px;font-weight:600;flex:1;padding-left:8px">{{ pTitle }}</span>
+</header>
+<div style="flex:1;overflow:auto;padding:18px 18px 28px;display:flex;flex-direction:column;gap:18px">
+
+<sc-if value="{{ pHome }}" hint-placeholder-val="{{ true }}">
+<sc-if value="{{ signBanner }}" hint-placeholder-val="{{ false }}">
+<div class="card blueprint" style="padding:18px;gap:12px"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+<span style="font-size:17px;font-weight:600">Your service agreement is ready to sign.</span>
+<span style="font-size:15px;color:var(--color-neutral-700)">Sent by PermitPro today.</span>
+<button class="btn btn-primary btn-block blueprint" onClick="{{ openSign }}" style="min-height:48px;font-size:16px"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>Review and sign</button>
+</div>
+</sc-if>
+<sc-if value="{{ signedBanner }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;border:1px solid var(--color-divider);padding:12px 14px;font-size:15px"><span>Agreement signed today</span><a href="#">Signed PDF</a></div>
+</sc-if>
+<div style="display:flex;justify-content:space-between;align-items:baseline"><h3 style="margin:0">Your permits</h3><span style="font-size:14px;color:var(--color-neutral-700)">{{ portalCount }}</span></div>
+<div style="display:flex;flex-direction:column;border-top:1px solid var(--color-divider)">
+<sc-for list="{{ portal }}" as="p" hint-placeholder-count="3">
+<button onClick="{{ p.open }}" style="all:unset;box-sizing:border-box;cursor:pointer;min-height:64px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 2px;border-bottom:1px solid var(--color-divider)">
+<div style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-size:16px;font-weight:600">{{ p.addr }} · {{ p.short }}</span><span style="font-size:14px;color:var(--color-neutral-700)">{{ p.sub }}</span></div>
+<span class="{{ p.tagClass }}">{{ p.status }}</span>
+</button>
+</sc-for>
+</div>
+<button class="btn btn-secondary btn-block" onClick="{{ openNew }}" disabled="{{ newLocked }}" style="min-height:48px;font-size:16px">New permit request</button>
+<sc-if value="{{ newLocked }}" hint-placeholder-val="{{ false }}"><span style="font-size:14px;color:var(--color-neutral-700);text-align:center">Sign your service agreement to request new permits.</span></sc-if>
+<label style="display:flex;gap:12px;align-items:center;font-size:15px;cursor:pointer;min-height:44px;border-top:1px solid var(--color-divider);padding-top:12px"><input type="checkbox" checked="{{ smsOk }}" onChange="{{ toggleSms }}">Text me permit updates at (863) 555-0199</label>
+<sc-if value="{{ smsOk }}" hint-placeholder-val="{{ false }}"><span style="font-size:13px;color:var(--color-neutral-700);margin-top:-12px">Documents needed, inspections, issued permits. Reply STOP to end. Msg rates may apply.</span></sc-if>
+<a href="#" style="font-size:15px;text-align:center">Company info and contacts</a>
+</sc-if>
+
+<sc-if value="{{ pSign }}" hint-placeholder-val="{{ false }}">
+<div style="height:300px;overflow:auto;border:1px solid var(--color-divider);padding:16px;font-size:14px;line-height:1.55;display:flex;flex-direction:column;gap:10px">
+<b style="font-family:var(--font-heading);font-size:18px">Master Services Agreement &amp; Recharge Clause</b>
+<span>Entered into as of September 28, 2026 by and between PermitPro LLC and Sunshine Homes of Polk LLC.</span>
+<span><b>1 · Services.</b> PermitPro prepares, files and tracks building permit applications with the county BOCC or city building department that has jurisdiction.</span>
+<span><b>2 · Service fees.</b> Mobile / manufactured filing $250 per unit. Modular filing $500 per unit. Expedite $200. Revision round $100. Monthly retainer $3,500 covering 10 filings.</span>
+<span><b>3 · Recharges.</b> Jurisdiction fees at cost plus ____ percent. Expense deposit of ________. Site visits beyond 25 miles of Lakeland, FL at $0.67 per mile.</span>
+</div>
+<a href="#" style="font-size:15px">Download to read full agreement (PDF)</a>
+<div class="field"><label style="font-size:14px">Code we emailed to jortiz@sunshinehomes.example</label><div style="display:flex;gap:8px"><input class="input" value="{{ signCode }}" onChange="{{ onSignCode }}" inputmode="numeric" placeholder="6 digits" style="min-height:48px;font-size:16px;letter-spacing:.2em;flex:1"><button class="btn btn-ghost" style="min-height:48px">Resend</button></div></div>
+<label style="display:flex;gap:12px;align-items:flex-start;font-size:15px;cursor:pointer;min-height:44px"><input type="checkbox" checked="{{ consentOk }}" onChange="{{ toggleConsentOk }}" style="margin-top:2px">I agree to sign and receive this agreement electronically.</label>
+<div class="field"><label style="font-size:14px">Type your full name</label><input class="input" value="{{ signName }}" onChange="{{ onSignName }}" placeholder="Full name" style="min-height:48px;font-size:16px"></div>
+<label style="display:flex;gap:12px;align-items:flex-start;font-size:15px;cursor:pointer;min-height:44px"><input type="checkbox" checked="{{ signOk }}" onChange="{{ toggleSignOk }}" style="margin-top:2px">I agree to these terms on behalf of Sunshine Homes of Polk LLC.</label>
+<button class="btn btn-primary btn-block blueprint" onClick="{{ sign }}" disabled="{{ cantSign }}" style="min-height:48px;font-size:16px"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>Sign agreement</button>
+<span style="font-size:13px;color:var(--color-neutral-700)">Your name, verified email, the time, your IP address and browser are recorded on a certificate page. We'll email you the signed PDF.</span>
+</sc-if>
+
+<sc-if value="{{ pPermit }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:4px"><span style="font-size:14px;color:var(--color-neutral-700)">Double-wide · City of Lakeland</span><span style="font-size:16px">{{ permitStatusLine }}</span></div>
+<h4 style="margin:0">Needed from you · {{ docsLeft }}</h4>
+<div style="display:flex;flex-direction:column;border-top:1px solid var(--color-divider)">
+<sc-for list="{{ docs }}" as="d" hint-placeholder-count="3">
+<div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;min-height:60px;border-bottom:1px solid var(--color-divider)">
+<div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:16px">{{ d.n }}</span><sc-if value="{{ d.d }}" hint-placeholder-val="{{ false }}"><span style="font-size:13px;color:var(--color-neutral-700)">Uploaded · we'll check it</span></sc-if></div>
+<sc-if value="{{ d.notDone }}" hint-placeholder-val="{{ true }}"><button class="btn btn-secondary" onClick="{{ d.up }}" style="min-height:44px;min-width:88px;justify-content:center">{{ d.btn }}</button></sc-if>
+<sc-if value="{{ d.d }}" hint-placeholder-val="{{ false }}"><span class="tag tag-accent">Uploaded</span></sc-if>
+</div>
+</sc-for>
+</div>
+<h4 style="margin:0">Done · 4</h4>
+<div style="display:flex;flex-direction:column;gap:6px;font-size:15px;color:var(--color-neutral-700)"><span>Scaled plot plan</span><span>Installer license</span><span>Recorded notice of commencement</span><span>Flood zone determination</span></div>
+</sc-if>
+
+<sc-if value="{{ pNew }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:14px;color:var(--color-neutral-700)">Structure type</span>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+<sc-for list="{{ typeOpts }}" as="o" hint-placeholder-count="4"><button class="{{ o.cls }}" onClick="{{ o.pick }}" style="min-height:48px;justify-content:center;font-size:15px">{{ o.label }}</button></sc-for>
+</div></div>
+<div class="field"><label style="font-size:14px">Site address</label><input class="input" value="{{ fAddr }}" onChange="{{ onAddr }}" placeholder="Street, city" style="min-height:48px;font-size:16px"></div>
+<sc-if value="{{ hasJur }}" hint-placeholder-val="{{ false }}"><span style="font-size:14px;color:var(--color-accent-800);margin-top:-8px">{{ jurLine }}</span></sc-if>
+<div class="field"><label style="font-size:14px">Stock or PO number</label><input class="input" value="{{ fPo }}" onChange="{{ onPo }}" style="min-height:48px;font-size:16px"></div>
+<sc-if value="{{ showSerials }}" hint-placeholder-val="{{ true }}">
+<div class="field"><label style="font-size:14px">{{ serialLabel }}</label><div style="display:flex;gap:8px"><input class="input" value="{{ fS1 }}" onChange="{{ onS1 }}" style="min-height:48px;font-size:16px"><sc-if value="{{ twoSerials }}" hint-placeholder-val="{{ true }}"><input class="input" value="{{ fS2 }}" onChange="{{ onS2 }}" style="min-height:48px;font-size:16px"></sc-if></div></div>
+</sc-if>
+<label style="display:flex;gap:12px;align-items:center;font-size:15px;cursor:pointer;min-height:44px"><input type="checkbox" checked="{{ fExp }}" onChange="{{ toggleExp }}">Expedite this permit (+$200)</label>
+<div style="display:flex;flex-direction:column">
+<div style="display:flex;justify-content:space-between;align-items:baseline;padding-bottom:6px"><h4 style="margin:0">You'll need · {{ needCount }}</h4><span style="font-size:13px;color:var(--color-neutral-700)">{{ needSrc }}</span></div>
+<sc-for list="{{ need }}" as="n" hint-placeholder-count="7">
+<div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;min-height:52px;border-top:1px solid var(--color-divider)"><span style="font-size:15px">{{ n.name }}</span><button class="{{ n.cls }}" onClick="{{ n.toggle }}" style="min-height:44px;min-width:80px;justify-content:center">{{ n.btn }}</button></div>
+</sc-for>
+<span style="font-size:13px;color:var(--color-neutral-700);padding-top:8px">You can add the rest after you submit.</span>
+</div>
+<button class="btn btn-primary btn-block blueprint" onClick="{{ submit }}" disabled="{{ cantSubmit }}" style="min-height:48px;font-size:16px"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>Submit request</button>
+</sc-if>
+
+<sc-if value="{{ pDone }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:12px;padding-top:40px">
+<h2 style="margin:0;font-size:32px">Request sent</h2>
+<p style="margin:0;font-size:16px;line-height:1.55;text-wrap:pretty">We review new requests within one business day. Once approved, the permit shows up in your list with anything still needed from you.</p>
+<button class="btn btn-secondary btn-block" onClick="{{ goHome }}" style="min-height:48px;font-size:16px;margin-top:12px">Back to your permits</button>
+</div>
+</sc-if>
+</div>
+</div>
+</div>
+</div>
+
+<sc-if value="{{ dlg }}" hint-placeholder-val="{{ false }}">
+<div class="dialog-backdrop" style="z-index:50">
+<div class="dialog blueprint" role="dialog" style="background:var(--color-bg)"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+<div class="dialog-title">Return to {{ cur.contact }}</div>
+<div class="dialog-body">The request goes back to the portal with your note. Nothing is created.</div>
+<div class="field"><label>Note to client</label><textarea class="input" value="{{ note }}" onChange="{{ onNote }}" placeholder="e.g. Serial number doesn't match the HUD label photo."></textarea></div>
+<div class="dialog-actions"><button class="btn btn-secondary" onClick="{{ closeDlg }}">Cancel</button><button class="btn btn-primary" disabled="{{ cantReturn }}" onClick="{{ doReturn }}">Return request</button></div>
+</div>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;portalRequiresSignature&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Behavior&quot;},&quot;startAgreement&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;draft&quot;,&quot;sent&quot;,&quot;signed&quot;],&quot;default&quot;:&quot;draft&quot;,&quot;tsType&quot;:&quot;'draft'|'sent'|'signed'&quot;,&quot;section&quot;:&quot;Behavior&quot;}}">
+const TYPES = { single: ['Single-wide', 'SW'], double: ['Double-wide', 'DW'], modular: ['Modular', 'Mod'], site: ['Site-built', 'SB'] };
+const DOCS = {
+  mh: ['HUD data plate photo', 'Scaled plot plan', 'Stamped tie-down plan', 'Installer license', 'Installer certificate of insurance', 'Recorded notice of commencement', 'Flood zone determination'],
+  modular: ['State modular plan approval', 'Signed and sealed foundation plan', 'Scaled plot plan', 'Energy calculations', 'Recorded notice of commencement', 'Contractor license'],
+  site: ['Signed and sealed construction plans', 'Scaled plot plan', 'Energy calculations', 'Truss drawings', 'Product approvals', 'Recorded notice of commencement']
+};
+const docsFor = t => DOCS[t === 'single' || t === 'double' ? 'mh' : t];
+const CITIES = ['Lakeland', 'Winter Haven', 'Bartow', 'Auburndale', 'Haines City', 'Lake Wales'];
+const jurOf = addr => {
+  if (!addr || !addr.trim()) return null;
+  const c = CITIES.find(c => addr.toLowerCase().includes(c.toLowerCase()));
+  return c ? { name: 'City of ' + c, src: c + ' building department' } : { name: 'Polk County (unincorporated)', src: 'Polk County BOCC' };
+};
+const parcelOf = addr => { let h = 0; for (const ch of addr) h = (h * 31 + ch.charCodeAt(0)) % 100000; return '23-28-' + String(h).padStart(5, '0'); };
+
+class Component extends DCLogic {
+  state = this.fresh();
+  fresh() {
+    const start = this.props.startAgreement ?? 'draft';
+    return {
+      agr: start, sentAt: start === 'draft' ? '' : 'Sep 24', viewedAt: start === 'signed' ? 'Sep 25' : '', signedAt: start === 'signed' ? 'Sep 26' : '', signedBy: start === 'signed' ? 'Jorge Ortiz' : '', resent: false,
+      staff: 'agreement', phone: 'home', signName: '', signOk: false, signCode: '', consentOk: false, smsOk: false, dlg: false, note: '',
+      docs: [{ n: 'HUD data plate photo', d: false, cam: true }, { n: 'Stamped tie-down plan', d: false }, { n: 'Installer certificate of insurance', d: false }],
+      form: { type: 'double', addr: '', po: '', s1: '', s2: '', exp: false, att: [] },
+      portal: [
+        { id: 'p1', addr: '412 Lake Ave', type: 'double', status: 'Needs docs', main: true },
+        { id: 'p2', addr: '88 Pine Ct', type: 'single', status: 'In review', sub: 'County review · day 6 of about 10' },
+        { id: 'p3', addr: '19 Oak Rd', type: 'modular', status: 'Issued', sub: 'Permit issued Sep 9' }
+      ],
+      queue: [
+        { id: 'q2', client: 'Sunshine Homes of Polk', retainer: true, contact: 'J. Ortiz', type: 'single', addr: '6070 Hwy 98 N, Polk County FL', when: 'Friday', att: 5, exp: true, serials: ['FLHML3B1422'], po: 'SH-2231', status: 'new' },
+        { id: 'q1', client: 'Gulf Coast Modular Builders', retainer: false, contact: 'M. Brandt', type: 'modular', addr: '77 Bay St, Winter Haven FL', when: 'Yesterday', att: 6, exp: false, serials: [], po: 'GC-4471', status: 'new' }
+      ],
+      sel: 'q2', used: 9, seq: 199, n: 3
+    };
+  }
+  setForm(p) { this.setState(s => ({ form: { ...s.form, ...p } })); }
+  feeFor(q, used) {
+    if (q.type === 'site') return 'Not on rate card';
+    const base = q.type === 'modular' ? 500 : 250;
+    const exp = q.exp ? ' + $200 expedite' : '';
+    if (q.retainer && used < 10) return 'Retainer ' + (used + 1) + ' of 10' + exp;
+    return '$' + base + exp;
+  }
+  approve() {
+    this.setState(s => {
+      const q = s.queue.find(x => x.id === s.sel);
+      const permitId = 'PERMIT-2026-0' + (s.seq + 1);
+      const total = docsFor(q.type).length;
+      return {
+        seq: s.seq + 1, used: q.retainer && s.used < 10 ? s.used + 1 : s.used,
+        queue: s.queue.map(x => x.id === q.id ? { ...x, status: 'approved', permitId, feeAt: this.feeFor(x, s.used) } : x),
+        portal: s.portal.map(p => p.qid === q.id ? { ...p, status: q.att < total ? 'Needs docs' : 'In progress', sub: permitId + ' · ' + (total - q.att) + ' docs needed' } : p)
+      };
+    });
+  }
+  doReturn() {
+    this.setState(s => ({
+      dlg: false,
+      queue: s.queue.map(x => x.id === s.sel ? { ...x, status: 'returned', note: s.note } : x),
+      portal: s.portal.map(p => p.qid === s.sel ? { ...p, status: 'Returned', sub: s.note } : p),
+      note: ''
+    }));
+  }
+  submit() {
+    this.setState(s => {
+      const f = s.form, id = 'x' + s.n;
+      const serials = [f.s1, f.type === 'double' ? f.s2 : null].filter(Boolean);
+      return {
+        n: s.n + 1, phone: 'done', sel: 'q' + id, staff: s.staff,
+        queue: [{ id: 'q' + id, client: 'Sunshine Homes of Polk', retainer: true, contact: 'J. Ortiz', type: f.type, addr: f.addr, when: 'Just now', att: f.att.length, exp: f.exp, serials, po: f.po, status: 'new', fresh: true, attIdx: f.att }, ...s.queue],
+        portal: [{ id: 'p' + id, qid: 'q' + id, addr: f.addr.split(',')[0], type: f.type, status: 'Waiting for approval', sub: 'Sent today · reviewed within 1 business day' }, ...s.portal],
+        form: { type: 'double', addr: '', po: '', s1: '', s2: '', exp: false, att: [] }
+      };
+    });
+  }
+  renderVals() {
+    const S = this.state, f = S.form;
+    const gate = this.props.portalRequiresSignature ?? true;
+    const agrMap = { draft: ['Agreement draft', 'tag tag-neutral'], sent: ['Sent · waiting', 'tag tag-outline'], viewed: ['Viewed · not signed', 'tag tag-outline'], signed: ['Agreement signed', 'tag tag-accent'] };
+    const seen = S.agr === 'viewed' || S.agr === 'signed';
+    const fill = on => on ? 'var(--color-accent)' : 'transparent';
+    const steps = [
+      { label: 'Drafted from records', when: 'Sep 22 · template v3', fill: fill(true) },
+      { label: 'Sent to J. Ortiz', when: S.sentAt || 'Not sent', fill: fill(S.agr !== 'draft') },
+      { label: 'Viewed in portal', when: S.viewedAt || '—', fill: fill(seen) },
+      { label: 'Signed', when: S.signedAt ? S.signedAt + ' · ' + S.signedBy : '—', fill: fill(S.agr === 'signed') }
+    ];
+    const qTag = { new: ['New', 'tag tag-sent'], approved: ['Approved', 'tag tag-accent'], returned: ['Returned', 'tag tag-neutral'] };
+    const queue = S.queue.map(q => ({
+      ...q, typeLabel: TYPES[q.type][0], statusLabel: qTag[q.status][0], tagClass: qTag[q.status][1],
+      meta: q.contact + ' · ' + q.when + ' · ' + q.att + ' of ' + docsFor(q.type).length + ' docs',
+      bg: q.id === S.sel ? 'var(--color-accent-100)' : 'transparent',
+      pick: () => this.setState({ sel: q.id })
+    }));
+    const c = S.queue.find(q => q.id === S.sel) || S.queue[0];
+    const j = jurOf(c.addr);
+    const list = docsFor(c.type);
+    const attSet = c.attIdx || list.map((_, i) => i).slice(0, c.att);
+    const over = c.status === 'new' && c.retainer && S.used >= 10;
+    const cur = {
+      ...c, typeLabel: TYPES[c.type][0], statusLabel: qTag[c.status][0], tagClass: qTag[c.status][1], total: list.length,
+      jur: j.name, checklistSrc: 'Checklist from ' + j.src,
+      isNew: c.status === 'new', isApproved: c.status === 'approved', isReturned: c.status === 'returned',
+      over, overFee: '$' + (c.type === 'modular' ? 500 : 250) + (c.exp ? ' + $200 expedite' : '')
+    };
+    const curFacts = [
+      ['Jurisdiction', j.name], ['Parcel', parcelOf(c.addr)], ['Structure', TYPES[c.type][0]],
+      ['Serial numbers', c.serials.length ? c.serials.join(', ') : 'None'], ['Stock / PO', c.po || '—'],
+      ['Service fee', c.status === 'approved' ? c.feeAt : this.feeFor(c, S.used)]
+    ].map(([k, v]) => ({ k, v }));
+    const curDocs = list.map((name, i) => { const a = attSet.includes(i); return { name, label: a ? 'Attached' : 'Not yet', tagClass: a ? 'tag tag-accent' : 'tag tag-neutral' }; });
+
+    const pTag = { 'Needs docs': 'tag tag-sent', 'In review': 'tag tag-outline', 'In progress': 'tag tag-outline', Issued: 'tag tag-accent', 'Waiting for approval': 'tag tag-neutral', Returned: 'tag tag-sent' };
+    const docsLeft = S.docs.filter(d => !d.d).length;
+    const portal = S.portal.map(p => ({
+      ...p, short: TYPES[p.type][1], tagClass: pTag[p.status],
+      status: p.main && docsLeft === 0 ? 'In progress' : p.status,
+      sub: p.main ? (docsLeft ? docsLeft + ' docs needed' : 'Docs complete · we\u2019re preparing the submission') : p.sub,
+      open: p.main ? () => this.setState({ phone: 'permit' }) : () => {}
+    }));
+    const titles = { home: 'Sunshine Homes', sign: 'Sign agreement', permit: '412 Lake Ave', new: 'New permit request', done: 'New permit request' };
+    const need = docsFor(f.type).map((name, i) => { const a = f.att.includes(i); return { name, btn: a ? 'Added' : 'Add', cls: a ? 'btn btn-primary' : 'btn btn-secondary', toggle: () => this.setForm({ att: a ? f.att.filter(x => x !== i) : [...f.att, i] }) }; });
+    const fj = jurOf(f.addr);
+    const serialN = f.type === 'double' ? 2 : f.type === 'single' ? 1 : 0;
+
+    return {
+      reset: () => this.setState(this.fresh()),
+      onAgr: S.staff === 'agreement', offAgr: S.staff !== 'agreement', onIntake: S.staff === 'intake', offIntake: S.staff !== 'intake',
+      goAgr: e => { e.preventDefault(); this.setState({ staff: 'agreement' }); },
+      goIntake: e => { e.preventDefault(); this.setState({ staff: 'intake' }); },
+      newCount: S.queue.filter(q => q.status === 'new').length,
+      agrTagLabel: agrMap[S.agr][0], agrTagClass: agrMap[S.agr][1],
+      snapshotLabel: S.agr === 'draft' ? 'Live · updates as records change' : 'Snapshot frozen ' + S.sentAt,
+      signedBy: S.signedBy, clientSigLine: S.agr === 'signed' ? 'For Sunshine Homes of Polk LLC · signed electronically ' + S.signedAt : 'For Sunshine Homes of Polk LLC · awaiting signature',
+      steps, isDraft: S.agr === 'draft', isWaiting: S.agr === 'sent' || S.agr === 'viewed', isSigned: S.agr === 'signed',
+      send: () => this.setState({ agr: 'sent', sentAt: 'Today, 10:14' }),
+      resend: () => this.setState({ resent: true }), resendLabel: S.resent ? 'Reminder sent' : 'Send reminder',
+      queue, cur, curFacts, curDocs, approve: () => this.approve(),
+      dlg: S.dlg, openReject: () => this.setState({ dlg: true, note: '' }), closeDlg: () => this.setState({ dlg: false }),
+      note: S.note, onNote: e => this.setState({ note: e.target.value }), cantReturn: !S.note.trim(), doReturn: () => this.doReturn(),
+
+      pTitle: titles[S.phone], pBack: S.phone !== 'home', goHome: () => this.setState({ phone: 'home' }),
+      pHome: S.phone === 'home', pSign: S.phone === 'sign', pPermit: S.phone === 'permit', pNew: S.phone === 'new', pDone: S.phone === 'done',
+      signBanner: S.agr === 'sent' || S.agr === 'viewed', signedBanner: S.agr === 'signed',
+      openSign: () => this.setState(s => ({ phone: 'sign', agr: s.agr === 'sent' ? 'viewed' : s.agr, viewedAt: s.agr === 'sent' ? 'Today, 10:31' : s.viewedAt })),
+      portal, portalCount: S.portal.length,
+      newLocked: gate && S.agr !== 'signed', openNew: () => this.setState({ phone: 'new' }),
+      signName: S.signName, onSignName: e => this.setState({ signName: e.target.value }),
+      signOk: S.signOk, toggleSignOk: () => this.setState(s => ({ signOk: !s.signOk })),
+      cantSign: !(S.signName.trim().length > 2 && S.signOk && S.consentOk && /^\d{6}$/.test(S.signCode.trim())),
+      signCode: S.signCode, onSignCode: e => this.setState({ signCode: e.target.value }), consentOk: S.consentOk, toggleConsentOk: () => this.setState(s => ({ consentOk: !s.consentOk })),
+      smsOk: S.smsOk, toggleSms: () => this.setState(s => ({ smsOk: !s.smsOk })),
+      sign: () => this.setState(s => ({ agr: 'signed', signedAt: 'Today, 10:33', signedBy: s.signName.trim(), phone: 'home', viewedAt: s.viewedAt || 'Today, 10:31' })),
+      docs: S.docs.map((d, i) => ({ ...d, notDone: !d.d, btn: d.cam ? 'Photo' : 'Upload', up: () => this.setState(s => ({ docs: s.docs.map((x, k) => k === i ? { ...x, d: true } : x) })) })),
+      docsLeft, permitStatusLine: docsLeft ? 'Waiting on your documents before we submit.' : 'All documents in. We\u2019re preparing the submission.',
+      typeOpts: Object.keys(TYPES).map(k => ({ label: TYPES[k][0], cls: f.type === k ? 'btn btn-primary' : 'btn btn-secondary', pick: () => this.setForm({ type: k, att: [] }) })),
+      fAddr: f.addr, onAddr: e => this.setForm({ addr: e.target.value }), hasJur: !!fj, jurLine: fj ? '→ ' + fj.name + ' · parcel ' + parcelOf(f.addr) : '',
+      fPo: f.po, onPo: e => this.setForm({ po: e.target.value }),
+      showSerials: serialN > 0, twoSerials: serialN === 2, serialLabel: serialN === 2 ? 'Serial numbers (one per section)' : 'Serial number',
+      fS1: f.s1, fS2: f.s2, onS1: e => this.setForm({ s1: e.target.value }), onS2: e => this.setForm({ s2: e.target.value }),
+      fExp: f.exp, toggleExp: () => this.setForm({ exp: !f.exp }),
+      need, needCount: need.length, needSrc: TYPES[f.type][0] + (fj ? ' · ' + fj.src : ''),
+      cantSubmit: !f.addr.trim(), submit: () => this.submit()
+    };
+  }
+}
+</script>
+</body>
+</html>
