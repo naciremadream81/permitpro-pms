@@ -38,6 +38,7 @@ export const permitStatusEnum = z.enum([
 ])
 
 export const internalStageEnum = z.enum([
+  'Assembling',
   'WaitingOnContractorDocs',
   'WaitingOnCounty',
   'WaitingOnBilling',

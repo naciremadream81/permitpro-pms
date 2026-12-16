@@ -21,11 +21,11 @@ test('Prisma 7 reads and writes existing Prisma 6 millisecond timestamps', async
   const db = new Database(filename)
   db.exec(`CREATE TABLE User (
     id TEXT PRIMARY KEY, email TEXT NOT NULL, name TEXT NOT NULL,
-    passwordHash TEXT NOT NULL, role TEXT NOT NULL,
+    passwordHash TEXT NOT NULL, role TEXT NOT NULL, isOut BOOLEAN NOT NULL DEFAULT false,
     createdAt DATETIME NOT NULL, updatedAt DATETIME NOT NULL
   )`)
   const date = new Date('2026-01-02T12:34:56.000Z')
-  db.prepare('INSERT INTO User VALUES (?, ?, ?, ?, ?, ?, ?)')
+  db.prepare('INSERT INTO User (id, email, name, passwordHash, role, createdAt, updatedAt) VALUES (?, ?, ?, ?, ?, ?, ?)')
     .run('legacy', 'test@example.com', 'Test', 'hash', 'coordinator', date.getTime(), date.getTime())
   db.close()
   const prisma = new PrismaClient({
