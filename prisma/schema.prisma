@@ -122,6 +122,7 @@ model Jurisdiction {
   exportProfiles  ExportProfile[]
   packages        PermitPackage[]
   inspectionTypes JurisdictionInspectionType[]
+  auditLogs       JurisdictionAuditLog[]
 
   @@index([state])
   @@index([isActive])
@@ -910,4 +911,21 @@ model Inspection {
 
   @@index([packageId])
   @@index([result])
+}
+
+// Audit trail for Settings → Jurisdictions saves (reviewer routing and the
+// required inspection list).
+model JurisdictionAuditLog {
+  id             String       @id @default(cuid())
+  jurisdictionId String
+  jurisdiction   Jurisdiction @relation(fields: [jurisdictionId], references: [id], onDelete: Cascade)
+  userId         String
+  // "settings" | "inspection_types"
+  action         String
+  // JSON of the submitted changes
+  changes        String
+  createdAt      DateTime     @default(now())
+
+  @@index([jurisdictionId])
+  @@index([createdAt])
 }

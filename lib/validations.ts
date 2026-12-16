@@ -131,6 +131,8 @@ export const userUpdateSchema = z.object({
   name: z.string().min(1, 'Name is required').optional(),
   password: z.string().min(6, 'Password must be at least 6 characters').optional(),
   role: userRoleEnum.optional(),
+  // Reviewer out of office → Send to review uses the jurisdiction's backup
+  isOut: z.boolean().optional(),
 })
 
 // ============================================================================
@@ -350,7 +352,9 @@ export const reviewAssignSchema = z.object({
 })
 
 export const reviewActionSchema = z.object({
-  action: z.enum(['start', 'approve', 'send_back']),
+  // send / resubmit: coordinator hands the package to the jurisdiction's
+  // default (or backup) reviewer. start / approve / send_back: reviewer actions.
+  action: z.enum(['send', 'resubmit', 'start', 'approve', 'send_back']),
   // Required when action === 'send_back'
   note: z.string().optional(),
 })
@@ -389,4 +393,54 @@ export const exportProfileUpdateSchema = z.object({
   folderStructure: z.string().optional(),
   fileNamingPattern: z.string().optional(),
   includeManifest: z.boolean().optional(),
+})
+
+// ============================================================================
+// PERMIT DETAIL V4 — overrides, inspections, jurisdiction settings
+// ============================================================================
+
+// Admin clears one readiness blocker. `target` is a blocker key from
+// lib/readiness-engine.ts (e.g. "item:<id>", "open_comments").
+export const readinessOverrideSchema = z.object({
+  target: z.string().min(1, 'Override target is required').max(200),
+  reason: z.string().trim().min(10, 'Override reason must be at least 10 characters').max(2000),
+})
+
+export const inspectionResultEnum = z.enum([
+  'NOT_SCHEDULED',
+  'SCHEDULED',
+  'PASS',
+  'PARTIAL',
+  'FAIL',
+])
+
+export const inspectionUpdateSchema = z.object({
+  result: inspectionResultEnum.optional(),
+  scheduledAt: z.string().datetime().nullable().optional(),
+  inspector: z.string().trim().max(200).nullable().optional(),
+  notes: z.string().trim().max(5000).nullable().optional(),
+  // PermitDocument ids (category Inspection) attached as photos
+  photoDocumentIds: z.array(z.string().min(1)).max(50).optional(),
+})
+
+export const jurisdictionSettingsSchema = z.object({
+  kind: z.enum(['COUNTY', 'CITY']).optional(),
+  checklistSourceUrl: z.string().trim().url('Source must be a URL').max(500).nullable().optional(),
+  defaultReviewerId: z.string().min(1).nullable().optional(),
+  backupReviewerId: z.string().min(1).nullable().optional(),
+  mhTargetDays: z.number().int().min(1).max(365).optional(),
+  modularTargetDays: z.number().int().min(1).max(365).optional(),
+  permitLifeDays: z.number().int().min(1).max(3650).optional(),
+  // true = "Mark verified today"
+  markInspectionListVerified: z.boolean().optional(),
+})
+
+export const jurisdictionInspectionTypesSchema = z.object({
+  types: z
+    .array(
+      z.object({
+        name: z.string().trim().min(1, 'Inspection name is required').max(120),
+      })
+    )
+    .max(60),
 })

@@ -67,6 +67,7 @@ export async function POST(
         data: {
           status: 'Submitted',
           internalStage: 'WaitingOnCounty',
+          submittedAt: permit.submittedAt ?? new Date(),
           lastActivityAt: new Date(),
         },
       })

@@ -89,6 +89,23 @@ CREATE TABLE "Inspection" (
     CONSTRAINT "Inspection_packageId_fkey" FOREIGN KEY ("packageId") REFERENCES "PermitPackage" ("id") ON DELETE CASCADE ON UPDATE CASCADE
 );
 
+-- CreateTable
+CREATE TABLE "JurisdictionAuditLog" (
+    "id" TEXT NOT NULL PRIMARY KEY,
+    "jurisdictionId" TEXT NOT NULL,
+    "userId" TEXT NOT NULL,
+    "action" TEXT NOT NULL,
+    "changes" TEXT NOT NULL,
+    "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT "JurisdictionAuditLog_jurisdictionId_fkey" FOREIGN KEY ("jurisdictionId") REFERENCES "Jurisdiction" ("id") ON DELETE CASCADE ON UPDATE CASCADE
+);
+
+-- CreateIndex
+CREATE INDEX "JurisdictionAuditLog_jurisdictionId_idx" ON "JurisdictionAuditLog"("jurisdictionId");
+
+-- CreateIndex
+CREATE INDEX "JurisdictionAuditLog_createdAt_idx" ON "JurisdictionAuditLog"("createdAt");
+
 -- CreateIndex
 CREATE INDEX "ReadinessOverride_packageId_idx" ON "ReadinessOverride"("packageId");
 

@@ -1,5 +1,11 @@
 /**
- * Checklist Item API — PATCH update / waive
+ * Checklist Item API — PATCH update / waive / restore
+ *
+ * Waive: optional items (not required, not gate) can be waived by any role
+ * (`waive_optional`); required/gate items and NOT_APPLICABLE stay admin-only
+ * (`waive_item`) — admins normally use a readiness override for those.
+ * Restore: WAIVED/NOT_APPLICABLE → PENDING clears the waiver, same permission.
+ * Linking a document clears any active readiness override on the item.
  */
 
 import { NextRequest, NextResponse } from 'next/server'
@@ -22,13 +28,31 @@ export async function PATCH(
     const role = normalizeRole(session.user?.role)
     const body = await request.json()
 
-    // WAIVED / NOT_APPLICABLE both skip readiness — admin-only with reason
+    const target = await prisma.checklistItem.findFirst({
+      where: { id: params.itemId, packageId: params.id },
+      select: {
+        status: true,
+        requirement: { select: { isRequired: true, isMandatoryForSubmission: true } },
+      },
+    })
+    if (!target) {
+      return NextResponse.json({ error: 'Checklist item not found' }, { status: 404 })
+    }
+    const isOptionalItem =
+      !target.requirement.isRequired && !target.requirement.isMandatoryForSubmission
+
+    // WAIVED / NOT_APPLICABLE both skip readiness — reason required. Optional
+    // items: any role may waive. Required/gate items and NOT_APPLICABLE: admin.
     if (
       body.status === 'WAIVED' ||
       body.status === 'NOT_APPLICABLE' ||
       body.waiverReason
     ) {
-      enforce(role, 'waive_item', 'checklist')
+      enforce(
+        role,
+        isOptionalItem && body.status !== 'NOT_APPLICABLE' ? 'waive_optional' : 'waive_item',
+        'checklist'
+      )
 
       const { status: waiveStatus, waiverReason } = checklistItemWaiveSchema.parse(body)
 
@@ -57,6 +81,30 @@ export async function PATCH(
         },
       })
 
+      return NextResponse.json({ data: item })
+    }
+
+    // Restore a waived item to PENDING — same permission as waiving it.
+    if (
+      (target.status === 'WAIVED' || target.status === 'NOT_APPLICABLE') &&
+      body.status === 'PENDING' &&
+      body.documentId === undefined
+    ) {
+      enforce(role, isOptionalItem ? 'waive_optional' : 'waive_item', 'checklist')
+      const item = await prisma.checklistItem.update({
+        where: { id: params.itemId, packageId: params.id },
+        data: { status: 'PENDING', waiverReason: null, waivedBy: null, waivedAt: null },
+        include: { requirement: { select: { documentName: true } } },
+      })
+      await prisma.activityLog.create({
+        data: {
+          permitPackageId: params.id,
+          userId: session.user.id,
+          activityType: 'ChecklistItemUpdated',
+          description: `Checklist item "${item.requirement.documentName}" restored from ${target.status}`,
+          metadata: JSON.stringify({ checklistItemId: item.id, status: 'PENDING', restoredFrom: target.status }),
+        },
+      })
       return NextResponse.json({ data: item })
     }
 
@@ -169,6 +217,14 @@ export async function PATCH(
             data: itemData,
             include: itemInclude,
           })
+
+    // A new upload/link supersedes an admin override on this item.
+    if (data.documentId) {
+      await prisma.readinessOverride.updateMany({
+        where: { packageId: params.id, target: `item:${item.id}`, revokedAt: null },
+        data: { revokedAt: new Date() },
+      })
+    }
 
     await prisma.activityLog.create({
       data: {

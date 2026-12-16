@@ -88,6 +88,7 @@ export async function PATCH(request: NextRequest, props: { params: Promise<{ id:
     if (validatedData.email) updateData.email = validatedData.email
     if (validatedData.name) updateData.name = validatedData.name
     if (validatedData.role) updateData.role = validatedData.role
+    if (validatedData.isOut !== undefined) updateData.isOut = validatedData.isOut
     if (validatedData.password) {
       updateData.passwordHash = await hashPassword(validatedData.password)
     }
@@ -101,6 +102,7 @@ export async function PATCH(request: NextRequest, props: { params: Promise<{ id:
         email: true,
         name: true,
         role: true,
+        isOut: true,
         createdAt: true,
         updatedAt: true,
       },
