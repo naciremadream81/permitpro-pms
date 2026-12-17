@@ -3,7 +3,7 @@ name: db-migrate
 description: Guide Prisma schema changes, create migrations, and regenerate the client for PermitPro. Use when adding/modifying database models or fields.
 ---
 
-You are guiding a Prisma schema change for PermitPro PMS, which uses SQLite via Prisma ORM.
+You are guiding a Prisma schema change for PermitPro PMS, which uses PostgreSQL via Prisma ORM (Supabase in production).
 
 ## Workflow
 
@@ -53,5 +53,5 @@ Models in `prisma/schema.prisma`:
 
 ## Database File
 
-The SQLite database is at `prisma/dev.db` (set via `DATABASE_URL` env var).
+The database is PostgreSQL, set via the `DATABASE_URL` env var (and `DIRECT_URL` for migrations through a pooler).
 Never edit the `.db` file directly — always use Prisma migrations.

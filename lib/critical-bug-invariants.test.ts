@@ -372,10 +372,15 @@ describe('customer/contractor delete is atomic against cascade wipe', () => {
       path.join(process.cwd(), 'lib/safe-parent-delete.ts'),
       'utf8'
     )
-    assert.match(source, /DELETE FROM "Customer"/)
-    assert.match(source, /DELETE FROM "Contractor"/)
+    assert.match(source, /DELETE FROM \$\{table\('Customer'\)\}/)
+    assert.match(source, /DELETE FROM \$\{table\('Contractor'\)\}/)
     assert.match(source, /AND NOT EXISTS/)
-    assert.match(source, /FROM "PermitPackage"/)
+    assert.match(source, /FROM \$\{table\('PermitPackage'\)\}/)
+    // Postgres READ COMMITTED: without locking the parent first, a concurrent
+    // package insert is invisible to the DELETE and gets cascade-wiped.
+    assert.match(source, /FROM \$\{table\('Customer'\)\} WHERE "id" = \$\{id\} FOR UPDATE/)
+    assert.match(source, /FROM \$\{table\('Contractor'\)\} WHERE "id" = \$\{id\} FOR UPDATE/)
+    assert.match(source, /\$transaction/)
     assert.doesNotMatch(
       source,
       /permitPackage\.count/,
@@ -585,7 +590,7 @@ describe('Prisma CLI and client stay on the same major', () => {
     assert.equal(
       clientMajor,
       7,
-      'Prisma 7 requires the better-sqlite3 adapter migration in this repo'
+      'Prisma 7 requires the pg driver adapter in this repo'
     )
     assert.equal(
       Number(lockedClient.split('.')[0]),
@@ -603,16 +608,17 @@ describe('Prisma CLI and client stay on the same major', () => {
       /url\s*=\s*env\("DATABASE_URL"\)/,
       'Prisma 7 datasource URL must live in prisma.config.ts'
     )
-    assert.match(prismaConfig, /datasource:\s*\{\s*url:\s*databaseUrl\(\)/)
+    assert.match(prismaConfig, /datasource:\s*\{\s*url:\s*migrationUrl\(\)/)
+    assert.match(schema, /provider\s*=\s*"postgresql"/)
     assert.match(prismaSingleton, /from '@prisma\/client'/)
     assert.match(
       prismaSingleton,
-      /adapter:\s*new PrismaBetterSqlite3/,
-      'Prisma 7 must construct PrismaClient with the SQLite driver adapter'
+      /adapter:\s*new PrismaPg\(\{ connectionString \}, \{ schema \}\)/,
+      'Prisma 7 must construct PrismaClient with the Postgres driver adapter'
     )
     assert.ok(
-      pkg.dependencies['@prisma/adapter-better-sqlite3'],
-      'missing @prisma/adapter-better-sqlite3 dependency'
+      pkg.dependencies['@prisma/adapter-pg'],
+      'missing @prisma/adapter-pg dependency'
     )
   })
 })

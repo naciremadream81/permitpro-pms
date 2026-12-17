@@ -20,9 +20,9 @@ async function getCustomers(searchParams: { [key: string]: string | string[] | u
   const where = search
     ? {
         OR: [
-          { name: { contains: search } },
-          { contactName: { contains: search } },
-          { email: { contains: search } },
+          { name: { contains: search, mode: 'insensitive' as const } },
+          { contactName: { contains: search, mode: 'insensitive' as const } },
+          { email: { contains: search, mode: 'insensitive' as const } },
         ],
       }
     : {}

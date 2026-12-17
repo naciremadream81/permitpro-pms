@@ -49,7 +49,7 @@ This guide explains how to run PermitPro PMS using Docker and connect it to the 
 
 The application uses the following environment variables (set in `.env` file):
 
-- `DATABASE_URL` - Database connection string (SQLite: `file:/app/data/dev.db`)
+- `DATABASE_URL` - Database connection string (PostgreSQL: `postgresql://permitpro:<password>@postgres:5432/permitpro`)
 - `NEXTAUTH_URL` - Public URL of your application
 - `NEXTAUTH_SECRET` - Secret key for JWT encryption
 - `STORAGE_ROOT` - Directory for file storage (default: `/app/storage`)
@@ -58,7 +58,7 @@ The application uses the following environment variables (set in `.env` file):
 
 The Docker setup uses the following volumes:
 
-- `./data` - Database files (SQLite database)
+- `./data/postgres` - PostgreSQL data
 - `./storage` - Uploaded documents and files
 - `./prisma` - Prisma schema (read-only, for migrations)
 
@@ -157,10 +157,7 @@ networks:
 
 ## Production Considerations
 
-1. **Use PostgreSQL** instead of SQLite for production:
-   - Update `DATABASE_URL` to use PostgreSQL connection string
-   - Update `prisma/schema.prisma` to use `provider = "postgresql"`
-   - Run migrations after changing the database
+1. **Back up Postgres**: the bundled `postgres` service keeps its data in `./data/postgres`. Schedule `pg_dump` backups, or point `DATABASE_URL` at a managed database such as Supabase.
 
 2. **Set strong secrets**:
    ```bash

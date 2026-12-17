@@ -20,7 +20,7 @@ A comprehensive web application for permit coordination and document management,
 
 - **Full-Stack Next.js**: App Router with React Server Components
 - **TypeScript**: Type-safe codebase throughout
-- **Prisma ORM**: Type-safe database access with SQLite (dev) / Postgres (production ready)
+- **Prisma ORM**: Type-safe database access with PostgreSQL
 - **NextAuth**: Secure authentication with credentials provider
 - **File Storage**: Local file storage with abstraction for easy S3 migration
 - **Responsive UI**: Modern, clean interface built with TailwindCSS
@@ -31,7 +31,7 @@ A comprehensive web application for permit coordination and document management,
 - **Framework**: Next.js 14 (App Router)
 - **Language**: TypeScript
 - **UI**: TailwindCSS + Custom Components
-- **Database**: Prisma + SQLite (dev) / Postgres (production)
+- **Database**: Prisma + PostgreSQL (Supabase in production)
 - **Authentication**: NextAuth.js (Credentials Provider)
 - **File Storage**: Local filesystem (abstraction for S3)
 - **Validation**: Zod
@@ -42,7 +42,7 @@ A comprehensive web application for permit coordination and document management,
 
 - Node.js 18+ 
 - npm or yarn
-- SQLite (included with Node.js)
+- PostgreSQL 16+
 
 ### Quick Setup (Automated)
 

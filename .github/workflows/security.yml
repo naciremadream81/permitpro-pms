@@ -78,7 +78,7 @@ jobs:
 
       - name: Install dependencies
         env:
-          DATABASE_URL: "file:./ci.db"
+          DATABASE_URL: "postgresql://postgres:postgres@localhost:5432/permitpro"
         run: npm ci
 
       - name: Audit production dependencies

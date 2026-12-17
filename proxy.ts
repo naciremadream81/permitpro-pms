@@ -1,7 +1,7 @@
 /**
- * Next.js Middleware
+ * Next.js Proxy (formerly middleware.ts; renamed for the Next.js 16 convention)
  *
- * Protects page routes by verifying the JWT session cookie (Edge-safe — no Prisma).
+ * Protects page routes by verifying the JWT session cookie (no Prisma).
  * API routes handle their own authentication; public paths are excluded.
  */
 
@@ -18,7 +18,7 @@ const PUBLIC_PREFIXES = [
   '/refund',
 ]
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const { nextUrl } = request
   const pathname = nextUrl.pathname
 

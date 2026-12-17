@@ -1,4 +1,22 @@
 services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: permitpro-postgres
+    restart: unless-stopped
+    environment:
+      - POSTGRES_USER=permitpro
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      - POSTGRES_DB=permitpro
+    volumes:
+      - ./data/postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U permitpro -d permitpro"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - traefik-network
+
   permitpro-pms:
     build:
       context: .
@@ -18,13 +36,14 @@ services:
     restart: unless-stopped
     environment:
       - NODE_ENV=production
-      - DATABASE_URL=file:/app/data/dev.db
+      - DATABASE_URL=postgresql://permitpro:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@postgres:5432/permitpro
       - NEXTAUTH_URL=${NEXTAUTH_URL:-https://permitpro.permitpro.icu}
       - NEXTAUTH_SECRET=${NEXTAUTH_SECRET}
       - STORAGE_ROOT=/app/storage
+    depends_on:
+      postgres:
+        condition: service_healthy
     volumes:
-      # Database persistence
-      - ./data:/app/data
       # Storage persistence
       - ./storage:/app/storage
       # Prisma schema (for migrations)
@@ -47,7 +66,8 @@ services:
       # Service configuration
       - "traefik.http.services.permitpro.loadbalancer.server.port=3000"
     healthcheck:
-      test: ["CMD", "node", "-e", "require('http').get('http://localhost:3000', (r) => {r.on('data',()=>{}); r.on('end',()=>process.exit(r.statusCode>=200&&r.statusCode<400?0:1))}).on('error',()=>process.exit(1))"]
+      # /api/health also checks the database, so a broken DB marks the container unhealthy.
+      test: ["CMD", "node", "-e", "require('http').get('http://localhost:3000/api/health', (r) => {r.on('data',()=>{}); r.on('end',()=>process.exit(r.statusCode===200?0:1))}).on('error',()=>process.exit(1))"]
       interval: 30s
       timeout: 10s
       retries: 3

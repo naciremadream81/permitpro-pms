@@ -22,8 +22,8 @@ import type { NextAuthConfig } from 'next-auth'
  * - Callbacks for JWT and session handling
  * 
  * Note: We use dynamic import for authenticateUser to avoid loading Prisma
- * in the Edge runtime (middleware). The authorize function is only called
- * during sign-in, not in middleware, so this is safe.
+ * in the request proxy (proxy.ts). The authorize function is only called
+ * during sign-in, not in the proxy, so this is safe.
  */
 export const authConfig: NextAuthConfig = {
   // Trust the host in development (required for NextAuth v5)
@@ -47,7 +47,7 @@ export const authConfig: NextAuthConfig = {
         const password = credentials.password as string
 
         // Dynamically import authenticateUser to avoid loading Prisma in Edge runtime
-        // This function is only called during sign-in, not in middleware
+        // This function is only called during sign-in, not in the proxy
         const { authenticateUser } = await import('@/lib/auth')
         const user = await authenticateUser(email, password)
         

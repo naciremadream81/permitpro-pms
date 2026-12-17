@@ -4,8 +4,8 @@
  * This module provides an abstraction for file storage operations, allowing
  * easy migration from local file storage to cloud storage (e.g., S3) in the future.
  * 
- * Current implementation: Local file system storage
- * Future: Can be swapped to S3 or other cloud storage providers
+ * Backends: local file system (default) and Google Cloud Storage (set
+ * GCS_BUCKET; required on Firebase App Hosting, whose disk is ephemeral).
  */
 
 import fs from 'fs/promises'
@@ -16,6 +16,15 @@ import { MAX_UPLOAD_BYTES } from './api-security'
 // Storage configuration
 const STORAGE_ROOT = process.env.STORAGE_ROOT || path.join(process.cwd(), 'storage')
 const MAX_FILE_SIZE = MAX_UPLOAD_BYTES
+
+/** Unique, collision-resistant file name that keeps the original's name and extension. */
+function uniqueFileName(originalName: string): string {
+  const ext = path.extname(originalName)
+  const baseName = path.basename(originalName, ext)
+  const timestamp = Date.now()
+  const random = randomBytes(4).toString('hex')
+  return `${baseName}_${timestamp}_${random}${ext}`
+}
 
 /**
  * Storage interface that can be implemented by different storage backends
@@ -53,11 +62,7 @@ export class LocalStorageAdapter implements StorageAdapter {
    * Generate a unique file name to prevent collisions
    */
   private generateUniqueFileName(originalName: string): string {
-    const ext = path.extname(originalName)
-    const baseName = path.basename(originalName, ext)
-    const timestamp = Date.now()
-    const random = randomBytes(4).toString('hex')
-    return `${baseName}_${timestamp}_${random}${ext}`
+    return uniqueFileName(originalName)
   }
 
   /**
@@ -156,38 +161,118 @@ export class LocalStorageAdapter implements StorageAdapter {
 }
 
 /**
- * S3 Storage Adapter (Future implementation)
- * 
- * This is a placeholder for future S3 integration.
- * Uncomment and implement when ready to migrate to cloud storage.
+ * Validate a stored object key (e.g. "permits/{id}/{file}") for an object
+ * store. Same contract as LocalStorageAdapter.resolveWithinRoot: anything
+ * that would climb out of the root, or is absolute, is rejected.
  */
-/*
-class S3StorageAdapter implements StorageAdapter {
-  // TODO: Implement S3 storage
-  async save(file: Buffer, fileName: string, permitId: string): Promise<string> {
-    // Implementation for S3
+export function normalizeObjectKey(filePath: string): string {
+  if (!filePath || filePath.includes('\0') || filePath.includes('\\')) {
+    throw new Error('Invalid file path: outside storage root')
   }
-  
-  async get(filePath: string): Promise<Buffer> {
-    // Implementation for S3
+  const key = path.posix.normalize(filePath)
+  if (key === '.' || key.startsWith('../') || key === '..' || path.posix.isAbsolute(key)) {
+    throw new Error('Invalid file path: outside storage root')
   }
-  
-  async delete(filePath: string): Promise<void> {
-    // Implementation for S3
-  }
-  
-  async exists(filePath: string): Promise<boolean> {
-    // Implementation for S3
+  return key
+}
+
+/** The slice of @google-cloud/storage's Bucket this adapter uses. */
+export interface GcsBucketLike {
+  file(name: string): {
+    save(data: Buffer, options?: Record<string, unknown>): Promise<unknown>
+    download(): Promise<[Buffer]>
+    delete(options?: { ignoreNotFound?: boolean }): Promise<unknown>
+    exists(): Promise<[boolean]>
   }
 }
-*/
 
-// Export the storage adapter instance
-// Switch between LocalStorageAdapter and S3StorageAdapter based on environment
-const storageAdapter: StorageAdapter = new LocalStorageAdapter(STORAGE_ROOT)
+/**
+ * Google Cloud Storage adapter, for Firebase App Hosting / Cloud Run where
+ * local disk does not survive restarts. Object keys match the local layout
+ * (permits/{permitId}/{fileName}), so stored paths are portable between
+ * backends. Credentials come from Application Default Credentials (the App
+ * Hosting service account in production).
+ */
+export class GcsStorageAdapter implements StorageAdapter {
+  private bucketPromise: Promise<GcsBucketLike>
 
-// Initialize storage root directory on module load
-fs.mkdir(STORAGE_ROOT, { recursive: true }).catch(console.error)
+  constructor(bucket: string | GcsBucketLike) {
+    this.bucketPromise =
+      typeof bucket === 'string'
+        ? import('@google-cloud/storage').then(({ Storage }) => new Storage().bucket(bucket) as unknown as GcsBucketLike)
+        : Promise.resolve(bucket)
+  }
+
+  async save(file: Buffer, fileName: string, permitId: string): Promise<string> {
+    if (file.length > MAX_FILE_SIZE) {
+      throw new Error(`File size exceeds maximum allowed size of ${MAX_FILE_SIZE / 1024 / 1024}MB`)
+    }
+    if (!permitId || permitId === '.' || permitId === '..' || /[\\/\0]/.test(permitId)) {
+      throw new Error('Invalid permit identifier')
+    }
+    const key = normalizeObjectKey(path.posix.join('permits', permitId, uniqueFileName(fileName)))
+    const bucket = await this.bucketPromise
+    await bucket.file(key).save(file, {
+      resumable: false,
+      contentType: getMimeType(fileName),
+      // Never overwrite an existing object.
+      preconditionOpts: { ifGenerationMatch: 0 },
+    })
+    return key
+  }
+
+  async get(filePath: string): Promise<Buffer> {
+    const key = normalizeObjectKey(filePath)
+    const [data] = await (await this.bucketPromise).file(key).download()
+    return data
+  }
+
+  async delete(filePath: string): Promise<void> {
+    const key = normalizeObjectKey(filePath)
+    await (await this.bucketPromise).file(key).delete({ ignoreNotFound: true })
+  }
+
+  async exists(filePath: string): Promise<boolean> {
+    let key: string
+    try {
+      key = normalizeObjectKey(filePath)
+    } catch {
+      return false
+    }
+    const [found] = await (await this.bucketPromise).file(key).exists()
+    return found
+  }
+}
+
+/**
+ * Cloud Storage bucket, if any: GCS_BUCKET, else the project's default
+ * bucket from FIREBASE_CONFIG (set automatically on Firebase App Hosting).
+ */
+export function resolveGcsBucket(env: { GCS_BUCKET?: string; FIREBASE_CONFIG?: string }): string | undefined {
+  const explicit = env.GCS_BUCKET?.trim()
+  if (explicit) return explicit
+  if (!env.FIREBASE_CONFIG) return undefined
+  try {
+    const bucket = JSON.parse(env.FIREBASE_CONFIG)?.storageBucket
+    return typeof bucket === 'string' && bucket.trim() ? bucket.trim() : undefined
+  } catch {
+    return undefined
+  }
+}
+
+// A bucket selects Cloud Storage; otherwise files go to STORAGE_ROOT on disk.
+const GCS_BUCKET = resolveGcsBucket({
+  GCS_BUCKET: process.env.GCS_BUCKET,
+  FIREBASE_CONFIG: process.env.FIREBASE_CONFIG,
+})
+const storageAdapter: StorageAdapter = GCS_BUCKET
+  ? new GcsStorageAdapter(GCS_BUCKET)
+  : new LocalStorageAdapter(STORAGE_ROOT)
+
+if (!GCS_BUCKET) {
+  // Initialize storage root directory on module load
+  fs.mkdir(STORAGE_ROOT, { recursive: true }).catch(console.error)
+}
 
 export const storage = storageAdapter
 
