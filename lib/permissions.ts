@@ -43,7 +43,10 @@ export type Action =
   | 'approve'          // reviewer approves package
   | 'send_back'        // reviewer sends package back with comments
   | 'resolve_comment'  // mark a review comment resolved
-  | 'waive_item'       // waive a checklist item (admin only)
+  | 'waive_item'       // waive any checklist item, incl. required/gate (admin only)
+  | 'waive_optional'   // waive an optional (not required, not gate) checklist item
+  | 'send_to_review'   // send/resubmit to the jurisdiction's default reviewer
+  | 'log_inspection'   // record an inspection result on an issued permit
   | 'override_readiness' // bypass readiness gate (admin only)
   | 'export'           // generate ZIP export
   | 'bulk'             // bulk operations
@@ -60,6 +63,7 @@ const MATRIX: PermissionMatrix = {
     assign_reviewer:   ['admin'],
     export:            ['admin', 'coordinator'],
     bulk:              ['admin', 'coordinator'],
+    log_inspection:    ['admin', 'coordinator'],
   },
   document: {
     create:            ['admin', 'coordinator'],
@@ -81,11 +85,13 @@ const MATRIX: PermissionMatrix = {
     read:              ['admin', 'coordinator', 'reviewer'],
     update:            ['admin', 'coordinator'],
     waive_item:        ['admin'],
+    waive_optional:    ['admin', 'coordinator', 'reviewer'],
     override_readiness: ['admin'],
   },
   review: {
     read:              ['admin', 'coordinator', 'reviewer'],
     assign_reviewer:   ['admin'],
+    send_to_review:    ['admin', 'coordinator'],
     start_review:      ['admin', 'reviewer'],
     approve:           ['admin', 'reviewer'],
     send_back:         ['admin', 'reviewer'],

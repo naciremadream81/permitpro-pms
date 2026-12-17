@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<link rel="stylesheet" href="../_ds/industry-6cfd5985-98c0-47a9-9543-2c8213437af6/styles.css">
+<script src="../_ds/industry-6cfd5985-98c0-47a9-9543-2c8213437af6/_ds_bundle.js"></script>
+<style>.tag-sent{background:var(--color-accent-900);color:var(--color-bg)}body{margin:0;background:var(--color-neutral-200)}a{color:var(--color-accent-700)}a:hover{color:var(--color-accent-800)}button{font-family:inherit}</style>
+</helmet>
+<div style="padding:40px 48px 80px;display:flex;flex-direction:column;gap:32px;font-family:var(--font-body);color:var(--color-text);font-variant-numeric:tabular-nums">
+
+<div style="display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center">
+<span style="font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--color-neutral-700)">Mock controls</span>
+<div style="display:flex;gap:10px;align-items:center"><span style="font-size:13px;color:var(--color-neutral-700)">Role</span>
+<div class="seg" style="background:var(--color-bg)"><sc-for list="{{ roleOpts }}" as="o" hint-placeholder-count="3"><label class="seg-opt"><input type="radio" name="mock-role" checked="{{ o.checked }}" onChange="{{ o.pick }}">{{ o.label }}</label></sc-for></div></div>
+<div style="display:flex;gap:10px;align-items:center"><span style="font-size:13px;color:var(--color-neutral-700)">Stage</span>
+<div class="seg" style="background:var(--color-bg)"><sc-for list="{{ stageOpts }}" as="o" hint-placeholder-count="6"><label class="seg-opt"><input type="radio" name="mock-stage" checked="{{ o.checked }}" onChange="{{ o.pick }}">{{ o.label }}</label></sc-for></div></div>
+<button class="btn btn-ghost" onClick="{{ reset }}">Reset data</button>
+</div>
+
+<div style="display:flex;gap:56px;align-items:flex-start;flex-wrap:wrap">
+
+<div style="display:flex;flex-direction:column;gap:12px">
+<span style="font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--color-neutral-700)">Desktop · 1280</span>
+<div data-screen-label="Desktop" style="width:1280px;min-height:900px;background:var(--color-bg);border:1px solid var(--color-divider);box-shadow:var(--shadow-sm);overflow:hidden">
+<header class="nav" style="padding:14px 32px">
+<span class="nav-brand" style="margin-right:12px">PermitPro</span>
+<nav style="display:flex;gap:22px;flex:1;min-width:0">
+<a href="#">Board</a><a href="#" aria-current="page" style="font-weight:600">Permits</a><a href="#">Customers</a><a href="#">Contractors</a><a href="#">Review Queue</a><a href="#">Reports</a>
+</nav>
+<div style="width:36px;height:36px;border:1px solid var(--color-accent);color:var(--color-accent-800);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700">{{ initials }}</div>
+</header>
+
+<main style="padding:12px 32px 48px;display:flex;flex-direction:column;gap:22px">
+<div style="font-size:13px;color:var(--color-neutral-700);display:flex;gap:6px"><a href="#" style="color:var(--color-neutral-700);text-decoration:none">Permits</a><span>/</span><span>PERMIT-2026-0142</span></div>
+<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap">
+<div style="display:flex;flex-direction:column;gap:6px;min-width:0">
+<h1 style="margin:0;font-size:40px;text-wrap:pretty">Riverside Plaza Renovation</h1>
+<div style="font-size:14px;color:var(--color-neutral-700)">1420 Riverside Dr, Tampa FL 33602 · Commercial alteration · City of Tampa (TPA)</div>
+</div>
+<div style="display:flex;gap:8px;flex:none"><span class="{{ stageClass }}">{{ stageLabel }}</span><sc-if value="{{ overdue }}" hint-placeholder-val="{{ false }}"><span class="tag" style="background:var(--color-accent-900);color:var(--color-bg)">Overdue · day 12 of 10</span></sc-if><span class="tag tag-neutral">{{ billingLabel }}</span></div>
+</div>
+
+<div style="display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:32px;align-items:start">
+<section style="display:flex;flex-direction:column;gap:20px;min-width:0">
+<div role="tablist" style="display:flex;gap:6px;flex-wrap:wrap">
+<sc-for list="{{ tabs }}" as="t" hint-placeholder-count="5"><button role="tab" aria-selected="{{ t.on }}" onClick="{{ t.select }}" class="{{ t.cls }}" style="font-family:var(--font-body);font-weight:600">{{ t.label }}<span style="font-size:12px;font-weight:400;opacity:.8">{{ t.count }}</span></button></sc-for>
+</div>
+
+<sc-if value="{{ dOverview }}" hint-placeholder-val="{{ false }}">
+<div class="card blueprint" style="padding:var(--space-6);gap:var(--space-4)"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px 28px">
+<sc-for list="{{ facts }}" as="f" hint-placeholder-count="8"><div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:12px;color:var(--color-neutral-700)">{{ f.k }}</span><span style="font-size:15px;font-weight:600">{{ f.v }}</span></div></sc-for>
+</div>
+<div style="display:flex;flex-direction:column;gap:4px"><span style="font-size:12px;color:var(--color-neutral-700)">Jurisdiction notes</span><p style="margin:0;font-size:15px;max-width:68ch;text-wrap:pretty">Tampa requires signed and sealed site plans uploaded as a single PDF. Energy calcs must reference the 8th edition FBC.</p></div>
+</div>
+</sc-if>
+
+<sc-if value="{{ dChecklist }}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+<div style="display:flex;align-items:baseline;gap:12px"><h3 style="margin:0">County checklist</h3><span style="font-size:14px;color:var(--color-neutral-700)">{{ doneCount }} of {{ totalCount }} complete</span></div>
+<button class="btn btn-secondary">Regenerate</button>
+</div>
+<div style="border:1px dashed var(--color-accent-700);padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:14px"><span>Drop several files here. Each one is matched to a checklist item for you to confirm.</span><a href="../04_improvements/Improvements Mock.dc.html">See matching</a></div>
+<div class="card blueprint" style="padding:0;gap:0"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+<sc-for list="{{ itemsD }}" as="it" hint-placeholder-count="6">
+<div style="display:grid;grid-template-columns:minmax(0,1fr) auto 110px;align-items:center;gap:16px;padding:14px 22px;border-bottom:1px solid var(--color-divider)">
+<div style="display:flex;flex-direction:column;gap:6px;min-width:0">
+<span style="font-size:15px;font-weight:600">{{ it.name }}</span>
+<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+<span style="font-size:13px;color:var(--color-neutral-700)">{{ it.cat }}</span>
+<sc-if value="{{ it.req }}" hint-placeholder-val="{{ true }}"><span style="font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--color-neutral-600);color:var(--color-neutral-700);padding:1px 8px;border-radius:0">Required</span></sc-if>
+<sc-if value="{{ it.gate }}" hint-placeholder-val="{{ false }}"><span style="font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--color-accent-700);color:var(--color-accent-700);padding:1px 8px;border-radius:0">Blocks gate</span></sc-if>
+<sc-if value="{{ it.hasFile }}" hint-placeholder-val="{{ false }}"><a href="#" style="font-size:13px">{{ it.file }}</a></sc-if>
+<sc-if value="{{ it.canOverride }}" hint-placeholder-val="{{ false }}"><button class="btn btn-ghost" onClick="{{ it.override }}" style="font-size:13px;padding-block:2px">{{ it.ovLabel }}</button></sc-if>
+</div>
+<sc-if value="{{ it.overridden }}" hint-placeholder-val="{{ false }}"><span style="font-size:13px;color:var(--color-neutral-700);font-style:italic">{{ it.overrideText }}</span></sc-if>
+</div>
+<span class="{{ it.tagClass }}">{{ it.status }}</span>
+<button class="btn btn-secondary" onClick="{{ it.act }}" style="width:110px">{{ it.actLabel }}</button>
+</div>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{ dReview }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><h3 style="margin:0">Open comments · {{ openCount }}</h3><span style="font-size:13px;color:var(--color-neutral-700)">Reviewer: Dana Cole · assigned Mar 4</span></div>
+<div class="card blueprint" style="padding:0;gap:0"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+<sc-for list="{{ openComments }}" as="c" hint-placeholder-count="2">
+<div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:start;padding:16px 22px;border-bottom:1px solid var(--color-divider)">
+<div style="display:flex;flex-direction:column;gap:4px"><span style="font-size:15px;text-wrap:pretty">{{ c.text }}</span><span style="font-size:13px;color:var(--color-neutral-700)">{{ c.who }} · {{ c.when }} · on {{ c.on }}</span></div>
+<button class="btn btn-secondary" onClick="{{ c.resolve }}">Resolve</button>
+</div>
+</sc-for>
+<sc-if value="{{ noOpen }}" hint-placeholder-val="{{ false }}"><div style="padding:18px 22px;font-size:15px;color:var(--color-neutral-700)">No open comments.</div></sc-if>
+</div>
+<sc-if value="{{ commentsOverridden }}" hint-placeholder-val="{{ false }}"><span style="font-size:13px;color:var(--color-neutral-700);font-style:italic">{{ commentsOverrideText }}</span></sc-if>
+<h5 style="margin:0;color:var(--color-neutral-700)">Resolved · {{ resolvedCount }}</h5>
+<div style="display:flex;flex-direction:column">
+<sc-for list="{{ resolvedComments }}" as="c" hint-placeholder-count="1"><div style="padding:10px 4px;border-bottom:1px solid var(--color-divider);font-size:14px;color:var(--color-neutral-700);display:flex;gap:12px"><span style="text-decoration:line-through;flex:1">{{ c.text }}</span><span>{{ c.who }}</span></div></sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{ dInspections }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><h3 style="margin:0">Inspections</h3><span style="font-size:14px;color:var(--color-neutral-700)">{{ passedCount }} of {{ inspTotal }} passed</span></div>
+<div class="card blueprint" style="padding:0;gap:0"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+<sc-for list="{{ inspections }}" as="n" hint-placeholder-count="6">
+<div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:start;padding:14px 22px;border-bottom:1px solid var(--color-divider)">
+<div style="display:flex;flex-direction:column;gap:4px;min-width:0">
+<span style="font-size:15px;font-weight:600">{{ n.type }}</span>
+<span style="font-size:13px;color:var(--color-neutral-700)">{{ n.when }}</span>
+<sc-if value="{{ n.hasNotes }}" hint-placeholder-val="{{ false }}"><span style="font-size:14px;text-wrap:pretty">{{ n.notes }}</span></sc-if>
+<sc-if value="{{ n.hasPhotos }}" hint-placeholder-val="{{ false }}"><a href="#" style="font-size:13px">{{ n.photosLabel }}</a></sc-if>
+</div>
+<span class="{{ n.tagClass }}">{{ n.result }}</span>
+</div>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{ dDocs }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h3 style="margin:0">Documents · 5</h3><div style="display:flex;gap:8px"><button class="btn btn-secondary">Download all as ZIP</button><button class="btn btn-primary">Upload</button></div></div>
+<div class="card blueprint" style="padding:6px 12px"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+<table class="table"><thead><tr><th>File</th><th>Checklist item</th><th>Added</th><th>Size</th></tr></thead><tbody>
+<sc-for list="{{ docs }}" as="d" hint-placeholder-count="5"><tr><td><a href="#" style="font-weight:600;text-decoration:none">{{ d.f }}</a></td><td style="color:{{ d.c }}">{{ d.i }}</td><td style="color:var(--color-neutral-700)">{{ d.d }}</td><td style="color:var(--color-neutral-700)">{{ d.s }}</td></tr></sc-for>
+</tbody></table>
+</div>
+</sc-if>
+
+<sc-if value="{{ dActivity }}" hint-placeholder-val="{{ false }}">
+<div class="card blueprint" style="padding:0;gap:0"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+<sc-for list="{{ activity }}" as="a" hint-placeholder-count="5"><div style="display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;padding:12px 22px;border-bottom:1px solid var(--color-divider);font-size:14px"><span style="color:var(--color-neutral-700)">{{ a.t }}</span><span><b style="font-weight:600">{{ a.who }}</b> {{ a.what }}</span></div></sc-for>
+</div>
+</sc-if>
+</section>
+
+<aside class="card blueprint" style="background:var(--color-bg);position:sticky;top:16px;padding:var(--space-6);gap:var(--space-4)"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+<div style="display:flex;flex-direction:column;gap:4px">
+<span class="card-kicker" style="color:var(--color-accent-700)">{{ rail.title }}</span>
+<div style="font-size:15px">{{ rail.sub }}</div>
+</div>
+<sc-if value="{{ showReadiness }}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-direction:column;gap:10px">
+<span style="font-size:12px;color:var(--color-neutral-700)">Readiness to submit</span>
+<div style="display:flex;align-items:baseline;gap:10px"><span style="font:var(--font-heading-weight) 44px/1 var(--font-heading)">{{ pct }}%</span><span style="font-size:13px;color:var(--color-neutral-700)">{{ doneCount }}/{{ totalCount }} items</span></div>
+<div style="height:8px;background:var(--color-neutral-300);border-radius:0;overflow:hidden"><div style="height:100%;width:{{ pctWidth }};background:var(--color-accent);border-radius:0;transition:width .3s"></div></div>
+<div style="display:flex;flex-direction:column;gap:8px;margin-top:4px">
+<sc-for list="{{ checksD }}" as="k" hint-placeholder-count="3">
+<div style="display:flex;gap:8px;font-size:14px;line-height:1.4;color:{{ k.color }};align-items:flex-start">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="flex:none;margin-top:2px"><path d="{{ k.icon }}"></path></svg>
+<span style="flex:1">{{ k.text }}</span>
+<sc-if value="{{ k.canOverride }}" hint-placeholder-val="{{ false }}"><button class="btn btn-ghost" onClick="{{ k.override }}" style="font-size:12px;padding:0 6px">Override</button></sc-if>
+</div>
+</sc-for>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{ showInspProgress }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:10px">
+<span style="font-size:12px;color:var(--color-neutral-700)">Progress</span>
+<div style="display:flex;align-items:baseline;gap:10px"><span style="font:var(--font-heading-weight) 44px/1 var(--font-heading)">{{ passedCount }} / {{ inspTotal }}</span><span style="font-size:13px;color:var(--color-neutral-700)">passed</span></div>
+<div style="height:8px;background:var(--color-neutral-300);border-radius:0;overflow:hidden"><div style="height:100%;width:{{ inspWidth }};background:var(--color-accent);border-radius:0;transition:width .3s"></div></div>
+<span style="font-size:14px">{{ nextInspText }}</span>
+<div style="border:1px solid var(--color-divider);padding:10px 12px;display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;font-weight:600">{{ lapseLine }}</span><span style="font-size:12px;color:var(--color-neutral-700)">180 days after the last passed inspection. The clock restarts at every pass.</span></div>
+</div>
+</sc-if>
+<div style="display:flex;flex-direction:column;gap:8px">
+<sc-if value="{{ rail.hasSecondary }}" hint-placeholder-val="{{ true }}"><button class="btn btn-secondary" onClick="{{ railD.secondaryAct }}" style="width:100%;min-height:42px">{{ rail.secondaryLabel }}</button></sc-if>
+<sc-if value="{{ rail.hasPrimary }}" hint-placeholder-val="{{ true }}"><button class="btn btn-primary blueprint" disabled="{{ rail.primaryDisabled }}" onClick="{{ railD.primaryAct }}" style="width:100%;min-height:42px"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>{{ rail.primaryLabel }}</button></sc-if>
+<span style="font-size:13px;color:var(--color-neutral-700);line-height:1.45">{{ rail.hint }}</span>
+</div>
+</aside>
+</div>
+</main>
+</div>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:12px">
+<span style="font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--color-neutral-700)">Mobile · 390</span>
+<div data-screen-label="Mobile" style="width:390px;height:844px;background:var(--color-bg);border-radius:40px;border:1px solid var(--color-divider);box-shadow:var(--shadow-md);overflow:hidden;position:relative;display:flex;flex-direction:column">
+<div style="height:44px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 30px;font-size:14px;font-weight:600"><span>9:41</span><span style="width:60px;height:12px;border-radius:0;background:var(--color-neutral-300)"></span></div>
+<header style="flex:none;display:flex;align-items:center;justify-content:space-between;padding:4px 16px 8px 20px">
+<span style="font:var(--font-heading-weight) 20px/1 var(--font-heading)">PermitPro</span>
+<div style="width:44px;height:44px;border:1px solid var(--color-accent);color:var(--color-accent-800);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700">{{ initials }}</div>
+</header>
+<div style="flex:1;overflow-y:auto;padding:4px 20px 24px;display:flex;flex-direction:column;gap:16px">
+<div style="display:flex;flex-direction:column;gap:8px">
+<span style="font-size:12px;color:var(--color-neutral-700)">PERMIT-2026-0142 · City of Tampa</span>
+<h2 style="margin:0;font-size:28px;text-wrap:pretty">Riverside Plaza Renovation</h2>
+<div style="display:flex;gap:6px;flex-wrap:wrap"><span class="{{ stageClass }}">{{ stageLabel }}</span><span class="tag tag-neutral">{{ billingLabel }}</span></div>
+</div>
+
+<div class="card blueprint" style="padding:0;gap:0"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+<button onClick="{{ toggleStrip }}" aria-expanded="{{ mOpen }}" style="display:flex;align-items:center;gap:10px;min-height:56px;padding:10px 18px;border:0;background:transparent;color:inherit;cursor:pointer;text-align:left">
+<span style="font:var(--font-heading-weight) 22px/1 var(--font-heading)">{{ strip.big }}</span>
+<span style="font-size:14px;flex:1;color:{{ strip.color }}">{{ strip.sub }}</span>
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="transform:{{ chevRot }};transition:transform .2s"><path d="m6 9 6 6 6-6"></path></svg>
+</button>
+<div style="height:6px;margin:0 18px 12px;background:var(--color-neutral-300);border-radius:0;overflow:hidden"><div style="height:100%;width:{{ strip.width }};background:var(--color-accent);border-radius:0;transition:width .3s"></div></div>
+<sc-if value="{{ mOpen }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;border-top:1px solid var(--color-divider)">
+<sc-for list="{{ checksM }}" as="k" hint-placeholder-count="3">
+<div style="display:flex;align-items:center;gap:6px;padding:0 10px 0 18px;border-bottom:1px solid var(--color-divider);min-height:48px;color:{{ k.color }}">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="{{ k.icon }}"></path></svg>
+<button onClick="{{ k.go }}" disabled="{{ k.noGo }}" style="flex:1;min-height:48px;border:0;background:transparent;color:inherit;font-size:14px;text-align:left;padding:4px 4px;cursor:pointer">{{ k.text }}</button>
+<sc-if value="{{ k.canOverride }}" hint-placeholder-val="{{ false }}"><button class="btn btn-ghost" onClick="{{ k.override }}" style="font-size:13px;min-height:44px">Override</button></sc-if>
+</div>
+</sc-for>
+</div>
+</sc-if>
+</div>
+
+<div role="tablist" style="display:flex;gap:6px;overflow-x:auto;margin:0 -20px;padding:0 20px;scrollbar-width:none;flex:none">
+<sc-for list="{{ mTabs }}" as="t" hint-placeholder-count="5"><button role="tab" aria-selected="{{ t.on }}" onClick="{{ t.select }}" class="{{ t.cls }}" style="font-family:var(--font-body);font-weight:600;min-height:44px;white-space:nowrap;flex:none">{{ t.label }}<span style="font-size:12px;font-weight:400;opacity:.8">{{ t.count }}</span></button></sc-for>
+</div>
+
+<sc-if value="{{ mChecklist }}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-direction:column;gap:10px">
+<sc-for list="{{ itemsM }}" as="it" hint-placeholder-count="6">
+<div class="card blueprint" style="padding:14px 16px;gap:8px;background:{{ it.rowBg }};transition:background .3s"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+<div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><span style="font-size:15px;font-weight:600">{{ it.name }}</span><span class="{{ it.tagClass }}" style="flex:none">{{ it.status }}</span></div>
+<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+<span style="font-size:13px;color:var(--color-neutral-700)">{{ it.cat }}</span>
+<sc-if value="{{ it.req }}" hint-placeholder-val="{{ true }}"><span style="font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--color-neutral-600);color:var(--color-neutral-700);padding:1px 8px;border-radius:0">Required</span></sc-if>
+<sc-if value="{{ it.gate }}" hint-placeholder-val="{{ false }}"><span style="font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--color-accent-700);color:var(--color-accent-700);padding:1px 8px;border-radius:0">Blocks gate</span></sc-if>
+</div>
+<sc-if value="{{ it.overridden }}" hint-placeholder-val="{{ false }}"><span style="font-size:13px;color:var(--color-neutral-700);font-style:italic">{{ it.overrideText }}</span></sc-if>
+<div style="display:flex;gap:8px;align-items:center">
+<button class="btn btn-secondary" onClick="{{ it.act }}" style="min-height:44px;min-width:110px">{{ it.actLabel }}</button>
+<sc-if value="{{ it.hasFile }}" hint-placeholder-val="{{ false }}"><a href="#" style="font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1">{{ it.file }}</a></sc-if>
+<sc-if value="{{ it.canOverride }}" hint-placeholder-val="{{ false }}"><button class="btn btn-ghost" onClick="{{ it.override }}" style="min-height:44px;margin-left:auto">{{ it.ovLabel }}</button></sc-if>
+</div>
+</div>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{ mReview }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:10px">
+<sc-for list="{{ openComments }}" as="c" hint-placeholder-count="2">
+<div class="card blueprint" style="padding:14px 16px;gap:8px"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+<span style="font-size:15px;text-wrap:pretty">{{ c.text }}</span><span style="font-size:13px;color:var(--color-neutral-700)">{{ c.who }} · {{ c.when }} · on {{ c.on }}</span>
+<button class="btn btn-secondary" onClick="{{ c.resolve }}" style="min-height:44px;align-self:flex-start">Resolve</button>
+</div>
+</sc-for>
+<sc-if value="{{ noOpen }}" hint-placeholder-val="{{ false }}"><div style="font-size:15px;color:var(--color-neutral-700)">No open comments.</div></sc-if>
+<sc-if value="{{ commentsOverridden }}" hint-placeholder-val="{{ false }}"><span style="font-size:13px;color:var(--color-neutral-700);font-style:italic">{{ commentsOverrideText }}</span></sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ mInspections }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:10px">
+<sc-for list="{{ inspections }}" as="n" hint-placeholder-count="6">
+<div class="card blueprint" style="padding:14px 16px;gap:4px"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+<div style="display:flex;justify-content:space-between;gap:10px"><span style="font-size:15px;font-weight:600">{{ n.type }}</span><span class="{{ n.tagClass }}" style="flex:none">{{ n.result }}</span></div>
+<span style="font-size:13px;color:var(--color-neutral-700)">{{ n.when }}</span>
+<sc-if value="{{ n.hasNotes }}" hint-placeholder-val="{{ false }}"><span style="font-size:14px">{{ n.notes }}</span></sc-if>
+<sc-if value="{{ n.hasPhotos }}" hint-placeholder-val="{{ false }}"><a href="#" style="font-size:13px">{{ n.photosLabel }}</a></sc-if>
+</div>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{ mOverview }}" hint-placeholder-val="{{ false }}">
+<div class="card blueprint" style="padding:16px 18px;gap:14px"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+<sc-for list="{{ facts }}" as="f" hint-placeholder-count="8"><div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:12px;color:var(--color-neutral-700)">{{ f.k }}</span><span style="font-size:15px;font-weight:600">{{ f.v }}</span></div></sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{ mActivity }}" hint-placeholder-val="{{ false }}">
+<div class="card blueprint" style="padding:0;gap:0"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+<sc-for list="{{ activity }}" as="a" hint-placeholder-count="5"><div style="display:flex;flex-direction:column;gap:2px;padding:12px 16px;border-bottom:1px solid var(--color-divider);font-size:14px"><span style="font-size:12px;color:var(--color-neutral-700)">{{ a.t }}</span><span><b style="font-weight:600">{{ a.who }}</b> {{ a.what }}</span></div></sc-for>
+</div>
+</sc-if>
+</div>
+
+<sc-if value="{{ mBar }}" hint-placeholder-val="{{ true }}">
+<div style="flex:none;padding:12px 20px 30px;background:var(--color-surface);box-shadow:var(--shadow-md);display:flex;flex-direction:column;gap:8px;border-radius:0;border-top:1px solid var(--color-divider)">
+<span style="font-size:13px;color:var(--color-neutral-700);line-height:1.4">{{ rail.hint }}</span>
+<div style="display:flex;gap:8px">
+<sc-if value="{{ rail.hasSecondary }}" hint-placeholder-val="{{ true }}"><button class="btn btn-secondary" onClick="{{ railM.secondaryAct }}" style="flex:1;min-height:48px">{{ rail.secondaryLabel }}</button></sc-if>
+<sc-if value="{{ rail.hasPrimary }}" hint-placeholder-val="{{ true }}"><button class="btn btn-primary blueprint" disabled="{{ rail.primaryDisabled }}" onClick="{{ railM.primaryAct }}" style="flex:1.4;min-height:48px"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>{{ rail.primaryLabel }}</button></sc-if>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ dlgMob }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;background:color-mix(in srgb, var(--color-neutral-900) 50%, transparent);display:flex;align-items:flex-end;z-index:5">
+<div role="dialog" style="width:100%;background:var(--color-surface);border-radius:0;border-top:1px solid var(--color-divider);padding:22px 20px 34px;display:flex;flex-direction:column;gap:12px;box-shadow:var(--shadow-lg)">
+<div class="dialog-title">{{ dlg.title }}</div>
+<div class="dialog-body">{{ dlg.body }}</div>
+<sc-if value="{{ dlg.isInsp }}" hint-placeholder-val="{{ false }}">
+<div class="seg" style="align-self:flex-start"><sc-for list="{{ dlgResults }}" as="o" hint-placeholder-count="3"><label class="seg-opt" style="min-height:44px"><input type="radio" name="res-m" checked="{{ o.checked }}" onChange="{{ o.pick }}">{{ o.label }}</label></sc-for></div>
+<button class="btn btn-secondary" onClick="{{ addPhoto }}" style="min-height:44px;align-self:flex-start">{{ dlg.photoLabel }}</button>
+</sc-if>
+<div class="field"><label>{{ dlg.label }}</label><textarea class="input" value="{{ dlgText }}" onChange="{{ onDlgText }}" placeholder="{{ dlg.placeholder }}"></textarea></div>
+<span style="font-size:12px;color:var(--color-neutral-700)">{{ dlg.hint }}</span>
+<div style="display:flex;gap:8px"><button class="btn btn-secondary" onClick="{{ closeDlg }}" style="flex:1;min-height:48px">Cancel</button><button class="btn btn-primary" disabled="{{ dlg.disabled }}" onClick="{{ confirmDlg }}" style="flex:1.4;min-height:48px">{{ dlg.confirm }}</button></div>
+</div>
+</div>
+</sc-if>
+</div>
+</div>
+</div>
+
+<sc-if value="{{ dlgDesk }}" hint-placeholder-val="{{ false }}">
+<div class="dialog-backdrop" style="z-index:50">
+<div class="dialog blueprint" role="dialog" style="background:var(--color-bg)"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+<div class="dialog-title">{{ dlg.title }}</div>
+<div class="dialog-body">{{ dlg.body }}</div>
+<sc-if value="{{ dlg.isInsp }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+<div class="seg"><sc-for list="{{ dlgResults }}" as="o" hint-placeholder-count="3"><label class="seg-opt"><input type="radio" name="res-d" checked="{{ o.checked }}" onChange="{{ o.pick }}">{{ o.label }}</label></sc-for></div>
+<button class="btn btn-secondary" onClick="{{ addPhoto }}">{{ dlg.photoLabel }}</button>
+</div>
+</sc-if>
+<div class="field"><label>{{ dlg.label }}</label><textarea class="input" value="{{ dlgText }}" onChange="{{ onDlgText }}" placeholder="{{ dlg.placeholder }}"></textarea></div>
+<span style="font-size:12px;color:var(--color-neutral-700)">{{ dlg.hint }}</span>
+<div class="dialog-actions"><button class="btn btn-secondary" onClick="{{ closeDlg }}">Cancel</button><button class="btn btn-primary" disabled="{{ dlg.disabled }}" onClick="{{ confirmDlg }}">{{ dlg.confirm }}</button></div>
+</div>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;role&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;coordinator&quot;,&quot;reviewer&quot;,&quot;admin&quot;],&quot;default&quot;:&quot;coordinator&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;stage&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;assembling&quot;,&quot;review&quot;,&quot;sent&quot;,&quot;ready&quot;,&quot;submitted&quot;,&quot;issued&quot;],&quot;default&quot;:&quot;assembling&quot;,&quot;tsType&quot;:&quot;string&quot;}}">
+class Component extends DCLogic {
+  seed() {
+    return {
+      tab: 'checklist', mTab: 'checklist', mOpen: true, hl: null, billing: false,
+      dlg: null, dlgText: '', dlgResult: 'Pass', dlgPhotos: 0, commentsOverride: null,
+      items: [
+        { id: 1, name: 'Signed & sealed site plan', cat: 'Plans', req: true, gate: true, status: 'Pending' },
+        { id: 2, name: 'Energy calculations (FBC 8th ed.)', cat: 'Engineering', req: true, gate: false, status: 'Uploaded', file: 'energy-calc-v2.pdf' },
+        { id: 3, name: 'Owner authorization affidavit', cat: 'Legal', req: true, gate: true, status: 'Verified', file: 'owner-auth.pdf' },
+        { id: 4, name: 'Contractor license & COI', cat: 'Contractor', req: true, gate: false, status: 'Expired', file: 'acme-coi-2025.pdf', exp: 'Mar 1', cred: 'Shared credential · Acme Development LLC · used on 3 active permits' },
+        { id: 5, name: 'Product approvals (NOAs)', cat: 'Products', req: false, gate: false, status: 'Verified', file: 'noa-bundle.pdf' },
+        { id: 6, name: 'Boundary survey', cat: 'Survey', req: false, gate: false, status: 'Waived', override: { reason: 'Interior remodel, no footprint change', by: 'A. Kessler', waive: true } },
+        { id: 7, name: 'Tree removal affidavit', cat: 'Site', req: false, gate: false, status: 'Pending' }
+      ],
+      comments: [
+        { id: 1, text: 'Site plan is missing setback dimensions on the north property line.', who: 'Dana Cole', when: 'Mar 8', on: 'Site plan', resolved: false },
+        { id: 2, text: 'Energy calc references the 7th edition. Tampa requires 8th edition FBC.', who: 'Dana Cole', when: 'Mar 8', on: 'Energy calculations', resolved: false },
+        { id: 3, text: 'Owner affidavit needs notarization date.', who: 'Dana Cole', when: 'Mar 6', on: 'Owner authorization', resolved: true }
+      ],
+      inspections: [
+        { id: 1, type: 'Footing', date: 'Mar 28', insp: 'R. Alvarez', result: 'Pass', notes: 'Rebar spacing and depth verified.', photos: 4 },
+        { id: 2, type: 'Underground plumbing', date: 'Apr 2', insp: 'R. Alvarez', result: 'Partial', notes: 'Cleanout missing on north run. Re-inspect with framing.', photos: 2 },
+        { id: 3, type: 'Framing', date: 'Apr 18', insp: 'T. Nguyen', result: 'Scheduled', notes: '', photos: 0 },
+        { id: 4, type: 'Rough electrical', date: '', insp: '', result: 'Not scheduled', notes: '', photos: 0 },
+        { id: 5, type: 'Insulation', date: '', insp: '', result: 'Not scheduled', notes: '', photos: 0 },
+        { id: 6, type: 'Final', date: '', insp: '', result: 'Not scheduled', notes: '', photos: 0 }
+      ],
+      activity: [
+        { t: 'Mar 10 · 4:12p', who: 'M. Reyes', what: 'uploaded energy-calc-v2.pdf' },
+        { t: 'Mar 8 · 11:40a', who: 'Dana Cole', what: 'left 2 comments' },
+        { t: 'Mar 5 · 9:02a', who: 'Dana Cole', what: 'started review' },
+        { t: 'Feb 26 · 10:15a', who: 'M. Reyes', what: 'created the package' }
+      ]
+    };
+  }
+  state = { role: this.props.role ?? 'coordinator', stage: this.props.stage ?? 'assembling', ...this.seed() };
+  componentDidUpdate(pp) {
+    if (pp.role !== this.props.role && this.props.role) this.setState({ role: this.props.role });
+    if (pp.stage !== this.props.stage && this.props.stage) this.setStage(this.props.stage);
+  }
+  me() { return { coordinator: 'M. Reyes', reviewer: 'Dana Cole', admin: 'J. Pike' }[this.state.role]; }
+  log(what) { const who = this.me(); this.setState(s => ({ activity: [{ t: 'Today · now', who, what }, ...s.activity] })); }
+  setStage(stage) {
+    const tab = { assembling: 'checklist', review: this.state.role === 'reviewer' ? 'review' : 'checklist', sent: 'review', ready: 'checklist', submitted: 'overview', issued: 'inspections' }[stage];
+    this.setState({ stage, tab, mTab: tab });
+  }
+  setItem(id, status) {
+    this.setState(s => ({ items: s.items.map(i => i.id === id ? { ...i, status, override: null, file: i.file || (status === 'Uploaded' ? 'site-plan-sealed.pdf' : i.file) } : i) }));
+  }
+  openDlg(mode, key, where) { this.setState({ dlg: { mode, key, where }, dlgText: '', dlgResult: 'Pass', dlgPhotos: 0 }); }
+  nextInsp() { const l = this.state.inspections; return l.find(n => n.result === 'Scheduled') || l.find(n => n.result === 'Not scheduled'); }
+  confirm() {
+    const { dlg, dlgText, dlgResult, dlgPhotos, items } = this.state;
+    const by = this.me(), reason = dlgText.trim();
+    if (dlg.mode === 'override') {
+      if (dlg.key === 'comments') { this.setState({ commentsOverride: { reason, by } }); this.log('overrode open review comments: “' + reason + '”'); }
+      else { const it = items.find(i => i.id === dlg.key); this.setState(s => ({ items: s.items.map(i => i.id === dlg.key ? { ...i, status: 'Overridden', override: { reason, by } } : i) })); this.log('overrode “' + it.name + '”: “' + reason + '”'); }
+    } else if (dlg.mode === 'waive') {
+      const it = items.find(i => i.id === dlg.key); this.setState(s => ({ items: s.items.map(i => i.id === dlg.key ? { ...i, status: 'Waived', override: { reason, by, waive: true } } : i) })); this.log('waived “' + it.name + '”: “' + reason + '”');
+    } else if (dlg.mode === 'sendback') {
+      this.setState(s => ({ stage: 'sent', tab: 'review', mTab: 'review', comments: [...s.comments, { id: Date.now(), text: reason, who: by, when: 'Today', on: 'Package', resolved: false }] }));
+      this.log('sent the package back');
+    } else if (dlg.mode === 'inspection') {
+      const n = this.nextInsp(); if (n) {
+        this.setState(s => ({ inspections: s.inspections.map(x => x.id === n.id ? { ...x, result: dlgResult, notes: reason, photos: dlgPhotos, date: x.date || 'Today', insp: x.insp || 'R. Alvarez' } : x) }));
+        this.log('logged ' + n.type + ' inspection: ' + dlgResult);
+      }
+    }
+    this.setState({ dlg: null });
+  }
+  renderVals() {
+    const S = this.state, { role, stage, items, comments, inspections, dlg } = S;
+    const isAdmin = role === 'admin';
+    const done = i => ['Verified', 'Waived', 'Overridden'].includes(i.status);
+    const doneCount = items.filter(done).length, totalCount = items.length, pct = Math.round(doneCount / totalCount * 100);
+    const gateOpen = items.filter(i => (i.gate || i.status === 'Expired') && !done(i)), reqOpen = items.filter(i => i.req && !i.gate && i.status !== 'Expired' && !done(i));
+    const open = comments.filter(c => !c.resolved), resolved = comments.filter(c => c.resolved);
+    const commentsBlock = open.length > 0 && !S.commentsOverride;
+    const blockers = gateOpen.length + reqOpen.length + (commentsBlock ? 1 : 0);
+    const I = { x: 'M18 6 6 18M6 6l12 12', warn: 'M12 8v5M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z', ok: 'M20 6 9 17l-5-5' };
+    const urgent = 'var(--color-accent-800)', muted = 'var(--color-neutral-700)';
+    const goItem = id => { this.setState({ mTab: 'checklist', hl: id }); setTimeout(() => this.setState(s => s.hl === id ? { hl: null } : null), 1600); };
+    const checks = where => [
+      ...gateOpen.map(i => ({ icon: I.x, text: i.status === 'Expired' ? i.name + ' expired ' + i.exp : i.name + ' blocks gate', color: urgent, canOverride: isAdmin, override: () => this.openDlg('override', i.id, where), go: () => goItem(i.id), noGo: false })),
+      ...reqOpen.map(i => ({ icon: I.x, text: i.name + ' not verified', color: urgent, canOverride: isAdmin, override: () => this.openDlg('override', i.id, where), go: () => goItem(i.id), noGo: false })),
+      ...(commentsBlock ? [{ icon: I.warn, text: open.length + ' open review comment' + (open.length > 1 ? 's' : ''), color: 'var(--color-accent-600)', canOverride: isAdmin, override: () => this.openDlg('override', 'comments', where), go: () => this.setState({ mTab: 'review' }), noGo: false }] : []),
+      ...items.filter(i => i.status === 'Overridden').map(i => ({ icon: I.ok, text: i.name + ' · overridden', color: muted, canOverride: false, go: () => goItem(i.id), noGo: false })),
+      ...(S.commentsOverride && open.length ? [{ icon: I.ok, text: 'Open comments · overridden', color: muted, canOverride: false, go: () => this.setState({ mTab: 'review' }), noGo: false }] : []),
+      { icon: I.ok, text: 'Jurisdiction linked · City of Tampa', color: 'var(--color-text)', canOverride: false, go: () => {}, noGo: true }
+    ];
+    const actFor = i => {
+      if (i.status === 'Pending' || i.status === 'Overridden') return ['Upload', () => { this.setItem(i.id, 'Uploaded'); this.log('uploaded a file for ' + i.name); }];
+      if (i.status === 'Expired') return ['Upload renewal', () => { this.setState(s => ({ items: s.items.map(x => x.id === i.id ? { ...x, status: 'Verified', file: 'acme-coi-2027.pdf', exp: null } : x) })); this.log('uploaded the renewed ' + i.name + ' (applies to all 3 permits)'); }];
+      if (i.status === 'Uploaded') return ['Verify', () => { this.setItem(i.id, 'Verified'); this.log('verified ' + i.name); }];
+      if (i.status === 'Waived') return ['Restore', () => this.setItem(i.id, 'Pending')];
+      return ['Replace', () => this.setItem(i.id, 'Uploaded')];
+    };
+    const tagFor = { Pending: 'tag tag-neutral', Uploaded: 'tag tag-outline', Verified: 'tag tag-accent', Waived: 'tag tag-neutral', Overridden: 'tag tag-outline', Expired: 'tag tag-sent' };
+    const mkItems = where => items.map(i => { const [actLabel, act] = actFor(i); return {
+      ...i, file: i.file || '', hasFile: !!i.file, tagClass: tagFor[i.status], actLabel, act,
+      canOverride: !done(i) && (isAdmin || (!i.gate && !i.req)), ovLabel: (i.gate || i.req) ? 'Override…' : 'Waive…', override: () => this.openDlg((i.gate || i.req) ? 'override' : 'waive', i.id, where),
+      overridden: !!i.override || i.status === 'Expired', overrideText: i.status === 'Expired' ? 'Expired ' + i.exp + '. ' + i.cred + '. Blocks Send to review.' : i.override ? (i.override.waive ? 'Waived by ' : 'Overridden by ') + i.override.by + ': “' + i.override.reason + '”' : '',
+      rowBg: S.hl === i.id ? 'var(--color-accent-100)' : 'transparent' }; });
+    const passedCount = inspections.filter(n => n.result === 'Pass').length, inspTotal = inspections.length, nx = this.nextInsp();
+    const nextInspText = nx ? 'Next: ' + nx.type + (nx.date ? ' · ' + nx.date + ' · ' + nx.insp : ' · not scheduled') : 'All inspections logged.';
+    // rail
+    const revActs = role === 'reviewer' || (isAdmin && stage === 'review');
+    let r = { title: 'Next action', sub: '', hint: '', primaryLabel: '', ok: false, pa: null, secondaryLabel: '', sa: null };
+    if (revActs) {
+      r.title = 'Your review';
+      if (stage === 'assembling') { r.sub = 'Not sent to review yet.'; r.hint = 'It lands in your Review Queue when the coordinator sends it.'; }
+      else if (stage === 'review') {
+        r.sub = 'Due Mar 12 · 2 days left'; r.primaryLabel = 'Approve'; r.ok = blockers === 0;
+        r.pa = () => { this.setStage('ready'); this.log('approved the review'); };
+        r.secondaryLabel = 'Send back'; r.sa = w => this.openDlg('sendback', null, w);
+        r.hint = r.ok ? 'All items clear. Approving moves this to the coordinator’s Ready to submit lane.' : 'Approve unlocks when ' + (blockers === 1 ? 'the last blocker is' : 'all ' + blockers + ' blockers are') + ' cleared' + (isAdmin ? ' or overridden.' : '.');
+      }
+      else if (stage === 'sent') { r.sub = 'You sent this back. Waiting on the coordinator.'; r.hint = 'Nothing for you until it’s resubmitted.'; }
+      else { r.sub = stage === 'ready' ? 'You approved this package.' : 'Submitted to City of Tampa.'; r.hint = 'Nothing left for you on this package.'; }
+    } else if (stage === 'assembling') {
+      r.sub = 'Reviewer: Dana Cole (Tampa default)'; r.primaryLabel = 'Send to review'; r.ok = gateOpen.length === 0;
+      r.pa = () => { this.setStage('review'); this.log('sent the package to review'); };
+      r.hint = r.ok ? 'Dana Cole gets it in her Review Queue.' : 'Send to review unlocks when ' + (gateOpen.length === 1 ? 'the gate item is' : 'all ' + gateOpen.length + ' gate items are') + ' cleared' + (isAdmin ? ' or overridden.' : '.');
+    } else if (stage === 'review') { r.sub = 'With reviewer Dana Cole · due Mar 12'; r.primaryLabel = 'Submit to county'; r.hint = 'Submit unlocks after review is approved.'; }
+    else if (stage === 'sent') { r.sub = 'Returned by Dana Cole. Resolve comments and resubmit.'; r.primaryLabel = 'Resubmit for review'; r.ok = true; r.pa = () => { this.setStage('review'); this.log('resubmitted for review'); }; r.hint = 'Goes back to Dana Cole.'; }
+    else if (stage === 'ready') { r.sub = 'Review approved. Export profile: Tampa e-permit.'; r.primaryLabel = 'Submit to county'; r.ok = true; r.pa = () => { this.setStage('submitted'); this.log('submitted to City of Tampa'); }; r.secondaryLabel = 'Preview export'; r.sa = () => {}; r.hint = 'Sends the package through the Tampa e-permit export profile.'; }
+    else if (stage === 'submitted') { r.sub = 'Submitted Mar 10 · day 12 of City of Tampa\u2019s 10-day target.'; r.secondaryLabel = 'Log a follow-up call'; r.sa = () => this.log('logged a follow-up call to City of Tampa'); r.hint = 'Past target, so this shows as Overdue on the board and in the client\u2019s weekly report.'; }
+    else { r.title = 'Inspections'; r.sub = 'Permit issued Mar 20 · BLD-26-04418'; r.primaryLabel = 'Log inspection'; r.ok = !!nx; r.pa = w => this.openDlg('inspection', null, w);
+      if (!S.billing) { r.secondaryLabel = 'Send to billing'; r.sa = () => { this.setState({ billing: true }); this.log('sent the package to billing'); }; }
+      r.hint = nx ? 'Logs the result for ' + nx.type + '.' : 'All inspections logged.'; }
+    const rail = { title: r.title, sub: r.sub, hint: r.hint, hasPrimary: !!r.primaryLabel, primaryLabel: r.primaryLabel, primaryDisabled: !r.ok, hasSecondary: !!r.secondaryLabel, secondaryLabel: r.secondaryLabel };
+    const railFor = w => ({ primaryAct: () => { if (r.ok && r.pa) r.pa(w); }, secondaryAct: () => r.sa && r.sa(w) });
+    // tabs
+    const tabDefs = [['overview', 'Overview', ''], ...(stage === 'issued' ? [['inspections', 'Inspections', passedCount + '/' + inspTotal]] : []), ['checklist', 'Checklist', pct + '%'], ['review', 'Review', open.length ? String(open.length) : ''], ['docs', 'Documents', '5'], ['activity', 'Activity', '']];
+    const mkTabs = (key, short) => tabDefs.filter(t => !short || t[0] !== 'docs').map(([k, label, count]) => ({ label, count, on: S[key] === k, cls: S[key] === k ? 'btn btn-primary' : 'btn btn-secondary', select: () => this.setState({ [key]: k }) }));
+    const stageMap = { assembling: ['Assembling', 'tag tag-neutral'], review: ['In review · day 4', 'tag tag-outline'], sent: ['Sent back', 'tag tag-sent'], ready: ['Ready to submit', 'tag tag-accent'], submitted: ['Submitted', 'tag tag-neutral'], issued: ['Inspections · day 18', 'tag tag-accent'] };
+    const resTag = { Pass: 'tag tag-accent', Partial: 'tag tag-outline', Fail: 'tag tag-outline', Scheduled: 'tag tag-neutral', 'Not scheduled': 'tag tag-neutral' };
+    // dialog
+    let d = { title: '', body: '', label: '', placeholder: '', hint: '', confirm: '', disabled: true, isInsp: false, photoLabel: '' };
+    if (dlg) {
+      const len = S.dlgText.trim().length;
+      if (dlg.mode === 'override') {
+        const target = dlg.key === 'comments' ? open.length + ' open review comments' : (items.find(i => i.id === dlg.key) || {}).name;
+        d = { ...d, title: 'Override blocker', body: target + ' will stop blocking this package. The override and your reason are logged to Activity.', label: 'Reason', placeholder: 'e.g. City accepted the prior sealed plan by email on Mar 9', hint: len < 10 ? 'At least 10 characters (' + len + '/10)' : 'Logged as ' + this.me(), confirm: 'Override', disabled: len < 10 };
+      } else if (dlg.mode === 'waive') {
+        const target = (items.find(i => i.id === dlg.key) || {}).name;
+        d = { ...d, title: 'Waive requirement', body: target + ' is marked Waived and no longer counts toward the checklist. Restore it any time. Your reason is logged to Activity.', label: 'Reason', placeholder: 'e.g. City of Tampa doesn’t require a survey for interior-only work', hint: len < 10 ? 'At least 10 characters (' + len + '/10)' : 'Logged as ' + this.me(), confirm: 'Waive', disabled: len < 10 };
+      } else if (dlg.mode === 'sendback') {
+        d = { ...d, title: 'Send back to coordinator', body: 'Your note becomes a review comment on the package.', label: 'Note', placeholder: 'What needs to change?', hint: len < 5 ? 'At least 5 characters (' + len + '/5)' : '', confirm: 'Send back', disabled: len < 5 };
+      } else {
+        d = { ...d, title: 'Log inspection', body: nx ? nx.type + ' · ' + (nx.date || 'Today') + ' · ' + (nx.insp || 'R. Alvarez') : '', label: 'Notes', placeholder: 'Inspector remarks, corrections needed', hint: 'Notes are optional.', confirm: 'Save result', disabled: false, isInsp: true, photoLabel: S.dlgPhotos ? S.dlgPhotos + ' photo' + (S.dlgPhotos > 1 ? 's' : '') + ' · add more' : 'Attach photos' };
+      }
+    }
+    const strip = stage === 'issued'
+      ? { big: passedCount + '/' + inspTotal, sub: 'inspections passed', color: muted, width: Math.round(passedCount / inspTotal * 100) + '%' }
+      : { big: pct + '%', sub: blockers ? blockers + ' blocker' + (blockers > 1 ? 's' : '') : 'Ready · no blockers', color: blockers ? urgent : 'var(--color-accent-700)', width: pct + '%' };
+    return {
+      roleOpts: [['coordinator', 'Coordinator'], ['reviewer', 'Reviewer'], ['admin', 'Admin']].map(([k, label]) => ({ label, checked: role === k, pick: () => this.setState({ role: k }) })),
+      stageOpts: [['assembling', 'Assembling'], ['review', 'In review'], ['sent', 'Sent back'], ['ready', 'Ready'], ['submitted', 'Submitted'], ['issued', 'Issued']].map(([k, label]) => ({ label, checked: stage === k, pick: () => this.setStage(k) })),
+      reset: () => this.setState({ ...this.seed(), stage: 'assembling' }),
+      initials: { coordinator: 'MR', reviewer: 'DC', admin: 'JP' }[role],
+      stageLabel: stageMap[stage][0], stageClass: stageMap[stage][1], billingLabel: S.billing ? 'Sent to billing' : 'Not sent to billing',
+      tabs: mkTabs('tab', false), mTabs: mkTabs('mTab', true),
+      dOverview: S.tab === 'overview', dChecklist: S.tab === 'checklist', dReview: S.tab === 'review', dDocs: S.tab === 'docs', dActivity: S.tab === 'activity', dInspections: S.tab === 'inspections',
+      mOverview: S.mTab === 'overview', mChecklist: S.mTab === 'checklist', mReview: S.mTab === 'review', mActivity: S.mTab === 'activity', mInspections: S.mTab === 'inspections',
+      doneCount, totalCount, pct, pctWidth: pct + '%',
+      itemsD: mkItems('desk'), itemsM: mkItems('mob'), checksD: checks('desk'), checksM: checks('mob'),
+      openComments: open.map(c => ({ ...c, resolve: () => { this.setState(s => ({ comments: s.comments.map(x => x.id === c.id ? { ...x, resolved: true } : x) })); this.log('resolved a comment'); } })),
+      resolvedComments: resolved, openCount: open.length, resolvedCount: resolved.length, noOpen: open.length === 0,
+      commentsOverridden: !!S.commentsOverride && open.length > 0, commentsOverrideText: S.commentsOverride ? 'Open comments overridden by ' + S.commentsOverride.by + ': “' + S.commentsOverride.reason + '”' : '',
+      inspections: inspections.map(n => ({ ...n, when: n.date ? n.date + ' · ' + n.insp : 'Not scheduled', tagClass: resTag[n.result], hasNotes: !!n.notes, hasPhotos: n.photos > 0, photosLabel: n.photos + ' photo' + (n.photos > 1 ? 's' : '') })),
+      passedCount, inspTotal, inspWidth: Math.round(passedCount / inspTotal * 100) + '%', nextInspText,
+      showReadiness: stage !== 'issued', showInspProgress: stage === 'issued', overdue: stage === 'submitted',
+      lapseLine: (() => { const p = inspections.filter(n => n.result === 'Pass').length; return p ? 'Permit lapses Sep 24 unless another inspection passes' : 'Permit lapses Sep 16 unless an inspection passes'; })(),
+      rail, railD: railFor('desk'), railM: railFor('mob'), mBar: rail.hasPrimary || rail.hasSecondary || !!rail.hint,
+      mOpen: S.mOpen, toggleStrip: () => this.setState(s => ({ mOpen: !s.mOpen })), chevRot: S.mOpen ? 'rotate(180deg)' : 'none', strip,
+      dlg: d, dlgDesk: !!dlg && dlg.where === 'desk', dlgMob: !!dlg && dlg.where === 'mob', dlgText: S.dlgText,
+      onDlgText: e => this.setState({ dlgText: e.target.value }), closeDlg: () => this.setState({ dlg: null }), confirmDlg: () => { if (!d.disabled) this.confirm(); },
+      dlgResults: ['Pass', 'Partial', 'Fail'].map(k => ({ label: k, checked: S.dlgResult === k, pick: () => this.setState({ dlgResult: k }) })),
+      addPhoto: () => this.setState(s => ({ dlgPhotos: s.dlgPhotos + 1 })),
+      facts: [
+        { k: 'Customer', v: 'Riverside Holdings LLC' }, { k: 'Contractor', v: 'Acme Development LLC' },
+        { k: 'Permit type', v: 'Commercial alteration' }, { k: 'Permit number', v: stage === 'issued' ? 'BLD-26-04418' : 'Not assigned' },
+        { k: 'County / jurisdiction', v: 'City of Tampa (TPA)' }, { k: 'Opened', v: 'Feb 26, 2026' },
+        { k: 'Target issue date', v: 'Apr 15, 2026' }, { k: 'Billing', v: S.billing ? 'Sent' : 'Not sent' }
+      ],
+      docs: [
+        { f: 'energy-calc-v2.pdf', i: 'Energy calculations', c: 'var(--color-text)', d: 'Mar 10', s: '1.2 MB' },
+        { f: 'owner-auth.pdf', i: 'Owner authorization', c: 'var(--color-text)', d: 'Mar 3', s: '340 KB' },
+        { f: 'acme-coi-2026.pdf', i: 'Contractor license & COI', c: 'var(--color-text)', d: 'Feb 28', s: '880 KB' },
+        { f: 'noa-bundle.pdf', i: 'Product approvals', c: 'var(--color-text)', d: 'Feb 28', s: '4.6 MB' },
+        { f: 'site-photos-north.zip', i: 'Unlinked', c: muted, d: 'Feb 27', s: '18 MB' }
+      ],
+      activity: S.activity
+    };
+  }
+}
+</script>
+</body>
+</html>

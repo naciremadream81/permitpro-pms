@@ -22,6 +22,8 @@ model User {
   passwordHash  String
   // Valid values: "admin" | "coordinator" | "reviewer"
   role          String    @default("coordinator")
+  // Reviewer marked out of office: Send to review falls back to the jurisdiction's backup reviewer
+  isOut         Boolean   @default(false)
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 
@@ -32,6 +34,9 @@ model User {
   reviewAssignments     ReviewAssignment[]
   reviewComments        ReviewComment[]
   notifications         NotificationEvent[]
+  defaultForJurisdictions Jurisdiction[]    @relation("DefaultReviewer")
+  backupForJurisdictions  Jurisdiction[]    @relation("BackupReviewer")
+  readinessOverrides      ReadinessOverride[]
 
   @@index([email])
 }
@@ -99,12 +104,35 @@ model Jurisdiction {
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
 
+  // Jurisdiction settings (design handoff 01_permit_detail)
+  kind                     JurisdictionKind @default(COUNTY)
+  // County BOCC or city building department page the inspection list is copied from
+  checklistSourceUrl       String?
+  inspectionListVerifiedAt DateTime?
+  defaultReviewerId        String?
+  defaultReviewer          User?            @relation("DefaultReviewer", fields: [defaultReviewerId], references: [id], onDelete: SetNull)
+  backupReviewerId         String?
+  backupReviewer           User?            @relation("BackupReviewer", fields: [backupReviewerId], references: [id], onDelete: SetNull)
+  mhTargetDays             Int              @default(10)
+  modularTargetDays        Int              @default(15)
+  // Permits lapse this many days after issue or after the last passed inspection
+  permitLifeDays           Int              @default(180)
+
   requirements    Requirement[]
   exportProfiles  ExportProfile[]
   packages        PermitPackage[]
+  inspectionTypes JurisdictionInspectionType[]
+  auditLogs       JurisdictionAuditLog[]
 
   @@index([state])
   @@index([isActive])
+  @@index([defaultReviewerId])
+  @@index([backupReviewerId])
+}
+
+enum JurisdictionKind {
+  COUNTY // unincorporated, county BOCC
+  CITY   // inside city limits, city building department
 }
 
 model Requirement {
@@ -194,6 +222,7 @@ enum PermitStatus {
 }
 
 enum InternalStage {
+  Assembling
   WaitingOnContractorDocs
   WaitingOnCounty
   WaitingOnBilling
@@ -239,6 +268,12 @@ model PermitPackage {
   // Denormalized for efficient stall detection queries
   lastActivityAt    DateTime?
 
+  // Lifecycle timestamps (design handoff 01_permit_detail)
+  submittedAt       DateTime?
+  issuedAt          DateTime?
+  // Recomputed on issue and on every PASS inspection
+  lapsesAt          DateTime?
+
   createdAt         DateTime        @default(now())
   updatedAt         DateTime        @updatedAt
 
@@ -253,6 +288,8 @@ model PermitPackage {
   reviewAssignments ReviewAssignment[]
   exportLogs        ExportLog[]
   snapshots         PackageSnapshot[]
+  readinessOverrides ReadinessOverride[]
+  inspections       Inspection[]
 
   @@index([customerId])
   @@index([contractorId])
@@ -587,6 +624,10 @@ enum ActivityType {
   PackageExported
   ReadinessBlocked
   ReadinessOverridden
+  ReadinessOverrideRevoked
+  InspectionLogged
+  InspectionsSeeded
+  JurisdictionSettingsUpdated
 }
 
 model ActivityLog {
@@ -796,4 +837,96 @@ model PermitTypeDefinition {
 
   @@index([isActive])
   @@index([order])
+}
+
+// ============================================================================
+// READINESS OVERRIDES (design handoff 01_permit_detail, v2 decision 2)
+// An admin clears one readiness blocker with a logged reason. The readiness
+// engine skips blockers whose key has an active (non-revoked) override, so the
+// permit rail and the server 422 blocker list always agree.
+// ============================================================================
+
+model ReadinessOverride {
+  id              String        @id @default(cuid())
+  packageId       String
+  package         PermitPackage @relation(fields: [packageId], references: [id], onDelete: Cascade)
+  // Stable blocker key from lib/readiness-engine.ts, e.g. "item:<checklistItemId>",
+  // "req:<requirementId>", "open_comments", "contractor:LICENSE:<docId>"
+  target          String
+  checklistItemId String?
+  reason          String
+  createdById     String
+  createdBy       User          @relation(fields: [createdById], references: [id])
+  createdAt       DateTime      @default(now())
+  revokedAt       DateTime?
+
+  @@index([packageId])
+  @@index([packageId, target])
+}
+
+// ============================================================================
+// INSPECTIONS (design handoff 01_permit_detail, v2 decision 3)
+// ============================================================================
+
+enum InspectionResult {
+  NOT_SCHEDULED
+  SCHEDULED
+  PASS
+  PARTIAL
+  FAIL
+}
+
+// Required inspection list per jurisdiction, copied by an admin from the county
+// BOCC or city building department page (Jurisdiction.checklistSourceUrl).
+model JurisdictionInspectionType {
+  id             String       @id @default(cuid())
+  jurisdictionId String
+  jurisdiction   Jurisdiction @relation(fields: [jurisdictionId], references: [id], onDelete: Cascade)
+  name           String
+  sortOrder      Int
+  structureTypes String       @default("[\"*\"]")
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@index([jurisdictionId])
+}
+
+// One row per required inspection on an issued permit. Seeded from the
+// jurisdiction list at issue; later list edits do not touch seeded rows.
+model Inspection {
+  id          String           @id @default(cuid())
+  packageId   String
+  package     PermitPackage    @relation(fields: [packageId], references: [id], onDelete: Cascade)
+  type        String           // copied from JurisdictionInspectionType.name at issue
+  sortOrder   Int
+  scheduledAt DateTime?
+  inspector   String?          // free text: jurisdiction staff, not a user
+  result      InspectionResult @default(NOT_SCHEDULED)
+  notes       String?
+  photoPaths  String           @default("[]") // JSON string[] of storage paths
+  loggedBy    String?
+  loggedAt    DateTime?
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  @@unique([packageId, sortOrder])
+  @@index([packageId])
+  @@index([result])
+}
+
+// Audit trail for Settings → Jurisdictions saves (reviewer routing and the
+// required inspection list).
+model JurisdictionAuditLog {
+  id             String       @id @default(cuid())
+  jurisdictionId String
+  jurisdiction   Jurisdiction @relation(fields: [jurisdictionId], references: [id], onDelete: Cascade)
+  userId         String
+  // "settings" | "inspection_types"
+  action         String
+  // JSON of the submitted changes
+  changes        String
+  createdAt      DateTime     @default(now())
+
+  @@index([jurisdictionId])
+  @@index([createdAt])
 }

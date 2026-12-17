@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<link rel="stylesheet" href="../_ds/industry-6cfd5985-98c0-47a9-9543-2c8213437af6/styles.css">
+<script src="../_ds/industry-6cfd5985-98c0-47a9-9543-2c8213437af6/_ds_bundle.js"></script>
+<style>body{margin:0;background:var(--color-neutral-200)}a{color:var(--color-accent-700)}a:hover{color:var(--color-accent-800)}button{font-family:inherit}input[type=checkbox]{accent-color:var(--color-accent);width:18px;height:18px;margin:0}</style>
+</helmet>
+<div style="padding:40px 48px 80px;display:flex;flex-direction:column;gap:28px;font-family:var(--font-body);color:var(--color-text);font-variant-numeric:tabular-nums">
+
+<div style="display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center">
+<span style="font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--color-neutral-700)">Mock controls</span>
+<span style="font-size:14px;color:var(--color-neutral-700)">Try it: open a draft, add a note, then send the selected batch.</span>
+<button class="btn btn-ghost" onClick="{{ reset }}">Reset data</button>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:12px">
+<span style="font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--color-neutral-700)">Staff · desktop 1280</span>
+<div data-screen-label="Weekly reports" style="width:1280px;min-height:900px;background:var(--color-bg);border:1px solid var(--color-divider);box-shadow:var(--shadow-sm);overflow:hidden">
+<header class="nav" style="padding:14px 32px">
+<span class="nav-brand" style="margin-right:12px">PermitPro</span>
+<nav style="display:flex;gap:22px;flex:1;min-width:0">
+<a href="#">Board</a><a href="#">Permits</a><a href="#">Intake</a><a href="#">Customers</a><a href="#">Documents</a><a href="#">Review Queue</a><a href="#" aria-current="page" style="font-weight:700">Reports</a>
+</nav>
+<div style="width:36px;height:36px;border:1px solid var(--color-accent);color:var(--color-accent-800);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700">AK</div>
+</header>
+
+<main style="padding:24px 32px 48px;display:flex;flex-direction:column;gap:20px">
+<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap">
+<div style="display:flex;flex-direction:column;gap:6px">
+<h1 style="margin:0;font-size:40px">Monday reports · Sep 28</h1>
+<div style="font-size:14px;color:var(--color-neutral-700)">Drafted Sunday 11:00 PM from live permit data · {{ draftCount }} drafts ready · {{ sentCount }} sent</div>
+</div>
+<div role="tablist" style="display:flex;gap:6px">
+<button class="btn btn-primary" role="tab" aria-selected="true" style="font-weight:600">Weekly</button>
+<button class="btn btn-secondary" role="tab" style="font-weight:600">Pipeline</button>
+<button class="btn btn-secondary" role="tab" style="font-weight:600">Stalled</button>
+<button class="btn btn-secondary" role="tab" style="font-weight:600">Revenue</button>
+</div>
+</div>
+
+<div style="display:grid;grid-template-columns:340px minmax(0,1fr);gap:32px;align-items:start">
+<div style="display:flex;flex-direction:column;gap:12px">
+<div class="card blueprint" style="padding:0;gap:0"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+<sc-for list="{{ clients }}" as="c" hint-placeholder-count="6">
+<div style="display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--color-divider);background:{{ c.bg }}">
+<input type="checkbox" checked="{{ c.checked }}" disabled="{{ c.lock }}" onChange="{{ c.toggle }}" aria-label="Select report">
+<button onClick="{{ c.pick }}" style="all:unset;cursor:pointer;display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-size:15px;font-weight:600">{{ c.name }}</span><span style="font-size:13px;color:var(--color-neutral-700)">{{ c.meta }}</span></button>
+<span class="{{ c.tagClass }}">{{ c.status }}</span>
+</div>
+</sc-for>
+</div>
+<button class="btn btn-primary btn-block blueprint" onClick="{{ sendBatch }}" disabled="{{ noneSelected }}" style="min-height:40px"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>{{ batchLabel }}</button>
+<span style="font-size:13px;color:var(--color-neutral-700)">Clients with nothing active are left unchecked. Reports also appear on each client's portal once sent.</span>
+<sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}"><span style="font-size:13px;border:1px solid var(--color-accent);color:var(--color-accent-800);padding:8px 10px">{{ toast }}</span></sc-if>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:14px;min-width:0">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+<span style="font-size:14px;color:var(--color-neutral-700)">To {{ cur.contact }} · {{ cur.email }}</span>
+<div style="display:flex;gap:8px">
+<button class="btn btn-secondary" onClick="{{ toggleNote }}">{{ noteBtn }}</button>
+<button class="btn btn-secondary">PDF</button>
+<button class="btn btn-secondary">Print</button>
+<sc-if value="{{ cur.isDraft }}" hint-placeholder-val="{{ true }}"><button class="btn btn-secondary" onClick="{{ sendOne }}">Send now</button></sc-if>
+</div>
+</div>
+
+<sc-if value="{{ editing }}" hint-placeholder-val="{{ false }}">
+<div class="field"><label>Note from PermitPro (shows at the top of this report)</label><textarea class="input" value="{{ noteDraft }}" onChange="{{ onNote }}" placeholder="e.g. Polk County is running two days behind this week."></textarea></div>
+<div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn btn-ghost" onClick="{{ toggleNote }}">Cancel</button><button class="btn btn-primary" onClick="{{ saveNote }}">Save note</button></div>
+</sc-if>
+
+<article class="card blueprint" style="padding:36px 44px;gap:22px;font-size:15px"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+<div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><span class="card-kicker" style="color:var(--color-accent-700)">Weekly status · week of Sep 28</span><span style="font-size:13px;color:var(--color-neutral-700)">{{ cur.sentLine }}</span></div>
+<h2 style="margin:0;font-size:30px;line-height:1.1">{{ cur.name }}</h2>
+<sc-if value="{{ hasNote }}" hint-placeholder-val="{{ false }}"><div style="border-left:0;border:1px solid var(--color-divider);padding:12px 16px;display:flex;flex-direction:column;gap:4px"><span style="font-size:12px;color:var(--color-neutral-700)">Note from A. Kessler</span><span style="font-size:15px;text-wrap:pretty">{{ cur.note }}</span></div></sc-if>
+<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--color-divider)">
+<sc-for list="{{ summary }}" as="s" hint-placeholder-count="4"><div style="padding:14px 16px;display:flex;flex-direction:column;gap:2px;border-right:1px solid var(--color-divider)"><span style="font-family:var(--font-heading);font-size:30px;line-height:1">{{ s.n }}</span><span style="font-size:13px;color:var(--color-neutral-700)">{{ s.label }}</span></div></sc-for>
+</div>
+<sc-if value="{{ empty }}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:15px;color:var(--color-neutral-700)">No active permits this week.</p></sc-if>
+<sc-for list="{{ sections }}" as="sec" hint-placeholder-count="3">
+<div style="display:flex;flex-direction:column">
+<h5 style="margin:0 0 8px">{{ sec.title }} · {{ sec.count }}</h5>
+<sc-for list="{{ sec.rows }}" as="r" hint-placeholder-count="2">
+<div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;padding:10px 0;border-top:1px solid var(--color-divider)">
+<div style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-size:15px;font-weight:600">{{ r.addr }} · {{ r.structure }}</span><span style="font-size:13px;color:var(--color-neutral-700)">{{ r.jur }} · {{ r.detail }}</span></div>
+<sc-if value="{{ r.overdue }}" hint-placeholder-val="{{ false }}"><span class="tag" style="background:var(--color-accent-900);color:var(--color-bg)">Overdue</span></sc-if>
+</div>
+</sc-for>
+</div>
+</sc-for>
+<span style="font-size:13px;color:var(--color-neutral-700);border-top:1px solid var(--color-divider);padding-top:14px">Overdue means days in review are past the jurisdiction's target for that structure type. Questions: reply to this email or call (863) 555-0142.</span>
+</article>
+</div>
+</div>
+</main>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+const CLIENTS = [
+  { id: 'sun', name: 'Sunshine Homes of Polk', contact: 'J. Ortiz', email: 'jortiz@sunshinehomes.example', permits: [
+    ['412 Lake Ave', 'Double-wide', 'City of Lakeland', 'action', '3 documents needed from you: HUD data plate photo, tie-down plan, installer COI'],
+    ['88 Pine Ct', 'Single-wide', 'Polk County', 'review', 'Day 6 of 10-day target', 6, 10],
+    ['5 Elm St', 'Double-wide', 'Polk County', 'review', 'Day 14 of 10-day target', 14, 10],
+    ['240 Crest Dr', 'Modular', 'City of Bartow', 'review', 'Day 9 of 15-day target', 9, 15],
+    ['61 Harbor Ln', 'Single-wide', 'City of Lakeland', 'submitted', 'Submitted Sep 24'],
+    ['19 Oak Rd', 'Modular', 'City of Bartow', 'inspect', 'Footing passed Sep 25 · next: Framing, Oct 1'],
+    ['733 Mill Rd', 'Double-wide', 'Polk County', 'issued', 'Issued Sep 23 · PERMIT-2026-0185'],
+    ['1200 Crystal Lake Dr', 'Single-wide', 'City of Lakeland', 'lapse', 'Lapses Oct 20 unless an inspection passes. Call us to schedule.']
+  ] },
+  { id: 'gulf', name: 'Gulf Coast Modular Builders', contact: 'M. Brandt', email: 'mbrandt@gulfcoastmod.example', permits: [
+    ['77 Bay St', 'Modular', 'City of Winter Haven', 'submitted', 'Submitted Sep 26'],
+    ['12 Lantana Way', 'Modular', 'City of Winter Haven', 'review', 'Day 17 of 15-day target', 17, 15]
+  ] },
+  { id: 'setup', name: 'Polk Setup Co', contact: 'R. Diaz', email: 'rdiaz@polksetup.example', sent: 'Sent 8:02 AM · opened', permits: [
+    ['300 Sand Hill Rd', 'Single-wide', 'Polk County', 'issued', 'Issued Sep 22 · PERMIT-2026-0183']
+  ] },
+  { id: 'heart', name: 'Heartland Housing', contact: 'T. Nguyen', email: 'tnguyen@heartland.example', sent: 'Sent 8:04 AM', permits: [
+    ['18 Bluebird Ln', 'Double-wide', 'City of Haines City', 'review', 'Day 3 of 10-day target', 3, 10],
+    ['402 Ridge Rd', 'Single-wide', 'Polk County', 'action', 'Signed notice of commencement needed from you']
+  ] },
+  { id: 'ridge', name: 'Ridge Modular Homes', contact: 'K. Patel', email: 'kpatel@ridgemodular.example', permits: [
+    ['Your contractor license', 'On file', 'Expires Oct 15', 'action', 'Upload the renewal in your portal so permits can keep moving'],
+    ['9 Citrus Ct', 'Modular', 'City of Lake Wales', 'review', 'Day 11 of 15-day target', 11, 15],
+    ['55 Grove Ave', 'Modular', 'City of Lake Wales', 'inspect', 'Foundation passed Sep 24 · next: Set, Sep 30']
+  ] },
+  { id: 'lake', name: 'Lakeside Homes', contact: 'S. Moore', email: 'smoore@lakesidehomes.example', permits: [] }
+];
+const SECTIONS = [['lapse', 'Lapsing soon'], ['action', 'Needs your action'], ['review', 'In jurisdiction review'], ['submitted', 'Submitted this week'], ['inspect', 'Inspections'], ['issued', 'Issued this week']];
+
+class Component extends DCLogic {
+  state = this.fresh();
+  fresh() {
+    const st = {}, sel = {}, notes = {};
+    CLIENTS.forEach(c => { st[c.id] = c.sent || 'draft'; sel[c.id] = !c.sent && c.permits.length > 0; notes[c.id] = ''; });
+    notes.gulf = 'Winter Haven has a new plan reviewer this month, so reviews are running a few days long.';
+    return { cur: 'sun', st, sel, notes, editing: false, noteDraft: '', toast: '' };
+  }
+  send(ids) {
+    this.setState(s => {
+      const st = { ...s.st }, sel = { ...s.sel };
+      ids.forEach(id => { st[id] = 'Sent just now'; sel[id] = false; });
+      return { st, sel, toast: ids.length + ' report' + (ids.length > 1 ? 's' : '') + ' sent and posted to the portal.' };
+    });
+  }
+  renderVals() {
+    const S = this.state;
+    const c = CLIENTS.find(x => x.id === S.cur);
+    const isDraft = S.st[c.id] === 'draft';
+    const selected = CLIENTS.filter(x => S.sel[x.id]).map(x => x.id);
+    const rows = c.permits.map(([addr, structure, jur, sec, detail, d, t]) => ({ addr, structure, jur, sec, detail, overdue: d != null && d > t }));
+    const sections = SECTIONS.map(([k, title]) => { const r = rows.filter(x => x.sec === k); return { title, count: r.length, rows: r }; }).filter(s => s.count);
+    const cnt = k => rows.filter(r => r.sec === k).length;
+    return {
+      reset: () => this.setState(this.fresh()),
+      draftCount: CLIENTS.filter(x => S.st[x.id] === 'draft').length, sentCount: CLIENTS.filter(x => S.st[x.id] !== 'draft').length,
+      clients: CLIENTS.map(x => {
+        const draft = S.st[x.id] === 'draft';
+        const od = x.permits.filter(p => p[5] != null && p[5] > p[6]).length;
+        return {
+          name: x.name, checked: !!S.sel[x.id], lock: !draft,
+          meta: x.permits.length ? x.permits.length + ' active' + (od ? ' · ' + od + ' overdue' : '') : 'Nothing active',
+          status: draft ? 'Draft' : 'Sent', tagClass: draft ? 'tag tag-neutral' : 'tag tag-accent',
+          bg: x.id === S.cur ? 'var(--color-accent-100)' : 'transparent',
+          toggle: () => this.setState(s => ({ sel: { ...s.sel, [x.id]: !s.sel[x.id] } })),
+          pick: () => this.setState({ cur: x.id, editing: false })
+        };
+      }),
+      noneSelected: !selected.length, batchLabel: selected.length ? 'Send ' + selected.length + ' selected' : 'Nothing selected',
+      sendBatch: () => this.send(selected), sendOne: () => this.send([c.id]),
+      toast: S.toast, hasToast: !!S.toast,
+      cur: { name: c.name, contact: c.contact, email: c.email, isDraft, note: S.notes[c.id], sentLine: isDraft ? 'Draft · not sent' : S.st[c.id] },
+      hasNote: !!S.notes[c.id], editing: S.editing, noteDraft: S.noteDraft,
+      noteBtn: S.notes[c.id] ? 'Edit note' : 'Add note',
+      toggleNote: () => this.setState(s => ({ editing: !s.editing, noteDraft: s.notes[c.id] })),
+      onNote: e => this.setState({ noteDraft: e.target.value }),
+      saveNote: () => this.setState(s => ({ editing: false, notes: { ...s.notes, [c.id]: s.noteDraft.trim() } })),
+      summary: [[cnt('action'), 'Need your action'], [cnt('review'), 'In review'], [rows.filter(r => r.overdue).length, 'Overdue'], [cnt('issued'), 'Issued this week']].map(([n, label]) => ({ n, label })),
+      sections, empty: !rows.length
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -16,6 +16,16 @@ import {
 } from '@/lib/nav-config'
 import { useNav } from './nav-context'
 
+function initials(name: string | null | undefined): string {
+  if (!name) return '—'
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]!.toUpperCase())
+    .join('')
+}
+
 export function BandHeader() {
   const pathname = usePathname()
   const { data: session } = useSession()
@@ -32,13 +42,12 @@ export function BandHeader() {
   return (
     <header className="flex-shrink-0 bg-band text-band-foreground">
       {/* Top row: wordmark + meta + controls */}
-      <div className="flex h-14 items-center justify-between gap-4 border-b border-white/10 px-4 md:px-8">
+      <div className="flex h-14 items-center justify-between gap-4 border-b border-[var(--band-rule)] px-4 md:px-8">
         <Link
           href="/dashboard"
-          className="flex items-baseline gap-px text-[17px] font-semibold tracking-tight text-band-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-band-foreground"
+          className="font-heading text-[20px] font-semibold leading-none tracking-[-0.015em] text-band-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--focus-ring)]"
         >
-          <span className="font-bold">Permit</span>
-          <span className="font-light opacity-70">Pro</span>
+          PermitPro
         </Link>
 
         <div className="flex items-center gap-1 md:gap-2">
@@ -60,11 +69,19 @@ export function BandHeader() {
             <span className="ml-1 capitalize opacity-60">{role}</span>
           </div>
 
+          {/* Industry avatar: square hairline frame with initials */}
+          <span
+            aria-hidden
+            className="hidden h-9 w-9 items-center justify-center border border-accent text-[12px] font-bold text-steel-800 sm:flex"
+          >
+            {initials(session?.user?.name)}
+          </span>
+
           <button
             type="button"
             onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-            aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-            className="rounded p-1.5 text-band-dim transition-colors hover:bg-white/10 hover:text-band-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-band-foreground"
+            aria-label="Toggle dark mode"
+            className="flex h-[34px] w-[34px] items-center justify-center border border-[var(--band-rule)] text-band-dim transition-colors hover:bg-[var(--band-hover)] hover:text-band-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
           >
             {!mounted ? (
               <span className="block h-4 w-4" />
@@ -78,7 +95,7 @@ export function BandHeader() {
           <Link
             href="/api/auth/signout"
             aria-label="Sign out"
-            className="rounded p-1.5 text-band-dim transition-colors hover:bg-white/10 hover:text-band-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-band-foreground"
+            className="rounded p-1.5 text-band-dim transition-colors hover:bg-[var(--band-hover)] hover:text-band-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
           >
             <LogOut className="h-4 w-4" aria-hidden />
           </Link>
@@ -89,7 +106,7 @@ export function BandHeader() {
             aria-expanded={mobileOpen}
             aria-controls="mobile-navigation"
             aria-label={mobileOpen ? 'Close navigation' : 'Open navigation'}
-            className="rounded p-1.5 text-band-foreground transition-colors hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-band-foreground md:hidden"
+            className="rounded p-1.5 text-band-foreground transition-colors hover:bg-[var(--band-hover)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] md:hidden"
           >
             {mobileOpen ? <X className="h-5 w-5" aria-hidden /> : <Menu className="h-5 w-5" aria-hidden />}
           </button>
@@ -98,7 +115,7 @@ export function BandHeader() {
 
       {/* Nav row — desktop only */}
       <nav
-        className="hidden items-center gap-1 px-4 md:flex md:px-8"
+        className="hidden items-center gap-1 overflow-x-auto border-b border-[var(--band-rule)] px-4 md:flex md:px-8"
         aria-label="Main"
         style={{ height: '40px' }}
       >

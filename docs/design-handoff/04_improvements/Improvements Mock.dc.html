@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<link rel="stylesheet" href="../_ds/industry-6cfd5985-98c0-47a9-9543-2c8213437af6/styles.css">
+<script src="../_ds/industry-6cfd5985-98c0-47a9-9543-2c8213437af6/_ds_bundle.js"></script>
+<style>body{margin:0;background:var(--color-neutral-200)}a{color:var(--color-accent-700)}a:hover{color:var(--color-accent-800)}button{font-family:inherit}input[type=checkbox]{accent-color:var(--color-accent);width:18px;height:18px;margin:0}</style>
+</helmet>
+<div style="padding:40px 48px 80px;display:flex;flex-direction:column;gap:24px;font-family:var(--font-body);color:var(--color-text);font-variant-numeric:tabular-nums">
+
+<div style="display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;gap:16px;align-items:baseline;flex-wrap:wrap"><span style="font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--color-neutral-700)">Improvements · pick a screen</span><span style="font-size:14px;color:var(--color-neutral-700)">Priority items marked. Each screen lives where it says in the breadcrumb.</span><button class="btn btn-ghost" onClick="{{ reset }}">Reset data</button></div>
+<div style="display:flex;gap:6px;flex-wrap:wrap">
+<sc-for list="{{ tabs }}" as="t" hint-placeholder-count="7"><button class="{{ t.cls }}" onClick="{{ t.pick }}" style="font-weight:600;gap:8px">{{ t.label }}<sc-if value="{{ t.pri }}" hint-placeholder-val="{{ false }}"><span style="font-size:10px;letter-spacing:.08em;text-transform:uppercase;border:1px solid currentColor;padding:0 4px">Priority</span></sc-if></button></sc-for>
+</div>
+</div>
+
+<div data-screen-label="Improvements" style="width:1280px;min-height:880px;background:var(--color-bg);border:1px solid var(--color-divider);box-shadow:var(--shadow-sm);overflow:hidden">
+<header class="nav" style="padding:14px 32px">
+<span class="nav-brand" style="margin-right:12px">PermitPro</span>
+<nav style="display:flex;gap:22px;flex:1;min-width:0">
+<sc-for list="{{ nav }}" as="n" hint-placeholder-count="8"><a href="#" style="font-weight:{{ n.w }}">{{ n.label }}</a></sc-for>
+</nav>
+<div style="width:36px;height:36px;border:1px solid var(--color-accent);color:var(--color-accent-800);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700">AK</div>
+</header>
+
+<main style="padding:20px 32px 48px;display:flex;flex-direction:column;gap:22px">
+<div style="font-size:13px;color:var(--color-neutral-700)">{{ crumb }}</div>
+
+<sc-if value="{{ sExpiry }}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-direction:column;gap:6px"><h1 style="margin:0;font-size:40px">Expiring permits</h1><div style="font-size:14px;color:var(--color-neutral-700);max-width:90ch">A permit lapses when no inspection passes within the jurisdiction's window, 180 days for Polk County and its cities. The clock restarts at issue and at every passed inspection.</div></div>
+<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--color-divider)">
+<sc-for list="{{ exStats }}" as="s" hint-placeholder-count="4"><div style="padding:16px 20px;display:flex;flex-direction:column;gap:4px;border-right:1px solid var(--color-divider)"><span style="font-size:13px;color:var(--color-neutral-700)">{{ s.k }}</span><span style="font-family:var(--font-heading);font-size:40px;line-height:1">{{ s.v }}</span></div></sc-for>
+</div>
+<div style="display:flex;flex-direction:column">
+<div style="display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1.2fr) 110px 130px 300px;gap:16px;padding:8px 0;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--color-neutral-700);border-bottom:1px solid var(--color-text)"><span>Permit</span><span>Jurisdiction</span><span>Clock started</span><span>Lapses</span><span>Time left</span><span></span></div>
+<sc-for list="{{ exRows }}" as="r" hint-placeholder-count="5">
+<div style="display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1.2fr) 110px 130px 300px;gap:16px;align-items:center;padding:12px 0;border-bottom:1px solid var(--color-divider);font-size:14px">
+<div style="display:flex;flex-direction:column;gap:2px"><a href="#" style="font-weight:600">{{ r.id }}</a><span style="color:var(--color-neutral-700)">{{ r.addr }} · {{ r.type }}</span></div>
+<span>{{ r.jur }}</span><span>{{ r.basis }}</span><span>{{ r.date }}</span>
+<span><span class="{{ r.tagCls }}" style="{{ r.tagStyle }}">{{ r.left }}</span></span>
+<div style="display:flex;gap:8px;justify-content:flex-end">
+<sc-if value="{{ r.open }}" hint-placeholder-val="{{ true }}"><button class="btn btn-secondary" onClick="{{ r.sched }}">Schedule inspection</button><button class="btn btn-ghost" onClick="{{ r.ext }}">Request extension</button></sc-if>
+<sc-if value="{{ r.done }}" hint-placeholder-val="{{ false }}"><span style="font-size:13px;color:var(--color-accent-800)">{{ r.doneText }}</span></sc-if>
+</div>
+</div>
+</sc-for>
+</div>
+<span style="font-size:13px;color:var(--color-neutral-700)">Permits under 30 days also get a warning on permit detail, the board card, and the client's weekly report. Coordinators get a daily digest.</span>
+</sc-if>
+
+<sc-if value="{{ sDocs }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:6px"><h1 style="margin:0;font-size:40px">Expiring documents</h1><div style="font-size:14px;color:var(--color-neutral-700);max-width:90ch">Licenses and insurance certificates that are reused across permits. An expired document becomes a blocker on every active permit that uses it, so the permit can't go to review until it's renewed.</div></div>
+<div style="display:flex;flex-direction:column">
+<div style="display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1.2fr) 120px 130px 110px 280px;gap:16px;padding:8px 0;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--color-neutral-700);border-bottom:1px solid var(--color-text)"><span>Document</span><span>Holder</span><span>Expires</span><span>Time left</span><span>Used on</span><span></span></div>
+<sc-for list="{{ docRows }}" as="r" hint-placeholder-count="5">
+<div style="display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1.2fr) 120px 130px 110px 280px;gap:16px;align-items:center;padding:12px 0;border-bottom:1px solid var(--color-divider);font-size:14px">
+<span style="font-weight:600">{{ r.doc }}</span>
+<div style="display:flex;flex-direction:column"><span>{{ r.holder }}</span><span style="font-size:13px;color:var(--color-neutral-700)">{{ r.kind }}</span></div>
+<span>{{ r.date }}</span>
+<span><span class="{{ r.tagCls }}" style="{{ r.tagStyle }}">{{ r.left }}</span></span>
+<a href="#">{{ r.used }}</a>
+<div style="display:flex;gap:8px;justify-content:flex-end">
+<sc-if value="{{ r.open }}" hint-placeholder-val="{{ true }}"><button class="btn btn-secondary" onClick="{{ r.req }}">{{ r.reqLabel }}</button><button class="btn btn-ghost" onClick="{{ r.renew }}">Upload renewal</button></sc-if>
+<sc-if value="{{ r.renewed }}" hint-placeholder-val="{{ false }}"><span style="font-size:13px;color:var(--color-accent-800)">Renewed · now expires {{ r.newDate }}</span></sc-if>
+</div>
+</div>
+</sc-for>
+</div>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px">
+<div style="display:flex;flex-direction:column;gap:4px"><h5 style="margin:0">60 days out</h5><span style="font-size:14px;color:var(--color-neutral-700)">Shows here and on the holder's record.</span></div>
+<div style="display:flex;flex-direction:column;gap:4px"><h5 style="margin:0">30 days out</h5><span style="font-size:14px;color:var(--color-neutral-700)">Renewal request goes to the holder by email, and to the client's portal if the holder is a client.</span></div>
+<div style="display:flex;flex-direction:column;gap:4px"><h5 style="margin:0">Expired</h5><span style="font-size:14px;color:var(--color-neutral-700)">Blocker on every active permit using it. Admin override still works, with a reason.</span></div>
+</div>
+</sc-if>
+
+<sc-if value="{{ sNotify }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px"><div style="display:flex;flex-direction:column;gap:6px"><h1 style="margin:0;font-size:40px">Client notifications</h1><div style="font-size:14px;color:var(--color-neutral-700)">Sent to J. Ortiz (primary contact). Invoices also go to D. Whitaker (billing).</div></div><span class="tag tag-outline">Sunshine Homes of Polk</span></div>
+<div style="display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:32px;align-items:start">
+<div style="display:flex;flex-direction:column">
+<div style="display:grid;grid-template-columns:minmax(0,1fr) 70px 70px;gap:12px;padding:8px 12px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--color-neutral-700);border-bottom:1px solid var(--color-text)"><span>Event</span><span style="text-align:center">Email</span><span style="text-align:center">Text</span></div>
+<sc-for list="{{ events }}" as="e" hint-placeholder-count="8">
+<div style="display:grid;grid-template-columns:minmax(0,1fr) 70px 70px;gap:12px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--color-divider);background:{{ e.bg }}">
+<button onClick="{{ e.pick }}" style="all:unset;cursor:pointer;display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:600">{{ e.name }}</span><span style="font-size:13px;color:var(--color-neutral-700)">{{ e.when }}</span></button>
+<span style="display:flex;justify-content:center"><input type="checkbox" checked="{{ e.email }}" onChange="{{ e.tEmail }}" aria-label="Email"></span>
+<span style="display:flex;justify-content:center"><input type="checkbox" checked="{{ e.text }}" onChange="{{ e.tText }}" disabled="{{ noConsent }}" aria-label="Text"></span>
+</div>
+</sc-for>
+</div>
+<div style="display:flex;flex-direction:column;gap:14px">
+<div class="card blueprint" style="padding:20px 22px;gap:12px"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+<span class="card-kicker" style="color:var(--color-accent-700)">Text preview</span>
+<div style="border:1px solid var(--color-divider);padding:12px 14px;font-size:15px;line-height:1.5">{{ evPreview.sms }}</div>
+<span class="card-kicker" style="color:var(--color-accent-700)">Email subject</span>
+<span style="font-size:15px">{{ evPreview.subject }}</span>
+</div>
+<label style="display:flex;gap:10px;align-items:flex-start;font-size:14px;cursor:pointer"><input type="checkbox" checked="{{ consent }}" onChange="{{ toggleConsent }}" style="margin-top:2px">J. Ortiz agreed to texts in the portal (Nov 2). Without this, text is off for every event.</label>
+<span style="font-size:13px;color:var(--color-neutral-700)">Texts are held between 8 PM and 8 AM. Replying STOP turns texts off and clears the consent box. Every message links to the portal, not to files.</span>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ sMatch }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px"><div style="display:flex;flex-direction:column;gap:6px"><h1 style="margin:0;font-size:40px">6 files dropped</h1><div style="font-size:14px;color:var(--color-neutral-700)">412 Lake Ave · PERMIT-2026-0198 · Double-wide · City of Lakeland. Each file is matched to a checklist item by its name, its text, and for photos, whether a HUD data plate is in the picture.</div></div></div>
+<div style="display:flex;flex-direction:column">
+<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) 320px 90px;gap:16px;padding:8px 0;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--color-neutral-700);border-bottom:1px solid var(--color-text)"><span>File</span><span>Why</span><span>Attach to</span><span>Match</span></div>
+<sc-for list="{{ files }}" as="f" hint-placeholder-count="6">
+<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) 320px 90px;gap:16px;align-items:center;padding:10px 0;border-bottom:1px solid var(--color-divider);font-size:14px">
+<span style="font-family:ui-monospace,monospace;font-size:13px">{{ f.name }}</span>
+<span style="color:var(--color-neutral-700)">{{ f.why }}</span>
+<select class="input" value="{{ f.val }}" onChange="{{ f.set }}" disabled="{{ attached }}"><sc-for list="{{ matchOpts }}" as="o" hint-placeholder-count="8"><option value="{{ o.v }}">{{ o.label }}</option></sc-for></select>
+<span><span class="{{ f.tagCls }}" style="{{ f.tagStyle }}">{{ f.conf }}</span></span>
+</div>
+</sc-for>
+</div>
+<sc-if value="{{ notAttached }}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;gap:12px;align-items:center;justify-content:flex-end"><span style="font-size:13px;color:var(--color-neutral-700);flex:1">{{ matchSummary }}</span><button class="btn btn-secondary" onClick="{{ allUnsorted }}">Leave all unsorted</button><button class="btn btn-primary blueprint" onClick="{{ attach }}" style="min-height:40px"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>{{ attachLabel }}</button></div>
+</sc-if>
+<sc-if value="{{ attached }}" hint-placeholder-val="{{ false }}"><div style="border:1px solid var(--color-accent);color:var(--color-accent-800);padding:10px 14px;font-size:14px">{{ attachDone }}</div></sc-if>
+<span style="font-size:13px;color:var(--color-neutral-700)">Matched files land as Uploaded; staff still Verify. Nothing is attached until someone presses the button. The same matcher runs on portal uploads, where the client confirms the match.</span>
+</sc-if>
+
+<sc-if value="{{ sBoard }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px"><h1 style="margin:0;font-size:40px">Board</h1><span style="font-size:14px;color:var(--color-neutral-700)">{{ boardCount }}</span></div>
+<div style="display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap;border-bottom:1px solid var(--color-divider);padding-bottom:16px">
+<div class="field" style="min-width:240px"><label>Jurisdiction</label><select class="input" value="{{ fJur }}" onChange="{{ onJur }}"><option value="">All jurisdictions</option><sc-for list="{{ jurOpts }}" as="o" hint-placeholder-count="5"><option value="{{ o }}">{{ o }}</option></sc-for></select></div>
+<div class="field"><label>Structure</label><div class="seg"><sc-for list="{{ typeOpts }}" as="o" hint-placeholder-count="5"><label class="seg-opt"><input type="radio" name="bd-type" checked="{{ o.checked }}" onChange="{{ o.pick }}">{{ o.label }}</label></sc-for></div></div>
+<label style="display:flex;gap:8px;align-items:center;font-size:14px;cursor:pointer;min-height:36px"><input type="checkbox" checked="{{ fOver }}" onChange="{{ tOver }}">Overdue in review</label>
+<label style="display:flex;gap:8px;align-items:center;font-size:14px;cursor:pointer;min-height:36px"><input type="checkbox" checked="{{ fExp }}" onChange="{{ tExp }}">Lapses within 30 days</label>
+<sc-if value="{{ anyFilter }}" hint-placeholder-val="{{ false }}"><button class="btn btn-ghost" onClick="{{ clearFilters }}">Clear</button></sc-if>
+</div>
+<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;align-items:start">
+<sc-for list="{{ cols }}" as="c" hint-placeholder-count="4">
+<div style="display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--color-text);padding-bottom:6px"><h5 style="margin:0">{{ c.name }}</h5><span style="font-size:13px;color:var(--color-neutral-700)">{{ c.count }}</span></div>
+<sc-for list="{{ c.cards }}" as="k" hint-placeholder-count="3">
+<div class="card blueprint" style="padding:12px 14px;gap:6px"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+<span style="font-size:15px;font-weight:600">{{ k.addr }}</span>
+<span style="font-size:13px;color:var(--color-neutral-700)">{{ k.client }} · {{ k.short }} · {{ k.jur }}</span>
+<sc-if value="{{ k.hasFlag }}" hint-placeholder-val="{{ false }}"><span style="display:flex;gap:6px;flex-wrap:wrap"><sc-for list="{{ k.flags }}" as="fl"><span class="tag" style="background:var(--color-accent-900);color:var(--color-bg)">{{ fl }}</span></sc-for></span></sc-if>
+</div>
+</sc-for>
+<sc-if value="{{ c.empty }}" hint-placeholder-val="{{ false }}"><span style="font-size:13px;color:var(--color-neutral-700)">None match.</span></sc-if>
+</div>
+</sc-for>
+</div>
+<span style="font-size:13px;color:var(--color-neutral-700)">Filters are kept in the URL, so a filtered board can be bookmarked or shared.</span>
+</sc-if>
+
+<sc-if value="{{ sReview }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:6px"><h1 style="margin:0;font-size:40px">Review times</h1><div style="font-size:14px;color:var(--color-neutral-700);max-width:90ch">Days from submission to the jurisdiction's first answer (issued or revisions requested), last 90 days. Targets drive the Overdue tag on the board, permit detail and weekly reports.</div></div>
+<div style="display:flex;flex-direction:column">
+<div style="display:grid;grid-template-columns:minmax(0,1.3fr) 100px minmax(0,1.6fr) 90px 90px 90px 220px;gap:16px;padding:8px 0;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--color-neutral-700);border-bottom:1px solid var(--color-text)"><span>Jurisdiction</span><span>Structure</span><span>Median vs target</span><span style="text-align:right">On time</span><span style="text-align:right">Filings</span><span style="text-align:right">Late now</span><span></span></div>
+<sc-for list="{{ revRows }}" as="r" hint-placeholder-count="6">
+<div style="display:grid;grid-template-columns:minmax(0,1.3fr) 100px minmax(0,1.6fr) 90px 90px 90px 220px;gap:16px;align-items:center;padding:12px 0;border-bottom:1px solid var(--color-divider);font-size:14px">
+<span style="font-weight:600">{{ r.jur }}</span><span>{{ r.type }}</span>
+<div style="display:flex;flex-direction:column;gap:4px">
+<div style="position:relative;height:14px;border-left:1px solid var(--color-text)"><div style="position:absolute;left:0;top:2px;height:10px;width:{{ r.barW }};background:{{ r.barBg }}"></div><div style="position:absolute;top:-3px;bottom:-3px;width:2px;left:{{ r.tgtL }};background:var(--color-text)"></div></div>
+<span style="font-size:12px;color:var(--color-neutral-700)">{{ r.median }} days median · target {{ r.target }}</span>
+</div>
+<span style="text-align:right">{{ r.onTime }}</span><span style="text-align:right">{{ r.n }}</span><span style="text-align:right">{{ r.late }}</span>
+<div style="display:flex;justify-content:flex-end"><sc-if value="{{ r.suggest }}" hint-placeholder-val="{{ false }}"><button class="btn btn-secondary" onClick="{{ r.apply }}">Set target to {{ r.median }}</button></sc-if><sc-if value="{{ r.changed }}" hint-placeholder-val="{{ false }}"><span style="font-size:13px;color:var(--color-accent-800)">Target updated</span></sc-if></div>
+</div>
+</sc-for>
+</div>
+<div style="display:flex;gap:20px;font-size:13px;color:var(--color-neutral-700);align-items:center"><span style="display:flex;gap:6px;align-items:center"><span style="width:14px;height:10px;background:var(--color-accent)"></span>Median within target</span><span style="display:flex;gap:6px;align-items:center"><span style="width:14px;height:10px;background:var(--color-accent-900)"></span>Median past target</span><span style="display:flex;gap:6px;align-items:center"><span style="width:2px;height:14px;background:var(--color-text)"></span>Target</span><span>A new target is suggested when the median runs 2 or more days long across 5+ filings.</span></div>
+</sc-if>
+
+<sc-if value="{{ sEsign }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px"><div style="display:flex;flex-direction:column;gap:6px"><h1 style="margin:0;font-size:40px">Electronic signatures</h1><div style="font-size:14px;color:var(--color-neutral-700)">How clients sign service agreements and amendments.</div></div>
+<div class="seg"><sc-for list="{{ esOpts }}" as="o" hint-placeholder-count="2"><label class="seg-opt"><input type="radio" name="es-mode" checked="{{ o.checked }}" onChange="{{ o.pick }}">{{ o.label }}</label></sc-for></div></div>
+<div style="display:grid;grid-template-columns:minmax(0,1fr) 440px;gap:32px;align-items:start">
+<div style="display:flex;flex-direction:column;gap:18px">
+<div style="display:flex;flex-direction:column"><h4 style="margin:0 0 8px">{{ esStepsTitle }}</h4>
+<sc-for list="{{ esSteps }}" as="s" hint-placeholder-count="5"><div style="display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;padding:10px 0;border-top:1px solid var(--color-divider)"><span style="font-family:var(--font-heading);font-size:20px;color:var(--color-accent-700)">{{ s.n }}</span><div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:600">{{ s.t }}</span><span style="font-size:14px;color:var(--color-neutral-700)">{{ s.d }}</span></div></div></sc-for>
+</div>
+<table class="table" style="width:100%"><thead><tr><th style="text-align:left"></th><th style="text-align:left">Built-in</th><th style="text-align:left">Signing service</th></tr></thead><tbody>
+<sc-for list="{{ esCompare }}" as="c" hint-placeholder-count="5"><tr><td style="font-weight:600">{{ c.k }}</td><td>{{ c.a }}</td><td>{{ c.b }}</td></tr></sc-for>
+</tbody></table>
+<span style="font-size:13px;color:var(--color-neutral-700)">Either way, have your attorney confirm the consent wording and the record you keep before launch.</span>
+</div>
+<div class="card blueprint" style="padding:24px 26px;gap:12px"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+<span class="card-kicker" style="color:var(--color-accent-700)">Signature certificate · attached as last page</span>
+<h3 style="margin:0">Master Services Agreement</h3>
+<sc-for list="{{ cert }}" as="c" hint-placeholder-count="9"><div style="display:grid;grid-template-columns:130px minmax(0,1fr);gap:12px;padding:6px 0;border-top:1px solid var(--color-divider);font-size:13px"><span style="color:var(--color-neutral-700)">{{ c.k }}</span><span style="word-break:break-all">{{ c.v }}</span></div></sc-for>
+</div>
+</div>
+</sc-if>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+const TABS = [['expiry', '1 · Permit expiration', true], ['docs', '2 · Expiring documents', true], ['notify', '3 · Client notifications', false], ['match', '4 · Auto-match uploads', true], ['board', '5 · Board filters', false], ['review', '6 · Review times', true], ['esign', '7 · E-signature', true]];
+const NAVS = ['Board', 'Permits', 'Intake', 'Customers', 'Contractors', 'Documents', 'Reports', 'Settings'];
+const WHERE = { expiry: ['Reports', 'Reports / Expiring permits'], docs: ['Contractors', 'Contractors / Expiring documents'], notify: ['Customers', 'Customers / Sunshine Homes of Polk / Notifications'], match: ['Permits', 'Permits / PERMIT-2026-0198 / Documents / Drop files'], board: ['Board', 'Board'], review: ['Reports', 'Reports / Review times'], esign: ['Settings', 'Settings / Electronic signatures'] };
+const EXP = [
+  ['PERMIT-2026-0149', '310 Palm Ave', 'Modular', 'City of Winter Haven', 'Set passed May 29', 'Nov 25', -11],
+  ['PERMIT-2026-0177', '19 Oak Rd', 'Modular', 'City of Bartow', 'Framing passed Jun 18', 'Dec 15', 9],
+  ['PERMIT-2026-0185', '733 Mill Rd', 'Double-wide', 'Polk County', 'Issued Jun 23, no inspection yet', 'Dec 20', 14],
+  ['PERMIT-2026-0164', '1200 Crystal Lake Dr', 'Single-wide', 'City of Lakeland', 'Tie-down passed Jul 30', 'Jan 26', 51],
+  ['PERMIT-2026-0158', '4 Gator Ln', 'Double-wide', 'Polk County', 'Footing passed Aug 14', 'Feb 10', 66]
+];
+const DOCS = [
+  ['Workers\u2019 comp exemption', 'Polk Setup Co', 'Client', 'Nov 30', -6, 1],
+  ['Installer certificate of insurance', 'Ace Mobile Home Setup', 'Installer', 'Dec 14', 8, 4],
+  ['Contractor license', 'Ridge Modular Homes', 'Client', 'Dec 31', 25, 2],
+  ['Certificate of insurance', 'Heartland Housing', 'Client', 'Jan 20', 45, 2],
+  ['Installer license', 'Ace Mobile Home Setup', 'Installer', 'Mar 31, 2027', 115, 4]
+];
+const EVENTS = [
+  ['docs', 'Documents needed', 'When a checklist item is assigned to the client', true, true, 'PermitPro: 412 Lake Ave needs 3 documents from you. Upload in your portal: portal.permitpro.example/p/0198', 'We need 3 documents for 412 Lake Ave'],
+  ['returned', 'Request returned', 'Staff return a portal request with a note', true, true, 'PermitPro: your request for 6070 Hwy 98 N was returned with a note. See it in your portal.', 'Your permit request needs a change'],
+  ['submitted', 'Sent to the jurisdiction', 'Package filed with the county or city', true, false, 'PermitPro: 412 Lake Ave was filed with the City of Lakeland today.', '412 Lake Ave filed with the City of Lakeland'],
+  ['revisions', 'Revisions requested', 'The jurisdiction asks for changes', true, true, 'PermitPro: the City of Lakeland asked for changes on 412 Lake Ave. We\u2019re on it and will tell you if we need anything.', 'Revisions requested on 412 Lake Ave'],
+  ['issued', 'Permit issued', 'Permit number received', true, true, 'PermitPro: permit issued for 412 Lake Ave. Permit card is in your portal.', 'Permit issued: 412 Lake Ave'],
+  ['inspSched', 'Inspection scheduled', 'Date confirmed with the jurisdiction', true, true, 'PermitPro: Tie-down inspection at 412 Lake Ave is set for Tue Dec 8. Site must be accessible.', 'Inspection Dec 8 at 412 Lake Ave'],
+  ['inspFail', 'Inspection failed', 'Result logged as failed', true, true, 'PermitPro: Tie-down inspection at 412 Lake Ave did not pass. Inspector notes are in your portal.', 'Inspection did not pass: 412 Lake Ave'],
+  ['lapse', 'Permit lapsing', '30 days before the permit expires', true, false, 'PermitPro: the permit for 19 Oak Rd lapses Dec 15 unless an inspection passes. Call us to schedule.', 'Permit for 19 Oak Rd lapses Dec 15'],
+  ['docExp', 'Your document expiring', '30 days before a license or insurance certificate expires', true, false, 'PermitPro: your contractor license on file expires Dec 31. Upload the renewal in your portal.', 'Your contractor license expires Dec 31']
+];
+const MH = ['HUD data plate photo', 'Stamped tie-down plan', 'Installer certificate of insurance', 'Recorded notice of commencement', 'Scaled plot plan (replace current)', 'Flood zone determination'];
+const FILES = [
+  ['IMG_4471.jpg', 'Photo shows a HUD data plate', 0, 'high'],
+  ['tiedown_plan_signed.pdf', 'File name: \u201ctiedown\u201d', 1, 'high'],
+  ['ACE COI 2026.pdf', 'Text: \u201cCertificate of liability insurance\u201d, Ace Mobile Home Setup', 2, 'high'],
+  ['scan0012.pdf', 'Text: \u201cNotice of Commencement\u201d, no recording stamp found', 3, 'check'],
+  ['site plan rev2.pdf', 'File name: \u201csite plan\u201d; plot plan already verified', 4, 'check'],
+  ['IMG_4475.jpg', 'Photo, no document text found', -1, 'none']
+];
+const BOARD = [
+  ['412 Lake Ave', 'Sunshine Homes', 'City of Lakeland', 'double', 'Assembling', 0, 0], ['6070 Hwy 98 N', 'Sunshine Homes', 'Polk County', 'single', 'Assembling', 0, 0], ['77 Bay St', 'Gulf Coast Modular', 'City of Winter Haven', 'modular', 'Assembling', 0, 0],
+  ['88 Pine Ct', 'Sunshine Homes', 'Polk County', 'single', 'In review', 0, 0], ['5 Elm St', 'Sunshine Homes', 'Polk County', 'double', 'In review', 1, 0], ['12 Lantana Way', 'Gulf Coast Modular', 'City of Winter Haven', 'modular', 'In review', 1, 0], ['18 Bluebird Ln', 'Heartland Housing', 'City of Haines City', 'double', 'In review', 0, 0],
+  ['61 Harbor Ln', 'Sunshine Homes', 'City of Lakeland', 'single', 'Submitted', 0, 0], ['9 Citrus Ct', 'Ridge Modular', 'City of Lake Wales', 'modular', 'Submitted', 0, 0],
+  ['19 Oak Rd', 'Sunshine Homes', 'City of Bartow', 'modular', 'Issued', 0, 1], ['733 Mill Rd', 'Sunshine Homes', 'Polk County', 'double', 'Issued', 0, 1], ['1200 Crystal Lake Dr', 'Polk Setup Co', 'City of Lakeland', 'single', 'Issued', 0, 0]
+];
+const TYPES = [['', 'All'], ['single', 'SW'], ['double', 'DW'], ['modular', 'Mod'], ['site', 'SB']];
+const REV = [['Polk County', 'MH', 10, 9, '78%', 23, 1], ['Polk County', 'Modular', 15, 14, '70%', 10, 0], ['City of Lakeland', 'MH', 10, 8, '88%', 16, 0], ['City of Winter Haven', 'Modular', 15, 18, '40%', 10, 1], ['City of Bartow', 'Modular', 15, 12, '83%', 6, 0], ['City of Haines City', 'MH', 10, 13, '50%', 6, 0], ['City of Lake Wales', 'Modular', 15, 16, '60%', 5, 0]];
+
+class Component extends DCLogic {
+  state = this.fresh();
+  fresh() { return { tab: 'expiry', ex: {}, docs: {}, ev: Object.fromEntries(EVENTS.map(e => [e[0], { email: e[3], text: e[4] }])), evSel: 'docs', consent: true, match: FILES.map(f => f[2]), attached: false, fJur: '', fType: '', fOver: false, fExp: false, rev: {}, es: 'builtin' }; }
+  renderVals() {
+    const S = this.state;
+    const dark = 'background:var(--color-accent-900);color:var(--color-bg)';
+    const daysTag = d => d < 0 ? { left: 'Lapsed ' + -d + 'd ago', tagCls: 'tag', tagStyle: dark } : d <= 30 ? { left: d + ' days', tagCls: 'tag', tagStyle: dark } : { left: d + ' days', tagCls: 'tag tag-outline', tagStyle: '' };
+    const set = (k, id, v) => this.setState(s => ({ [k]: { ...s[k], [id]: v } }));
+    const exRows = EXP.map(([id, addr, type, jur, basis, date, d]) => {
+      const st = S.ex[id];
+      return { id, addr, type, jur, basis, date, ...daysTag(d), open: !st, done: !!st,
+        doneText: st === 'sched' ? 'Inspection request sent to ' + jur : 'Extension requested · letter drafted',
+        sched: () => set('ex', id, 'sched'), ext: () => set('ex', id, 'ext') };
+    });
+    const docRows = DOCS.map(([doc, holder, kind, date, d, used]) => {
+      const st = S.docs[doc];
+      return { doc, holder, kind, date, ...daysTag(d), used: used + ' active permit' + (used > 1 ? 's' : ''),
+        open: st !== 'renewed', renewed: st === 'renewed', newDate: date.replace(/, 2027$/, '') + ', 2027',
+        reqLabel: st === 'req' ? 'Requested today' : 'Request renewal',
+        req: () => set('docs', doc, 'req'), renew: () => set('docs', doc, 'renewed') };
+    });
+    const ev = EVENTS.find(e => e[0] === S.evSel);
+    const confs = { high: ['High', 'tag tag-accent'], check: ['Check', 'tag tag-outline'], none: ['None', 'tag tag-neutral'] };
+    const files = FILES.map(([name, why, def, conf], i) => {
+      const changed = S.match[i] !== def, c = S.match[i] < 0 ? 'none' : changed ? 'high' : conf;
+      return { name, why: changed ? 'Chosen by you' : why, val: String(S.match[i]), conf: changed ? 'Manual' : confs[c][0], tagCls: changed ? 'tag tag-outline' : confs[c][1], tagStyle: '',
+        set: e => { const v = Number(e.target.value); this.setState(s => { const m = [...s.match]; m[i] = v; return { match: m }; }); } };
+    });
+    const nMatched = S.match.filter(v => v >= 0).length;
+    const nCheck = FILES.filter((f, i) => f[3] === 'check' && S.match[i] === f[2]).length;
+    const filt = BOARD.filter(b => (!S.fJur || b[2] === S.fJur) && (!S.fType || b[3] === S.fType) && (!S.fOver || b[5]) && (!S.fExp || b[6]));
+    const short = { single: 'SW', double: 'DW', modular: 'Mod', site: 'SB' };
+    const cols = ['Assembling', 'In review', 'Submitted', 'Issued'].map(name => {
+      const cards = filt.filter(b => b[4] === name).map(b => { const flags = [b[5] ? 'Overdue' : '', b[6] ? 'Lapses ≤ 30d' : ''].filter(Boolean); return { addr: b[0], client: b[1], jur: b[2].replace('City of ', ''), short: short[b[3]], flags, hasFlag: flags.length > 0 }; });
+      return { name, cards, count: cards.length, empty: !cards.length };
+    });
+    const maxD = 20;
+    const revRows = REV.map(([jur, type, tgt0, median, onTime, n, late]) => {
+      const key = jur + type, target = S.rev[key] || tgt0, over = median > target;
+      return { jur, type, target, median, onTime, n, late, barW: (median / maxD * 100) + '%', tgtL: (target / maxD * 100) + '%', barBg: over ? 'var(--color-accent-900)' : 'var(--color-accent)',
+        suggest: !S.rev[key] && median - target >= 2 && n >= 5, changed: !!S.rev[key], apply: () => set('rev', key, median) };
+    });
+    const builtin = S.es === 'builtin';
+    return {
+      reset: () => this.setState(this.fresh()),
+      tabs: TABS.map(([k, label, pri]) => ({ label, pri, cls: S.tab === k ? 'btn btn-primary' : 'btn btn-secondary', pick: () => this.setState({ tab: k }) })),
+      nav: NAVS.map(label => ({ label, w: WHERE[S.tab][0] === label ? 700 : 400 })), crumb: WHERE[S.tab][1],
+      sExpiry: S.tab === 'expiry', sDocs: S.tab === 'docs', sNotify: S.tab === 'notify', sMatch: S.tab === 'match', sBoard: S.tab === 'board', sReview: S.tab === 'review', sEsign: S.tab === 'esign',
+      exStats: [['Lapsed', EXP.filter(e => e[6] < 0).length], ['Lapse within 30 days', EXP.filter(e => e[6] >= 0 && e[6] <= 30).length], ['Lapse in 31–90 days', EXP.filter(e => e[6] > 30).length], ['Actions taken', Object.keys(S.ex).length]].map(([k, v]) => ({ k, v })),
+      exRows, docRows,
+      events: EVENTS.map(([id, name, when]) => ({ name, when, email: S.ev[id].email, text: S.consent && S.ev[id].text, bg: id === S.evSel ? 'var(--color-accent-100)' : 'transparent',
+        pick: () => this.setState({ evSel: id }), tEmail: () => set('ev', id, { ...S.ev[id], email: !S.ev[id].email }), tText: () => set('ev', id, { ...S.ev[id], text: !S.ev[id].text }) })),
+      evPreview: { sms: ev[5], subject: ev[6] }, consent: S.consent, noConsent: !S.consent, toggleConsent: () => this.setState(s => ({ consent: !s.consent })),
+      files, matchOpts: [...MH.map((label, i) => ({ v: String(i), label })), { v: '-1', label: 'Leave unsorted' }],
+      attached: S.attached, notAttached: !S.attached,
+      matchSummary: nMatched + ' matched · ' + (6 - nMatched) + ' unsorted' + (nCheck ? ' · ' + nCheck + ' marked Check, look before attaching' : ''),
+      attachLabel: 'Attach ' + nMatched + ' file' + (nMatched === 1 ? '' : 's'),
+      attach: () => this.setState({ attached: true }), allUnsorted: () => this.setState({ match: FILES.map(() => -1) }),
+      attachDone: nMatched + ' files attached as Uploaded. ' + (6 - nMatched) + ' in Unsorted on the Documents tab.',
+      boardCount: filt.length + ' of ' + BOARD.length + ' permits',
+      jurOpts: [...new Set(BOARD.map(b => b[2]))], fJur: S.fJur, onJur: e => this.setState({ fJur: e.target.value }),
+      typeOpts: TYPES.map(([k, label]) => ({ label, checked: S.fType === k, pick: () => this.setState({ fType: k }) })),
+      fOver: S.fOver, fExp: S.fExp, tOver: () => this.setState(s => ({ fOver: !s.fOver })), tExp: () => this.setState(s => ({ fExp: !s.fExp })),
+      anyFilter: !!(S.fJur || S.fType || S.fOver || S.fExp), clearFilters: () => this.setState({ fJur: '', fType: '', fOver: false, fExp: false }), cols,
+      revRows,
+      esOpts: [['builtin', 'Built-in (recommended)'], ['service', 'Signing service']].map(([k, label]) => ({ label, checked: S.es === k, pick: () => this.setState({ es: k }) })),
+      esStepsTitle: builtin ? 'What the client does, in the portal' : 'What the client does, outside the portal',
+      esSteps: (builtin ? [
+        ['Confirm email', 'A 6-digit code goes to the signer\u2019s email on file. Proves who is signing.'],
+        ['Agree to sign electronically', 'One checkbox with the consent wording, logged separately from the signature.'],
+        ['Read the agreement', 'Full text in the portal, plus a PDF download.'],
+        ['Type full name and agree', 'Name, time, IP address and browser are recorded.'],
+        ['Get a copy', 'Signed PDF with the certificate page is emailed and kept in the portal.']
+      ] : [
+        ['Open the email from the service', 'The link leaves PermitPro.'],
+        ['Confirm identity', 'Email link, optionally a text code.'],
+        ['Sign in the service\u2019s screen', 'Drawn or typed signature.'],
+        ['Return', 'The service notifies PermitPro; the signed PDF is pulled back into the Agreement tab.']
+      ]).map(([t, d], i) => ({ n: i + 1, t, d })),
+      esCompare: [['Where the client signs', 'In the portal', 'On the service\u2019s site'], ['Identity check', 'Email code', 'Email link, optional text code'], ['Audit record', 'Stored by PermitPro', 'Stored by the service'], ['Cost', 'None per signature', 'Monthly or per-envelope fee'], ['Build effort', 'Small: already in the mock', 'Integration and webhooks']].map(([k, a, b]) => ({ k, a, b })),
+      cert: [['Document', 'Master Services Agreement v3, 3 pages'], ['SHA-256', '9f2c41e0b7d3…a8e51c'], ['Signer', 'Jorge Ortiz, Sunshine Homes of Polk LLC'], ['Email verified', 'jortiz@sunshinehomes.example · code at 10:31:02'], ['E-sign consent', 'Accepted 10:31:40'], ['Signed', 'Dec 6, 2026 10:33:15 EST'], ['IP address', '73.142.18.204'], ['Browser', 'Safari 18 · iPhone'], ['Countersigned', 'A. Kessler at send, Dec 4, 2026']].map(([k, v]) => ({ k, v }))
+    };
+  }
+}
+</script>
+</body>
+</html>

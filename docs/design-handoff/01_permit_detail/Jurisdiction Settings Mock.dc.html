@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<link rel="stylesheet" href="../_ds/industry-6cfd5985-98c0-47a9-9543-2c8213437af6/styles.css">
+<script src="../_ds/industry-6cfd5985-98c0-47a9-9543-2c8213437af6/_ds_bundle.js"></script>
+<style>body{margin:0;background:var(--color-neutral-200)}a{color:var(--color-accent-700)}a:hover{color:var(--color-accent-800)}button{font-family:inherit}</style>
+</helmet>
+<div style="padding:40px 48px 80px;display:flex;flex-direction:column;gap:28px;font-family:var(--font-body);color:var(--color-text);font-variant-numeric:tabular-nums">
+
+<div style="display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center">
+<span style="font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--color-neutral-700)">Mock controls</span>
+<span style="font-size:14px;color:var(--color-neutral-700)">Try it: pick Winter Haven (no reviewer set), assign one, add an inspection type, mark the list verified.</span>
+<button class="btn btn-ghost" onClick="{{ reset }}">Reset data</button>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:12px">
+<span style="font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--color-neutral-700)">Staff · desktop 1280 · admin only</span>
+<div data-screen-label="Jurisdiction settings" style="width:1280px;min-height:920px;background:var(--color-bg);border:1px solid var(--color-divider);box-shadow:var(--shadow-sm);overflow:hidden">
+<header class="nav" style="padding:14px 32px">
+<span class="nav-brand" style="margin-right:12px">PermitPro</span>
+<nav style="display:flex;gap:22px;flex:1;min-width:0">
+<a href="#">Board</a><a href="#">Permits</a><a href="#">Intake</a><a href="#">Customers</a><a href="#">Documents</a><a href="#">Review Queue</a><a href="#">Reports</a><a href="#" aria-current="page" style="font-weight:700">Settings</a>
+</nav>
+<div style="width:36px;height:36px;border:1px solid var(--color-accent);color:var(--color-accent-800);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700">AK</div>
+</header>
+
+<main style="padding:24px 32px 48px;display:flex;flex-direction:column;gap:22px">
+<div style="display:flex;flex-direction:column;gap:6px">
+<h1 style="margin:0;font-size:40px">Jurisdictions</h1>
+<div style="font-size:14px;color:var(--color-neutral-700)">Where each permit gets filed, who reviews it, and which inspections it needs. Lists are copied from the county BOCC website or the city building department.</div>
+</div>
+
+<div style="display:grid;grid-template-columns:340px minmax(0,1fr);gap:32px;align-items:start">
+<div class="card blueprint" style="padding:0;gap:0"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+<sc-for list="{{ list }}" as="j" hint-placeholder-count="6">
+<button onClick="{{ j.pick }}" style="all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--color-divider);background:{{ j.bg }}">
+<div style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-size:15px;font-weight:600">{{ j.name }}</span><span style="font-size:13px;color:var(--color-neutral-700)">{{ j.meta }}</span></div>
+<sc-if value="{{ j.warn }}" hint-placeholder-val="{{ false }}"><span class="tag" style="background:var(--color-accent-900);color:var(--color-bg)">{{ j.warnLabel }}</span></sc-if>
+</button>
+</sc-for>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:24px;min-width:0">
+<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px">
+<div style="display:flex;flex-direction:column;gap:4px"><h2 style="margin:0;font-size:30px">{{ cur.name }}</h2><span style="font-size:14px;color:var(--color-neutral-700)">{{ cur.kindLabel }} · {{ cur.active }} active permits</span></div>
+<span class="tag tag-outline">{{ cur.kindTag }}</span>
+</div>
+
+<section class="card blueprint" style="padding:22px 26px;gap:14px"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+<div style="display:flex;justify-content:space-between;align-items:baseline"><h4 style="margin:0">Default reviewer</h4><span style="font-size:13px;color:var(--color-neutral-700)">Used by Send to review</span></div>
+<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:end">
+<div class="field"><label>Reviewer</label>
+<select class="input" value="{{ cur.reviewer }}" onChange="{{ onReviewer }}"><option value="">None, admin picks each time</option><sc-for list="{{ reviewers }}" as="r" hint-placeholder-count="3"><option value="{{ r.id }}">{{ r.label }}</option></sc-for></select>
+</div>
+<div class="field"><label>Backup when out</label>
+<select class="input" value="{{ cur.backup }}" onChange="{{ onBackup }}" disabled="{{ noReviewer }}"><option value="">None</option><sc-for list="{{ backups }}" as="r" hint-placeholder-count="3"><option value="{{ r.id }}">{{ r.label }}</option></sc-for></select>
+</div>
+</div>
+<span style="font-size:14px;color:{{ reviewerNoteColor }}">{{ reviewerNote }}</span>
+</section>
+
+<section class="card blueprint" style="padding:22px 26px;gap:14px"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+<div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><h4 style="margin:0">Required inspections · {{ inspCount }}</h4><a href="#" style="font-size:14px">{{ cur.srcLabel }} ↗</a></div>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;border:1px solid var(--color-divider);padding:10px 14px">
+<span style="font-size:14px;color:{{ verifiedColor }}">{{ verifiedLine }}</span>
+<button class="btn btn-secondary" onClick="{{ markVerified }}">Mark verified today</button>
+</div>
+<div style="display:flex;flex-direction:column">
+<sc-for list="{{ insp }}" as="t" hint-placeholder-count="5">
+<div style="display:grid;grid-template-columns:32px minmax(0,1fr) auto auto auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--color-divider)">
+<span style="font-size:13px;color:var(--color-neutral-700)">{{ t.n }}</span>
+<span style="font-size:15px">{{ t.name }}</span>
+<button class="btn btn-ghost" onClick="{{ t.up }}" disabled="{{ t.first }}" aria-label="Move up" style="padding:2px 8px">↑</button>
+<button class="btn btn-ghost" onClick="{{ t.down }}" disabled="{{ t.last }}" aria-label="Move down" style="padding:2px 8px">↓</button>
+<button class="btn btn-ghost" onClick="{{ t.remove }}" style="font-size:13px;padding:2px 8px">Remove</button>
+</div>
+</sc-for>
+<div style="display:flex;gap:8px;padding-top:10px;border-top:1px solid var(--color-divider)">
+<input class="input" value="{{ newType }}" onChange="{{ onNewType }}" placeholder="Inspection name as the jurisdiction lists it" style="flex:1">
+<button class="btn btn-secondary" onClick="{{ addType }}" disabled="{{ noNewType }}">Add</button>
+</div>
+</div>
+<span style="font-size:13px;color:var(--color-neutral-700)">Seeded onto a permit's Inspections tab when it's issued, in this order. Edits apply to permits issued after today. Permits already issued keep their list.</span>
+</section>
+
+<section style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--color-divider)">
+<sc-for list="{{ facts }}" as="f" hint-placeholder-count="6"><div style="padding:12px 16px;display:flex;flex-direction:column;gap:2px;border-right:1px solid var(--color-divider);border-bottom:1px solid var(--color-divider)"><span style="font-size:12px;color:var(--color-neutral-700)">{{ f.k }}</span><span style="font-size:15px">{{ f.v }}</span></div></sc-for>
+</section>
+<sc-if value="{{ dirty }}" hint-placeholder-val="{{ false }}"><div style="display:flex;justify-content:flex-end;gap:8px;align-items:center"><span style="font-size:13px;color:var(--color-neutral-700);flex:1">Unsaved changes. Saving logs who changed what.</span><button class="btn btn-secondary" onClick="{{ discard }}">Discard</button><button class="btn btn-primary blueprint" onClick="{{ save }}"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>Save changes</button></div></sc-if>
+<sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}"><span style="font-size:13px;border:1px solid var(--color-accent);color:var(--color-accent-800);padding:8px 10px;align-self:flex-end">{{ toast }}</span></sc-if>
+</div>
+</div>
+</main>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+const REVIEWERS = [['dc', 'Dana Cole', 4], ['lp', 'Luis Pereira', 7], ['ak', 'A. Kessler (admin)', 2]];
+const SEED = [
+  { id: 'polk', name: 'Polk County (unincorporated)', kind: 'COUNTY', active: 21, reviewer: 'lp', backup: 'dc', src: 'Polk County BOCC · Building Division', verified: 'Sep 2', method: 'Accela Citizen Access', mh: 10, mod: 15,
+    insp: ['Setback / site', 'Footing and pier', 'Tie-down and anchoring', 'Electrical service', 'Plumbing connection', 'Final'] },
+  { id: 'lak', name: 'City of Lakeland', kind: 'CITY', active: 9, reviewer: 'dc', backup: 'lp', src: 'Lakeland Building Inspection', verified: 'Aug 18', method: 'City e-permit portal', mh: 10, mod: 15,
+    insp: ['Site / setback', 'Pier and tie-down', 'Electrical', 'Plumbing', 'Mechanical', 'Final'] },
+  { id: 'wh', name: 'City of Winter Haven', kind: 'CITY', active: 3, reviewer: '', backup: '', src: 'Winter Haven Building Division', verified: 'Jun 30', method: 'Email submission', mh: 12, mod: 15,
+    insp: ['Footing', 'Set', 'Electrical', 'Final'] },
+  { id: 'bar', name: 'City of Bartow', kind: 'CITY', active: 4, reviewer: 'dc', backup: '', src: 'Bartow Building Department', verified: 'Sep 12', method: 'In person', mh: 10, mod: 15,
+    insp: ['Foundation', 'Set', 'Utilities', 'Final'] },
+  { id: 'lw', name: 'City of Lake Wales', kind: 'CITY', active: 2, reviewer: 'lp', backup: 'dc', src: 'Lake Wales Building Services', verified: 'Sep 20', method: 'City e-permit portal', mh: 10, mod: 15,
+    insp: ['Foundation', 'Set', 'Electrical', 'Plumbing', 'Final'] },
+  { id: 'hc', name: 'City of Haines City', kind: 'CITY', active: 2, reviewer: 'dc', backup: '', src: 'Haines City Building Department', verified: 'Sep 5', method: 'Email submission', mh: 10, mod: 15,
+    insp: ['Footing', 'Tie-down', 'Final'] }
+];
+const STALE_DAYS = 60;
+const TODAY = new Date('2026-09-28');
+const ageOf = s => Math.round((TODAY - new Date(s + ', 2026')) / 864e5);
+const clone = x => JSON.parse(JSON.stringify(x));
+
+class Component extends DCLogic {
+  state = { saved: clone(SEED), draft: clone(SEED), sel: 'polk', newType: '', toast: '' };
+  edit(fn) { this.setState(s => { const d = clone(s.draft); fn(d.find(j => j.id === s.sel)); return { draft: d, toast: '' }; }); }
+  renderVals() {
+    const S = this.state;
+    const j = S.draft.find(x => x.id === S.sel);
+    const saved = S.saved.find(x => x.id === S.sel);
+    const dirty = JSON.stringify(j) !== JSON.stringify(saved);
+    const age = ageOf(j.verified);
+    const rv = REVIEWERS.find(r => r[0] === j.reviewer);
+    const move = (i, d) => this.edit(x => { const a = x.insp; [a[i], a[i + d]] = [a[i + d], a[i]]; });
+    return {
+      reset: () => this.setState({ saved: clone(SEED), draft: clone(SEED), sel: 'polk', newType: '', toast: '' }),
+      list: S.draft.map(x => {
+        const stale = ageOf(x.verified) > STALE_DAYS, none = !x.reviewer;
+        return { name: x.name, meta: (x.kind === 'COUNTY' ? 'County · ' : 'City · ') + x.active + ' active · ' + x.insp.length + ' inspections',
+          warn: stale || none, warnLabel: none ? 'No reviewer' : 'List stale',
+          bg: x.id === S.sel ? 'var(--color-accent-100)' : 'transparent', pick: () => this.setState({ sel: x.id, newType: '', toast: '' }) };
+      }),
+      cur: { name: j.name, active: j.active, reviewer: j.reviewer, backup: j.backup, kindLabel: j.kind === 'COUNTY' ? 'Unincorporated county · Board of County Commissioners' : 'Inside city limits · city building department', kindTag: j.kind === 'COUNTY' ? 'County BOCC' : 'City', srcLabel: j.src },
+      reviewers: REVIEWERS.map(([id, n, q]) => ({ id, label: n + ' · ' + q + ' in queue' })),
+      backups: REVIEWERS.filter(r => r[0] !== j.reviewer).map(([id, n]) => ({ id, label: n })),
+      noReviewer: !j.reviewer,
+      onReviewer: e => { const v = e.target.value; this.edit(x => { x.reviewer = v; if (!v || x.backup === v) x.backup = ''; }); },
+      onBackup: e => { const v = e.target.value; this.edit(x => { x.backup = v; }); },
+      reviewerNote: rv ? 'Send to review assigns ' + rv[1] + ' automatically. Admins can still reassign from the permit.' : 'No default set. Coordinators can\u2019t send to review here until an admin picks a reviewer on each permit.',
+      reviewerNoteColor: rv ? 'var(--color-neutral-700)' : 'var(--color-accent-900)',
+      insp: j.insp.map((name, i) => ({ n: i + 1, name, first: i === 0, last: i === j.insp.length - 1, up: () => move(i, -1), down: () => move(i, 1), remove: () => this.edit(x => { x.insp.splice(i, 1); }) })),
+      inspCount: j.insp.length,
+      verifiedLine: 'Checked against ' + j.src + ' on ' + j.verified + ' · ' + (age === 0 ? 'today' : age + ' days ago') + (age > STALE_DAYS ? ' · recheck, older than ' + STALE_DAYS + ' days' : ''),
+      verifiedColor: age > STALE_DAYS ? 'var(--color-accent-900)' : 'var(--color-neutral-700)',
+      markVerified: () => this.edit(x => { x.verified = 'Sep 28'; }),
+      newType: S.newType, onNewType: e => this.setState({ newType: e.target.value }), noNewType: !S.newType.trim(),
+      addType: () => { const v = S.newType.trim(); this.edit(x => { x.insp.splice(Math.max(0, x.insp.length - 1), 0, v); }); this.setState({ newType: '' }); },
+      facts: [['Submission', j.method], ['MH review target', j.mh + ' days'], ['Modular review target', j.mod + ' days'], ['Checklist source', j.src], ['Kind', j.kind === 'COUNTY' ? 'County (BOCC)' : 'City'], ['Active permits', String(j.active)]].map(([k, v]) => ({ k, v })),
+      dirty, discard: () => this.setState(s => ({ draft: clone(s.saved) })),
+      save: () => this.setState(s => ({ saved: clone(s.draft), toast: 'Saved · logged to ' + j.name + ' history' })),
+      toast: S.toast, hasToast: !!S.toast
+    };
+  }
+}
+</script>
+</body>
+</html>

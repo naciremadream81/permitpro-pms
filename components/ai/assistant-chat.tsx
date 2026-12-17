@@ -162,7 +162,7 @@ export function AssistantChat() {
         aria-label={open ? 'Close assistant' : 'Open PermitPro Assistant'}
         aria-expanded={open}
         className={cn(
-          'fixed bottom-5 right-5 z-40 flex h-12 w-12 items-center justify-center bg-accent text-accent-foreground shadow-lg transition-transform hover:scale-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]',
+          'pp-assistant-fab fixed bottom-5 right-5 z-40 flex h-12 w-12 items-center justify-center bg-accent text-accent-foreground shadow-lg transition-transform hover:scale-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]',
           open && 'rotate-90'
         )}
       >
@@ -175,7 +175,7 @@ export function AssistantChat() {
           role="dialog"
           aria-label="PermitPro Assistant"
           aria-modal="false"
-          className="fixed bottom-20 right-5 z-40 flex w-[360px] flex-col border border-border bg-surface shadow-xl"
+          className="pp-assistant-panel fixed bottom-20 right-5 z-40 flex w-[360px] flex-col border border-border bg-surface shadow-xl"
           style={{ height: '480px' }}
         >
           {/* Header */}

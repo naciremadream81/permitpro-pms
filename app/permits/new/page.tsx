@@ -43,7 +43,7 @@ export default function NewPermitPage() {
     jurisdictionNotes: '',
     permitType: 'Building' as const,
     status: 'New' as const,
-    internalStage: 'InProgress' as const,
+    internalStage: 'Assembling' as const,
     targetIssueDate: '',
     billingStatus: 'NotSent' as const,
     billingNotes: '',

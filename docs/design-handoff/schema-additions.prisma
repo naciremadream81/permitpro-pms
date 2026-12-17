@@ -1,0 +1,295 @@
+// Permit Pro: schema additions for the handoff designs.
+// Written against uploads/permitpro-pms/prisma/schema.prisma (as uploaded).
+// "ADD TO" blocks list only new fields; merge them into the existing models.
+// Everything is nullable or defaulted so one migration runs on existing data.
+
+// ---------------------------------------------------------------- enums (new)
+
+enum StructureType {
+  SINGLE_WIDE
+  DOUBLE_WIDE
+  MODULAR
+  SITE_BUILT
+}
+
+enum JurisdictionKind {
+  COUNTY // unincorporated, county BOCC
+  CITY   // inside city limits, city building department
+}
+
+enum AgreementStatus {
+  DRAFT
+  SENT
+  VIEWED
+  SIGNED
+}
+
+enum IntakeStatus {
+  SUBMITTED
+  APPROVED
+  RETURNED
+}
+
+enum InspectionResult {
+  NOT_SCHEDULED
+  SCHEDULED
+  PASS
+  PARTIAL
+  FAIL
+}
+
+enum GeneratedDocKind {
+  PDF
+  EMAIL
+  PRINT
+  SIGNATURE
+}
+
+enum StatusReportState {
+  DRAFT
+  SENT
+  DISCARDED
+}
+
+// ---------------------------------------------------------------- enum changes
+
+// ADD TO enum InternalStage:  Assembling
+// ADD TO enum NotificationChannel:  SMS
+// ADD TO enum NotificationType:
+//   PERMIT_LAPSING_30D, PERMIT_LAPSED, CREDENTIAL_EXPIRING_60D, CREDENTIAL_EXPIRING_30D,
+//   CREDENTIAL_EXPIRED, REVIEW_OVERDUE, CLIENT_DOCS_NEEDED, CLIENT_REQUEST_RETURNED,
+//   CLIENT_SUBMITTED, CLIENT_REVISIONS, CLIENT_ISSUED, CLIENT_INSPECTION_SCHEDULED,
+//   CLIENT_INSPECTION_FAILED, WEEKLY_REPORTS_UNSENT
+// ADD TO enum ContractorDocType:  INSTALLER_LICENSE, COI
+
+// ---------------------------------------------------------------- existing models
+
+// ADD TO model User
+//   isOut                Boolean  @default(false)   // reviewer out → backup reviewer used
+//   defaultForJurisdictions Jurisdiction[] @relation("DefaultReviewer")
+//   backupForJurisdictions  Jurisdiction[] @relation("BackupReviewer")
+
+// ADD TO model Customer
+//   legalName               String?
+//   baseLocation            String?
+//   primaryContactId        String?
+//   billingContactId        String?
+//   portalRequiresSignature Boolean @default(true)
+//   rateCard                RateCard?
+//   agreements              ServiceAgreement[]
+//   portalUsers             PortalUser[]
+//   intakeSubmissions       IntakeSubmission[]
+//   statusReports           StatusReport[]
+//   credentials             ContractorDocument[]   // see ContractorDocument.customerId
+
+// ADD TO model ContractorDocument   (the credential vault, now also for client-held credentials)
+//   contractorId          String?   // make NULLABLE: exactly one of contractorId / customerId is set
+//   customerId            String?
+//   customer              Customer? @relation(fields: [customerId], references: [id])
+//   renewalRequestedAt    DateTime?
+//   checklistItems        ChecklistItem[]
+//   @@index([customerId])
+
+// ADD TO model Jurisdiction
+//   kind                 JurisdictionKind @default(COUNTY)
+//   checklistSourceUrl   String?           // county BOCC or city building dept page
+//   inspectionListVerifiedAt DateTime?
+//   defaultReviewerId    String?
+//   defaultReviewer      User? @relation("DefaultReviewer", fields: [defaultReviewerId], references: [id])
+//   backupReviewerId     String?
+//   backupReviewer       User? @relation("BackupReviewer", fields: [backupReviewerId], references: [id])
+//   submissionMethod     String?
+//   portalUrl            String?
+//   mhTargetDays         Int @default(10)
+//   modularTargetDays    Int @default(15)
+//   permitLifeDays       Int @default(180)
+//   inspectionTypes      JurisdictionInspectionType[]
+
+// ADD TO model Requirement
+//   structureTypes       String @default("[\"*\"]")  // JSON array of StructureType, same pattern as permitTypes
+//   matchKeywords        String?                    // JSON string[] used by upload auto-match
+
+// ADD TO model ChecklistItem
+//   overrideReason       String?
+//   overriddenBy         String?
+//   overriddenAt         DateTime?
+//   contractorDocumentId String?   // link to a shared credential instead of a per-permit upload
+//   contractorDocument   ContractorDocument? @relation(fields: [contractorDocumentId], references: [id])
+//   // An item linked to an EXPIRED credential is a computed gate blocker (UI shows "Expired").
+
+// ADD TO model PermitPackage
+//   structureType        StructureType?
+//   parcelId             String?
+//   stockOrPo            String?
+//   serialNumbers        String @default("[]")  // JSON string[] (0–2)
+//   expedite             Boolean @default(false)
+//   serviceFeeSnapshot   String?   // JSON { base, expedite, revisions, retainerSlot, total }, frozen at approval
+//   submittedAt          DateTime?
+//   firstResponseAt      DateTime?  // jurisdiction's first answer; drives review-time report
+//   issuedAt             DateTime?
+//   lapsesAt             DateTime?  // recomputed on issue and every PASS inspection
+//   intakeSubmissionId   String? @unique
+//   inspections          Inspection[]
+//   generatedDocuments   GeneratedDocument[]
+//   unsortedFiles        PermitDocument[] @relation("Unsorted")  // or a boolean on PermitDocument
+
+// ADD TO model DocumentTemplate
+//   kind                 String @default("GENERAL")  // AGREEMENT | COVER_SHEET | CHECKLIST | STATUS_REPORT | EMAIL | EXTENSION_REQUEST
+//   signable             Boolean @default(false)
+//   permitScope          String @default("NONE")     // NONE | OPTIONAL | REQUIRED
+
+// ---------------------------------------------------------------- new models
+
+model JurisdictionInspectionType {
+  id             String       @id @default(cuid())
+  jurisdictionId String
+  jurisdiction   Jurisdiction @relation(fields: [jurisdictionId], references: [id], onDelete: Cascade)
+  name           String
+  sortOrder      Int
+  structureTypes String       @default("[\"*\"]")
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@index([jurisdictionId])
+}
+
+model Inspection {
+  id          String           @id @default(cuid())
+  packageId   String
+  package     PermitPackage    @relation(fields: [packageId], references: [id], onDelete: Cascade)
+  type        String           // copied from JurisdictionInspectionType.name at issue
+  sortOrder   Int
+  scheduledAt DateTime?
+  inspector   String?
+  result      InspectionResult @default(NOT_SCHEDULED)
+  notes       String?
+  photoPaths  String           @default("[]")
+  loggedBy    String?
+  loggedAt    DateTime?
+
+  @@index([packageId])
+  @@index([result])
+}
+
+model RateCard {
+  id                String    @id @default(cuid())
+  customerId        String?   @unique   // null = house default
+  customer          Customer? @relation(fields: [customerId], references: [id])
+  mhFee             Int       // cents
+  modularFee        Int
+  expediteFee       Int
+  revisionFee       Int
+  retainerMonthly   Int?
+  retainerFilings   Int?
+  markupPct         Decimal?  // deferred: prints blank while null
+  depositAmount     Int?      // deferred
+  travelPerMile     Int
+  travelRadiusMiles Int
+  updatedAt         DateTime  @updatedAt
+}
+
+model ServiceAgreement {
+  id               String          @id @default(cuid())
+  customerId       String
+  customer         Customer        @relation(fields: [customerId], references: [id])
+  templateId       String
+  templateVersion  Int
+  isAmendment      Boolean         @default(false)
+  status           AgreementStatus @default(DRAFT)
+  mergedSnapshot   String?         // JSON of every merge value, frozen at send
+  sentAt           DateTime?
+  sentById         String?
+  viewedAt         DateTime?
+  emailVerifiedAt  DateTime?       // one-time code confirmed
+  consentAt        DateTime?       // e-sign consent box
+  signedName       String?
+  signedAt         DateTime?
+  signedIp         String?
+  signedUserAgent  String?
+  documentSha256   String?
+  signedPdfPath    String?
+  countersignedById String?
+  createdAt        DateTime        @default(now())
+
+  @@index([customerId])
+  @@index([status])
+}
+
+model PortalUser {
+  id           String    @id @default(cuid())
+  customerId   String
+  customer     Customer  @relation(fields: [customerId], references: [id])
+  name         String
+  email        String    @unique
+  phone        String?
+  smsConsentAt DateTime? // null = texts off
+  notifyPrefs  String    @default("{}") // JSON { [event]: { email: bool, sms: bool } }
+  lastLoginAt  DateTime?
+  createdAt    DateTime  @default(now())
+}
+
+model IntakeSubmission {
+  id                String        @id @default(cuid())
+  customerId        String
+  customer          Customer      @relation(fields: [customerId], references: [id])
+  submittedById     String        // PortalUser
+  structureType     StructureType
+  siteAddress       String
+  jurisdictionId    String?
+  parcelId          String?
+  stockOrPo         String?
+  serialNumbers     String        @default("[]")
+  expedite          Boolean       @default(false)
+  attachments       String        @default("[]") // JSON [{ requirementId, storagePath }]
+  status            IntakeStatus  @default(SUBMITTED)
+  returnNote        String?
+  reviewedById      String?
+  reviewedAt        DateTime?
+  manualServiceFee  Int?          // required when SITE_BUILT
+  packageId         String?       @unique
+  createdAt         DateTime      @default(now())
+
+  @@index([status])
+  @@index([customerId])
+}
+
+model GeneratedDocument {
+  id         String           @id @default(cuid())
+  customerId String
+  packageId  String?
+  package    PermitPackage?   @relation(fields: [packageId], references: [id])
+  templateId String
+  version    Int
+  kind       GeneratedDocKind
+  filePath   String?
+  createdById String
+  createdAt  DateTime         @default(now())
+
+  @@index([customerId])
+  @@index([packageId])
+}
+
+model StatusReport {
+  id          String            @id @default(cuid())
+  customerId  String
+  customer    Customer          @relation(fields: [customerId], references: [id])
+  weekOf      DateTime
+  snapshot    String            // JSON of sections/rows at draft time
+  staffNote   String?
+  state       StatusReportState @default(DRAFT)
+  sentAt      DateTime?
+  sentById    String?
+  createdAt   DateTime          @default(now())
+
+  @@unique([customerId, weekOf])
+}
+
+model HouseSettings {
+  id                     String @id @default("house")
+  legalName              String
+  phone                  String?
+  baseLocation           String?
+  monthlyOperatingCost   Int    @default(0) // cents; Revenue what-if start value
+  credentialStaleDays    Int    @default(60)
+  inspectionListStaleDays Int   @default(60)
+}

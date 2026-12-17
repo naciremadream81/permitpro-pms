@@ -509,7 +509,7 @@ describe('task updates cannot reassign permit packages', () => {
 describe('permit detail status edits use gated status route', () => {
   it('posts status changes to /status instead of PATCH', () => {
     const source = fs.readFileSync(
-      path.join(process.cwd(), 'app/permits/[id]/permit-detail-client.tsx'),
+      path.join(process.cwd(), 'app/permits/[id]/permit-workspace.tsx'),
       'utf8'
     )
     assert.match(source, /\/api\/permits\/\$\{permit\.id\}\/status/)
@@ -520,7 +520,7 @@ describe('permit detail status edits use gated status route', () => {
 describe('Submit to county has a gated API route', () => {
   it('permit detail posts to /api/permits/:id/submit', () => {
     const source = fs.readFileSync(
-      path.join(process.cwd(), 'app/permits/[id]/permit-detail-client.tsx'),
+      path.join(process.cwd(), 'app/permits/[id]/permit-workspace.tsx'),
       'utf8'
     )
     assert.match(source, /\/api\/permits\/\$\{permit\.id\}\/submit/)
@@ -728,7 +728,7 @@ describe('document verification promotes linked checklist items', () => {
 
   it('permit detail verifies via the document verify API', () => {
     const source = fs.readFileSync(
-      path.join(process.cwd(), 'app/permits/[id]/permit-detail-client.tsx'),
+      path.join(process.cwd(), 'app/permits/[id]/permit-workspace.tsx'),
       'utf8'
     )
     assert.match(source, /\/api\/documents\/\$\{item\.document\.id\}\/verify/)

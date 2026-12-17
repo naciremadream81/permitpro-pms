@@ -46,6 +46,17 @@ async function main() {
     },
   })
 
+  // Reviewer — receives packages from "Send to review" when set as a
+  // jurisdiction's default reviewer (Settings → Jurisdictions).
+  await prisma.user.create({
+    data: {
+      email: 'reviewer@permitco.com',
+      name: 'Dana Cole',
+      passwordHash: await hashPassword('reviewer123'),
+      role: 'reviewer',
+    },
+  })
+
   // Create customers
   console.log('🏢 Creating customers...')
   const customers = await Promise.all([
@@ -549,6 +560,7 @@ async function main() {
   console.log(`   - ${permits.length} permit packages`)
   console.log(`   - Users: admin@permitco.com (password: admin123)`)
   console.log(`   - Users: user@permitco.com (password: user123)`)
+  console.log(`   - Users: reviewer@permitco.com (password: reviewer123)`)
 }
 
 main()

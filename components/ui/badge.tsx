@@ -12,11 +12,11 @@ export function Badge({
   ...props
 }: BadgeProps) {
   const baseStyles =
-    'inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-medium leading-none whitespace-nowrap'
+    'inline-flex items-center px-2.5 py-[3px] text-[11px] font-medium leading-[1.3] tracking-[0.02em] whitespace-nowrap'
 
   const variants = {
     default: 'bg-status-neutral text-status-neutral-foreground',
-    outline: 'border border-border text-muted bg-surface',
+    outline: 'border border-accent text-accent',
   }
 
   return (
