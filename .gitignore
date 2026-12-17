@@ -66,3 +66,8 @@ letsencrypt/
 
 # Uploaded permit documents (runtime storage)
 storage/
+
+# Playwright
+/test-results/
+/playwright-report/
+/e2e/.auth/
