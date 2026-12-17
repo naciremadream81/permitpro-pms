@@ -47,7 +47,8 @@ services:
       # Service configuration
       - "traefik.http.services.permitpro.loadbalancer.server.port=3000"
     healthcheck:
-      test: ["CMD", "node", "-e", "require('http').get('http://localhost:3000', (r) => {r.on('data',()=>{}); r.on('end',()=>process.exit(r.statusCode>=200&&r.statusCode<400?0:1))}).on('error',()=>process.exit(1))"]
+      # /api/health also checks the database, so a broken DB marks the container unhealthy.
+      test: ["CMD", "node", "-e", "require('http').get('http://localhost:3000/api/health', (r) => {r.on('data',()=>{}); r.on('end',()=>process.exit(r.statusCode===200?0:1))}).on('error',()=>process.exit(1))"]
       interval: 30s
       timeout: 10s
       retries: 3
