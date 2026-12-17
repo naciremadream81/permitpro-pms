@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
-import { databaseUrl, migrationUrl } from './database-url'
+import { databaseUrl, migrationUrl, splitDatabaseUrl } from './database-url'
 import { FL_COUNTIES, DEFAULT_REQUIREMENTS } from './counties-seed-data'
 
 test('databaseUrl accepts Postgres URLs and rejects others', () => {
@@ -19,6 +19,15 @@ test('migrationUrl prefers DIRECT_URL, falls back to DATABASE_URL, never throws 
   assert.equal(migrationUrl({ DATABASE_URL: 'postgresql://p/db' }), 'postgresql://p/db')
   assert.match(migrationUrl({}), /^postgresql:\/\//)
   assert.throws(() => migrationUrl({ DIRECT_URL: 'file:x' }), /DIRECT_URL/)
+})
+
+test('splitDatabaseUrl strips ?schema= for the pg driver', () => {
+  assert.deepEqual(splitDatabaseUrl('postgresql://u:p%40ss@h:6543/postgres?schema=permitpro&sslmode=require'), {
+    connectionString: 'postgresql://u:p%40ss@h:6543/postgres?sslmode=require',
+    schema: 'permitpro',
+  })
+  assert.equal(splitDatabaseUrl('postgresql://u@h/db').schema, 'public')
+  assert.throws(() => splitDatabaseUrl('postgresql://u@h/db?schema=a;drop'), /Invalid database schema/)
 })
 
 test('migrations are a single Postgres history', () => {

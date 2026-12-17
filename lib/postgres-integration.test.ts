@@ -9,7 +9,8 @@ const enabled = process.env.PG_INTEGRATION === '1'
 
 test('Postgres integration', { skip: !enabled && 'set PG_INTEGRATION=1 with a migrated DATABASE_URL' }, async (t) => {
   const { Client } = await import('pg')
-  const { prisma } = await import('./prisma')
+  const { prisma, dbSchema } = await import('./prisma')
+  const { splitDatabaseUrl } = await import('./database-url')
   const { deleteCustomerIfNoPackages } = await import('./safe-parent-delete')
   const { seedFloridaCounties } = await import('./seed-counties')
   after(() => prisma.$disconnect())
@@ -43,12 +44,12 @@ test('Postgres integration', { skip: !enabled && 'set PG_INTEGRATION=1 with a mi
       },
     })
 
-    const a = new Client({ connectionString: process.env.DATABASE_URL })
+    const a = new Client({ connectionString: splitDatabaseUrl(process.env.DATABASE_URL!).connectionString })
     await a.connect()
     try {
       await a.query('BEGIN')
       await a.query(
-        `INSERT INTO "PermitPackage" SELECT (jsonb_populate_record(p, jsonb_build_object('id', $1::text, 'customerId', $2::text))).* FROM "PermitPackage" p WHERE id = $3`,
+        `INSERT INTO "${dbSchema}"."PermitPackage" SELECT (jsonb_populate_record(p, jsonb_build_object('id', $1::text, 'customerId', $2::text))).* FROM "${dbSchema}"."PermitPackage" p WHERE id = $3`,
         [`${tag}-pkg`, customer.id, template.id]
       )
       const pending = deleteCustomerIfNoPackages(customer.id)

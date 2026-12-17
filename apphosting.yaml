@@ -19,13 +19,14 @@ scripts:
   buildCommand: npm run build:apphosting
 
 env:
-  # Supabase transaction pooler (port 6543). Used at runtime, and by the
-  # county seed during the build.
+  # Supabase transaction pooler (port 6543) + ?schema=permitpro. Used at
+  # runtime, and by the county seed during the build.
   - variable: DATABASE_URL
     secret: permitpro-database-url
     availability: [BUILD, RUNTIME]
 
-  # Supabase session pooler (port 5432). Used by `prisma migrate deploy`.
+  # Supabase session pooler (port 5432) + ?schema=permitpro. Used by
+  # `prisma migrate deploy`.
   - variable: DIRECT_URL
     secret: permitpro-direct-url
     availability: [BUILD]

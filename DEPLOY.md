@@ -48,10 +48,20 @@ Firebase App Hosting runs the app on Cloud Run. Its disk is wiped on every resta
 
 ### 2.1 Supabase
 
-1. Create a Supabase project (region `us-east-1` is closest to Florida). Save the database password.
-2. Open **Connect** and copy two connection strings, with the password filled in (URL-encode special characters):
+PermitPro uses the Supabase project `qhzptrwbsyrqxfhabeit` (us-east-1). Its tables live in their own **`permitpro`** schema, not `public`. Supabase's Data API exposes `public` to anyone holding the project's anon key, and `permitpro` is not exposed: the `anon`, `authenticated` and `service_role` roles have no access to it. The schema and its Prisma migration record are already in place, so the first deploy has no migrations to run.
+
+1. Supabase dashboard → the project → **Connect**. Copy two connection strings, with the database password filled in (URL-encode special characters; reset the password under **Database settings** if you don't have it):
    - **Transaction pooler**, port `6543` → used by the app at runtime.
    - **Session pooler**, port `5432` → used for migrations.
+2. Append **`?schema=permitpro`** to both (or `&schema=permitpro` if the URL already has a `?`). Without it the app would look for its tables in `public`.
+
+Example shape (the host is shown in the Connect dialog):
+
+```
+postgresql://postgres.qhzptrwbsyrqxfhabeit:<password>@<pooler-host>:6543/postgres?schema=permitpro
+```
+
+To use a different Supabase project, create it, then run `npx prisma migrate deploy` once with `DIRECT_URL` set to its session pooler URL plus `?schema=permitpro`; the first build would also do this.
 
 ### 2.2 Firebase project
 
@@ -68,11 +78,11 @@ firebase apphosting:backends:create --project <project-id>
 Each command prompts for the value and grants the backend access:
 
 ```bash
-firebase apphosting:secrets:set permitpro-database-url   # Supabase transaction pooler URL (6543)
+firebase apphosting:secrets:set permitpro-database-url   # transaction pooler URL (6543) + ?schema=permitpro
 ```
 
 ```bash
-firebase apphosting:secrets:set permitpro-direct-url     # Supabase session pooler URL (5432)
+firebase apphosting:secrets:set permitpro-direct-url     # session pooler URL (5432) + ?schema=permitpro
 ```
 
 ```bash
@@ -106,7 +116,7 @@ Push to `main` (or start a rollout in the console). The build runs `npm run buil
 Production starts with no users. Create the first admin from your machine with the session pooler URL:
 
 ```bash
-ADMIN_EMAIL='you@yourcompany.com' ADMIN_NAME='Your Name' ADMIN_PASSWORD='a-long-password' DATABASE_URL='<session pooler URL>' npm run db:create-admin
+ADMIN_EMAIL='you@yourcompany.com' ADMIN_NAME='Your Name' ADMIN_PASSWORD='a-long-password' DATABASE_URL='<session pooler URL>?schema=permitpro' npm run db:create-admin
 ```
 
 Sign in, then add the rest of the team under **Settings → Users**.
@@ -168,7 +178,7 @@ For exposing a self-hosted instance without opening firewall ports, see **[cloud
 
 | Variable          | Description |
 |-------------------|-------------|
-| `DATABASE_URL`    | PostgreSQL URL used at runtime (Supabase: transaction pooler, port 6543) |
+| `DATABASE_URL`    | PostgreSQL URL used at runtime (Supabase: transaction pooler, port 6543). `?schema=<name>` selects the schema (Supabase: `permitpro`; default `public`) |
 | `DIRECT_URL`      | PostgreSQL URL for migrations (Supabase: session pooler, port 5432). Defaults to `DATABASE_URL` |
 | `AUTH_SECRET`     | Session signing secret (`openssl rand -base64 32`). `NEXTAUTH_SECRET` also works |
 | `GCS_BUCKET`      | Cloud Storage bucket for uploads. On App Hosting it defaults to the project's Firebase bucket |

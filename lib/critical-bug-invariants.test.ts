@@ -372,14 +372,14 @@ describe('customer/contractor delete is atomic against cascade wipe', () => {
       path.join(process.cwd(), 'lib/safe-parent-delete.ts'),
       'utf8'
     )
-    assert.match(source, /DELETE FROM "Customer"/)
-    assert.match(source, /DELETE FROM "Contractor"/)
+    assert.match(source, /DELETE FROM \$\{table\('Customer'\)\}/)
+    assert.match(source, /DELETE FROM \$\{table\('Contractor'\)\}/)
     assert.match(source, /AND NOT EXISTS/)
-    assert.match(source, /FROM "PermitPackage"/)
+    assert.match(source, /FROM \$\{table\('PermitPackage'\)\}/)
     // Postgres READ COMMITTED: without locking the parent first, a concurrent
     // package insert is invisible to the DELETE and gets cascade-wiped.
-    assert.match(source, /FROM "Customer" WHERE "id" = \$\{id\} FOR UPDATE/)
-    assert.match(source, /FROM "Contractor" WHERE "id" = \$\{id\} FOR UPDATE/)
+    assert.match(source, /FROM \$\{table\('Customer'\)\} WHERE "id" = \$\{id\} FOR UPDATE/)
+    assert.match(source, /FROM \$\{table\('Contractor'\)\} WHERE "id" = \$\{id\} FOR UPDATE/)
     assert.match(source, /\$transaction/)
     assert.doesNotMatch(
       source,
@@ -613,7 +613,7 @@ describe('Prisma CLI and client stay on the same major', () => {
     assert.match(prismaSingleton, /from '@prisma\/client'/)
     assert.match(
       prismaSingleton,
-      /adapter:\s*new PrismaPg\(/,
+      /adapter:\s*new PrismaPg\(\{ connectionString \}, \{ schema \}\)/,
       'Prisma 7 must construct PrismaClient with the Postgres driver adapter'
     )
     assert.ok(

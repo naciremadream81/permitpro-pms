@@ -6,6 +6,12 @@
  * DIRECT_URL   — used by Prisma CLI for migrations. On Supabase this is the
  *   session pooler or direct connection (port 5432). Falls back to
  *   DATABASE_URL when unset (local Postgres, Docker).
+ *
+ * Both may carry Prisma's `?schema=<name>` parameter to keep the app's
+ * tables out of `public` (on Supabase, `public` is exposed through the
+ * Data API to anyone holding the anon key). Prisma CLI reads it natively;
+ * at runtime splitDatabaseUrl() strips it for the pg driver and hands it to
+ * the Prisma adapter and to raw SQL (see lib/prisma.ts).
  */
 
 const LOCAL_DEFAULT = 'postgresql://postgres:postgres@localhost:5432/permitpro'
@@ -40,4 +46,15 @@ export function migrationUrl(
 ): string {
   const url = env.DIRECT_URL || env.DATABASE_URL
   return url ? check(env.DIRECT_URL ? 'DIRECT_URL' : 'DATABASE_URL', url) : LOCAL_DEFAULT
+}
+
+const IDENTIFIER = /^[A-Za-z_][A-Za-z0-9_]*$/
+
+/** Split `?schema=` off a Postgres URL. Schema defaults to `public`. */
+export function splitDatabaseUrl(url: string): { connectionString: string; schema: string } {
+  const parsed = new URL(url)
+  const schema = parsed.searchParams.get('schema') || 'public'
+  if (!IDENTIFIER.test(schema)) throw new Error(`Invalid database schema name: ${schema}`)
+  parsed.searchParams.delete('schema')
+  return { connectionString: parsed.toString(), schema }
 }

@@ -13,9 +13,12 @@
  * FOR KEY SHARE on the parent) and blocks new ones until we commit. The
  * DELETE … AND NOT EXISTS that follows runs with a fresh snapshot that sees
  * every committed package.
+ *
+ * Table names are schema-qualified via table(): raw SQL does not get the
+ * Prisma adapter's schema option.
  */
 
-import { prisma } from '@/lib/prisma'
+import { prisma, table } from '@/lib/prisma'
 
 export type ParentDeleteResult = 'deleted' | 'has_packages' | 'not_found'
 
@@ -24,15 +27,15 @@ export async function deleteCustomerIfNoPackages(
 ): Promise<ParentDeleteResult> {
   return prisma.$transaction(async (tx) => {
     const locked = await tx.$queryRaw<Array<{ id: string }>>`
-      SELECT "id" FROM "Customer" WHERE "id" = ${id} FOR UPDATE
+      SELECT "id" FROM ${table('Customer')} WHERE "id" = ${id} FOR UPDATE
     `
     if (locked.length === 0) return 'not_found'
 
     const deleted = await tx.$executeRaw`
-      DELETE FROM "Customer"
+      DELETE FROM ${table('Customer')}
       WHERE "id" = ${id}
       AND NOT EXISTS (
-        SELECT 1 FROM "PermitPackage" WHERE "customerId" = ${id}
+        SELECT 1 FROM ${table('PermitPackage')} WHERE "customerId" = ${id}
       )
     `
     return deleted > 0 ? 'deleted' : 'has_packages'
@@ -44,15 +47,15 @@ export async function deleteContractorIfNoPackages(
 ): Promise<ParentDeleteResult> {
   return prisma.$transaction(async (tx) => {
     const locked = await tx.$queryRaw<Array<{ id: string }>>`
-      SELECT "id" FROM "Contractor" WHERE "id" = ${id} FOR UPDATE
+      SELECT "id" FROM ${table('Contractor')} WHERE "id" = ${id} FOR UPDATE
     `
     if (locked.length === 0) return 'not_found'
 
     const deleted = await tx.$executeRaw`
-      DELETE FROM "Contractor"
+      DELETE FROM ${table('Contractor')}
       WHERE "id" = ${id}
       AND NOT EXISTS (
-        SELECT 1 FROM "PermitPackage" WHERE "contractorId" = ${id}
+        SELECT 1 FROM ${table('PermitPackage')} WHERE "contractorId" = ${id}
       )
     `
     return deleted > 0 ? 'deleted' : 'has_packages'
