@@ -1,10 +1,10 @@
-# PermitPro PMS: Handover (updated 2026-12-17 07:10 UTC)
+# PermitPro PMS: Handover (updated 2026-12-17)
 
 Start here in a new chat. Read this file, then `DEPLOY.md` §2.
 
 ## Where things stand
 
-**Code: done and merged.** `main` is at `cc405b8`, from PR #121
+**Code: done and merged.** `main` got the Postgres move in `cc405b8`, from PR #121
 ("Move to Postgres and Cloud Storage for Firebase App Hosting"). CI was
 green on it: lint/typecheck, unit tests with a Postgres service, and the
 production build.
@@ -108,13 +108,16 @@ cloud sessions) and runs `firebase login` there first.
 
 ## Repo housekeeping
 
-- Branch consolidation appears done: remote branches are down to `main`, one
-  Claude branch and 5 Dependabot branches, and 46 archive tags exist.
-- Open PRs as of this writing:
-  - #122 `claude/dependency-loop-guards`: CI guards + vendored guacamole build.
-  - #119, #123, #124, #125: Dependabot bumps for react-hook-form, postcss,
-    prisma and tailwind-merge. **#124 bumps Prisma.** Check that it keeps
-    `@prisma/adapter-pg` on the same version as `prisma` / `@prisma/client`.
+- Branch consolidation appears done: 46 archive tags exist, and only `main`,
+  Claude branches and Dependabot branches remain on the remote.
+- Merged since the previous update: #122 (CI guards + vendored guacamole
+  build), #119 (react-hook-form), #123 (postcss), #126 (upload hygiene),
+  #124 (Prisma 7.10.1; lockfile keeps `prisma`, `@prisma/client`,
+  `@prisma/adapter-pg` and `@prisma/engines` all on 7.10.1) and #125
+  (tailwind-merge 3.7.3). No Dependabot PRs are open as of 2026-12-17.
+- Open: #128, which adds a Playwright end-to-end suite and a CI job. Not yet
+  reviewed in this handover.
+- Supabase project `qhzptrwbsyrqxfhabeit` was `ACTIVE_HEALTHY` on 2026-12-17.
 - Not addressed:
   - Review findings on the `naciremadream81/trillion` repo (PRs #23 and #25).
   - Customer uploads under `storage/permits/` (9 files) and old SQLite
