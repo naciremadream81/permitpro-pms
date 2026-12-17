@@ -23,23 +23,23 @@ env:
   # runtime, and by the county seed during the build.
   - variable: DATABASE_URL
     secret: permitpro-database-url
-    availability: [BUILD, RUNTIME]
+    availability: [ BUILD, RUNTIME ]
 
   # Supabase session pooler (port 5432) + ?schema=permitpro. Used by
   # `prisma migrate deploy`.
   - variable: DIRECT_URL
     secret: permitpro-direct-url
-    availability: [BUILD]
+    availability: [ BUILD ]
 
   # Signs session cookies. Generate with: openssl rand -base64 32
   - variable: AUTH_SECRET
     secret: permitpro-auth-secret
-    availability: [RUNTIME]
+    availability: [ RUNTIME ]
 
   # Bearer token for /api/cron/* (called by Cloud Scheduler).
   - variable: CRON_SECRET
     secret: permitpro-cron-secret
-    availability: [RUNTIME]
+    availability: [ RUNTIME ]
 
   # Uploads go to Cloud Storage. Unset, the project's default Firebase
   # Storage bucket (from FIREBASE_CONFIG) is used.
@@ -48,8 +48,15 @@ env:
 
   - variable: NEXT_PUBLIC_SHOW_DEMO_CREDENTIALS
     value: "false"
-    availability: [BUILD, RUNTIME]
-
+    availability: [ BUILD, RUNTIME ]
+  - variable: PERMITPRO_DATABASE_URL
+    secret: permitpro-database-url
+  - variable: PERMITPRO_DIRECT_URL
+    secret: permitpro-direct-url
+  - variable: PERMITPRO_AUTH_SECRET
+    secret: permitpro-auth-secret
+  - variable: PERMITPRO_CRON_SECRET
+    secret: permitpro-cron-secret
   # Business details shown in the footer and policy pages (build-time).
   # - variable: NEXT_PUBLIC_BUSINESS_LEGAL_NAME
   #   value: "Your Company LLC"
