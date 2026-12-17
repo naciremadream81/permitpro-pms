@@ -117,5 +117,8 @@ cloud sessions) and runs `firebase login` there first.
     `@prisma/adapter-pg` on the same version as `prisma` / `@prisma/client`.
 - Not addressed:
   - Review findings on the `naciremadream81/trillion` repo (PRs #23 and #25).
-  - Whether real customer documents were ever committed under `storage/`.
-    Worth auditing git history.
+  - Customer uploads under `storage/permits/` (9 files) and old SQLite
+    files (`dev.db`, `prisma/dev.db`) are no longer tracked (PR #126, guarded
+    by `lib/repo-hygiene.test.ts`), but they are **still in git history and
+    in the archive tags**. Purging them needs `git filter-repo` plus a force
+    push by the owner.
