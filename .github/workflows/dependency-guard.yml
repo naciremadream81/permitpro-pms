@@ -1,0 +1,42 @@
+name: Dependency guard
+
+# Dependency-update PRs (Dependabot, or a batch PR labelled `dependencies`) may only
+# change dependency versions. Anything else (test list, lint/TS config, test files,
+# Dependabot ignores) fails here, so "CI is green" cannot be reached by weakening CI.
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+permissions:
+  contents: read
+
+jobs:
+  allowlist:
+    name: Dependency diff allowlist
+    runs-on: ubuntu-latest
+    if: >-
+      startsWith(github.head_ref, 'dependabot/') ||
+      contains(github.event.pull_request.labels.*.name, 'dependencies')
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        env:
+          DATABASE_URL: "file:./ci.db"
+        run: npm ci --ignore-scripts
+
+      - name: Check diff against base
+        run: npx tsx scripts/ci/check-dependency-diff.ts ${{ github.event.pull_request.base.sha }} HEAD

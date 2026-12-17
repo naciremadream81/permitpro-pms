@@ -19,9 +19,9 @@ async function getContractors(searchParams: { [key: string]: string | string[] |
   const where = search
     ? {
         OR: [
-          { companyName: { contains: search, mode: 'insensitive' } },
-          { licenseNumber: { contains: search, mode: 'insensitive' } },
-          { email: { contains: search, mode: 'insensitive' } },
+          { companyName: { contains: search, mode: 'insensitive' as const } },
+          { licenseNumber: { contains: search, mode: 'insensitive' as const } },
+          { email: { contains: search, mode: 'insensitive' as const } },
         ],
       }
     : {}

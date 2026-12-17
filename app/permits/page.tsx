@@ -88,11 +88,11 @@ async function getPermits(searchParams: { [key: string]: string | string[] | und
   if (search) {
     andClauses.push({
       OR: [
-        { projectName: { contains: search } },
-        { projectAddress: { contains: search } },
-        { permitNumber: { contains: search } },
-        { customer: { name: { contains: search } } },
-        { contractor: { companyName: { contains: search } } },
+        { projectName: { contains: search, mode: 'insensitive' as const } },
+        { projectAddress: { contains: search, mode: 'insensitive' as const } },
+        { permitNumber: { contains: search, mode: 'insensitive' as const } },
+        { customer: { name: { contains: search, mode: 'insensitive' as const } } },
+        { contractor: { companyName: { contains: search, mode: 'insensitive' as const } } },
       ],
     })
   }
