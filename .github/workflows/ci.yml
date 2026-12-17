@@ -15,7 +15,7 @@ permissions:
   contents: read
 
 env:
-  DATABASE_URL: "file:./ci.db"
+  DATABASE_URL: "postgresql://postgres:postgres@localhost:5432/permitpro"
   NEXT_TELEMETRY_DISABLED: "1"
 
 jobs:
@@ -49,6 +49,20 @@ jobs:
     name: Unit tests
     runs-on: ubuntu-latest
 
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: permitpro
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -65,7 +79,15 @@ jobs:
       - name: Generate Prisma client
         run: npx prisma generate
 
+      - name: Apply migrations
+        run: npx prisma migrate deploy
+
+      - name: Check schema matches migrations
+        run: npx prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --exit-code
+
       - name: Run tests
+        env:
+          PG_INTEGRATION: "1"
         run: npm test
 
   build:

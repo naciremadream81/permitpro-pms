@@ -1,0 +1,64 @@
+# Firebase App Hosting configuration.
+# Setup steps: DEPLOY.md → "Firebase App Hosting".
+#
+# Secrets live in Cloud Secret Manager. Create them once with
+#   firebase apphosting:secrets:set <name>
+# (the CLI also grants this backend access to each one).
+
+runConfig:
+  minInstances: 0
+  maxInstances: 4
+  concurrency: 80
+  cpu: 1
+  memoryMiB: 1024
+
+scripts:
+  # Apply migrations and load the 67 Florida county checklists (additive,
+  # idempotent) before building. A failed migration fails the rollout, so
+  # the new code never serves against an old schema.
+  buildCommand: npm run build:apphosting
+
+env:
+  # Supabase transaction pooler (port 6543). Used at runtime, and by the
+  # county seed during the build.
+  - variable: DATABASE_URL
+    secret: permitpro-database-url
+    availability: [BUILD, RUNTIME]
+
+  # Supabase session pooler (port 5432). Used by `prisma migrate deploy`.
+  - variable: DIRECT_URL
+    secret: permitpro-direct-url
+    availability: [BUILD]
+
+  # Signs session cookies. Generate with: openssl rand -base64 32
+  - variable: AUTH_SECRET
+    secret: permitpro-auth-secret
+    availability: [RUNTIME]
+
+  # Bearer token for /api/cron/* (called by Cloud Scheduler).
+  - variable: CRON_SECRET
+    secret: permitpro-cron-secret
+    availability: [RUNTIME]
+
+  # Uploads go to Cloud Storage. Unset, the project's default Firebase
+  # Storage bucket (from FIREBASE_CONFIG) is used.
+  # - variable: GCS_BUCKET
+  #   value: your-project.firebasestorage.app
+
+  - variable: NEXT_PUBLIC_SHOW_DEMO_CREDENTIALS
+    value: "false"
+    availability: [BUILD, RUNTIME]
+
+  # Business details shown in the footer and policy pages (build-time).
+  # - variable: NEXT_PUBLIC_BUSINESS_LEGAL_NAME
+  #   value: "Your Company LLC"
+  #   availability: [BUILD, RUNTIME]
+  # - variable: NEXT_PUBLIC_BUSINESS_EMAIL
+  #   value: "legal@yourcompany.com"
+  #   availability: [BUILD, RUNTIME]
+  # - variable: NEXT_PUBLIC_SUPPORT_EMAIL
+  #   value: "support@yourcompany.com"
+  #   availability: [BUILD, RUNTIME]
+  # - variable: NEXT_PUBLIC_GOVERNING_LAW_STATE
+  #   value: "Florida"
+  #   availability: [BUILD, RUNTIME]

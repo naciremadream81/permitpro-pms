@@ -1,61 +1,44 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtemp, rm } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
+import fs from 'node:fs'
 import path from 'node:path'
-import Database from 'better-sqlite3'
-import { PrismaClient } from '@prisma/client'
-import { PrismaBetterSqlite3 } from '@prisma/adapter-better-sqlite3'
-import { databaseUrl } from './database-url'
-import { createRequire } from 'node:module'
+import { databaseUrl, migrationUrl } from './database-url'
+import { FL_COUNTIES, DEFAULT_REQUIREMENTS } from './counties-seed-data'
 
-test('the Prisma adapter shares the app\'s single better-sqlite3 install', () => {
-  // If the root better-sqlite3 drifts outside the adapter's range, npm nests a
-  // second copy under the adapter. Next's webpack server build then bundles
-  // that nested copy, whose `bindings` loader cannot find its .node file, and
-  // every database query fails at runtime with "Could not locate the bindings
-  // file" while type checking, tests and the build all still pass.
-  const fromRoot = createRequire(path.resolve('package.json')).resolve('better-sqlite3')
-  const adapterEntry = createRequire(path.resolve('package.json')).resolve('@prisma/adapter-better-sqlite3')
-  const fromAdapter = createRequire(adapterEntry).resolve('better-sqlite3')
-  assert.equal(fromAdapter, fromRoot)
+test('databaseUrl accepts Postgres URLs and rejects others', () => {
+  assert.equal(databaseUrl('postgresql://u:p@h:6543/db'), 'postgresql://u:p@h:6543/db')
+  assert.equal(databaseUrl('postgres://u@h/db'), 'postgres://u@h/db')
+  assert.throws(() => databaseUrl('file:./dev.db'), /PostgreSQL/)
 })
 
-test('SQLite URLs retain schema-relative paths', () => {
-  assert.equal(databaseUrl('file:./dev.db'), `file:${path.resolve('prisma/dev.db')}`)
-  assert.equal(databaseUrl('file:/app/data/dev.db'), 'file:/app/data/dev.db')
-  assert.equal(databaseUrl('file::memory:'), 'file::memory:')
-  assert.throws(() => databaseUrl('postgres://localhost/test'), /SQLite/)
+test('migrationUrl prefers DIRECT_URL, falls back to DATABASE_URL, never throws when unset', () => {
+  assert.equal(
+    migrationUrl({ DIRECT_URL: 'postgresql://d/db', DATABASE_URL: 'postgresql://p/db' }),
+    'postgresql://d/db'
+  )
+  assert.equal(migrationUrl({ DATABASE_URL: 'postgresql://p/db' }), 'postgresql://p/db')
+  assert.match(migrationUrl({}), /^postgresql:\/\//)
+  assert.throws(() => migrationUrl({ DIRECT_URL: 'file:x' }), /DIRECT_URL/)
 })
 
-test('Prisma 7 reads and writes existing Prisma 6 millisecond timestamps', async () => {
-  const dir = await mkdtemp(path.join(tmpdir(), 'permitpro-prisma-'))
-  const filename = path.join(dir, 'test.db')
-  const db = new Database(filename)
-  db.exec(`CREATE TABLE User (
-    id TEXT PRIMARY KEY, email TEXT NOT NULL, name TEXT NOT NULL,
-    passwordHash TEXT NOT NULL, role TEXT NOT NULL, isOut BOOLEAN NOT NULL DEFAULT false,
-    createdAt DATETIME NOT NULL, updatedAt DATETIME NOT NULL
-  )`)
-  const date = new Date('2026-01-02T12:34:56.000Z')
-  db.prepare('INSERT INTO User (id, email, name, passwordHash, role, createdAt, updatedAt) VALUES (?, ?, ?, ?, ?, ?, ?)')
-    .run('legacy', 'test@example.com', 'Test', 'hash', 'coordinator', date.getTime(), date.getTime())
-  db.close()
-  const prisma = new PrismaClient({
-    adapter: new PrismaBetterSqlite3({ url: `file:${filename}` }, { timestampFormat: 'unixepoch-ms' }),
-  })
-  try {
-    const user = await prisma.user.findUniqueOrThrow({ where: { id: 'legacy' } })
-    assert.equal(user.createdAt.toISOString(), date.toISOString())
-    await prisma.user.update({ where: { id: 'legacy' }, data: { name: 'Updated' } })
-    const updated = await prisma.user.findUniqueOrThrow({ where: { id: 'legacy' } })
-    assert.equal(updated.name, 'Updated')
-    const rows = await prisma.$queryRawUnsafe<Array<{ storageType: string }>>(
-      'SELECT typeof(updatedAt) AS storageType FROM User WHERE id = \'legacy\''
-    )
-    assert.equal(rows[0].storageType, 'integer')
-  } finally {
-    await prisma.$disconnect()
-    await rm(dir, { recursive: true, force: true })
+test('migrations are a single Postgres history', () => {
+  const lock = fs.readFileSync(path.resolve('prisma/migrations/migration_lock.toml'), 'utf8')
+  assert.match(lock, /provider = "postgresql"/)
+  const dirs = fs.readdirSync(path.resolve('prisma/migrations'), { withFileTypes: true }).filter((d) => d.isDirectory())
+  for (const d of dirs) {
+    const sql = fs.readFileSync(path.resolve('prisma/migrations', d.name, 'migration.sql'), 'utf8')
+    assert.doesNotMatch(sql, /AUTOINCREMENT|PRAGMA|\bDATETIME\b/, `${d.name} contains SQLite SQL`)
   }
+})
+
+test('Florida county checklists: all 67 counties, unique codes, seeded on every path', () => {
+  assert.equal(FL_COUNTIES.length, 67)
+  assert.equal(new Set(FL_COUNTIES.map((c) => c.code)).size, 67)
+  assert.equal(new Set(FL_COUNTIES.map((c) => c.name)).size, 67)
+  assert.ok(DEFAULT_REQUIREMENTS.length > 0)
+  for (const file of ['prisma/seed.ts', 'scripts/seed-counties.ts', 'app/api/admin/counties/seed/route.ts']) {
+    assert.match(fs.readFileSync(path.resolve(file), 'utf8'), /seedFloridaCounties\(/, `${file} must seed counties`)
+  }
+  const pkg = JSON.parse(fs.readFileSync(path.resolve('package.json'), 'utf8'))
+  assert.equal(pkg.scripts['db:seed:counties'], 'tsx scripts/seed-counties.ts')
 })

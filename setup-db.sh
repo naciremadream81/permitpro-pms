@@ -138,10 +138,12 @@ if [ "$SKIP_ENV" != true ]; then
     
     # Create .env file
     cat > "$ENV_FILE" << EOF
-# Database
-# SQLite database file (for development)
-# For production, use PostgreSQL: postgresql://user:password@localhost:5432/permitdb
-DATABASE_URL="file:./dev.db"
+# Database (PostgreSQL)
+# Local Postgres, e.g.: docker run -d -p 5432:5432 -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=permitpro postgres:16
+DATABASE_URL="postgresql://postgres:postgres@localhost:5432/permitpro"
+# Migrations connection; only needed when DATABASE_URL goes through a
+# transaction pooler (e.g. Supabase port 6543).
+# DIRECT_URL="postgresql://..."
 
 # NextAuth Configuration
 # URL where your application is accessible
@@ -167,7 +169,7 @@ print_header "Step 4: Setting Up Database"
 
 # Run Prisma migrations
 print_step "Running Prisma migrations..."
-if npx prisma migrate dev --name init; then
+if npx prisma migrate deploy; then
     print_success "Database migrations completed"
 else
     print_error "Failed to run migrations"

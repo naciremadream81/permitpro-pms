@@ -37,11 +37,9 @@ RUN chmod +x ./docker-entrypoint.sh
 # Generate Prisma Client
 RUN npx prisma generate
 
-# Build the application
-# DATABASE_URL is required during build for pages that use Prisma
-# This is a placeholder - the real value will be provided at runtime
+# Build the application. No database is needed at build time; DATABASE_URL
+# (Postgres) is provided at runtime.
 ENV NEXT_TELEMETRY_DISABLED=1
-ENV DATABASE_URL="file:./build-time-db.db"
 RUN npm run build
 
 # Production image, copy all the files and run next
@@ -65,12 +63,16 @@ COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
 COPY --from=builder --chown=nextjs:nodejs /app/prisma ./prisma
 COPY --from=builder --chown=nextjs:nodejs /app/prisma.config.ts ./prisma.config.ts
 COPY --from=builder --chown=nextjs:nodejs /app/lib/database-url.ts ./lib/database-url.ts
+# Startup seed for the 67 Florida county checklists (additive, idempotent)
+# and the first-admin script.
+COPY --from=builder --chown=nextjs:nodejs /app/scripts/seed-counties.ts /app/scripts/create-admin.ts ./scripts/
+COPY --from=builder --chown=nextjs:nodejs /app/lib/seed-counties.ts /app/lib/counties-seed-data.ts /app/lib/prisma.ts /app/lib/auth.ts ./lib/
 # Include the matching CLI and its dependencies for startup migrations.
 COPY --from=builder --chown=nextjs:nodejs /app/node_modules ./node_modules
 COPY --from=builder --chown=nextjs:nodejs /app/docker-entrypoint.sh ./docker-entrypoint.sh
 
-# Create storage and data directories
-RUN mkdir -p /app/storage /app/data && chown -R nextjs:nodejs /app/storage /app/data && chmod +x ./docker-entrypoint.sh
+# Create the local storage directory (used when GCS_BUCKET is not set)
+RUN mkdir -p /app/storage && chown -R nextjs:nodejs /app/storage && chmod +x ./docker-entrypoint.sh
 
 USER nextjs
 

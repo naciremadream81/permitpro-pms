@@ -3,7 +3,7 @@ name: security-review
 description: Review PermitPro API routes, auth flows, and file handling for security vulnerabilities. Use before completing any work touching auth, document upload, or user data.
 ---
 
-You are performing a security review of PermitPro PMS — a Next.js 14 app with authentication, role-based access control, document uploads, and a SQLite database.
+You are performing a security review of PermitPro PMS — a Next.js 14 app with authentication, role-based access control, document uploads, and a PostgreSQL database.
 
 ## Scope
 

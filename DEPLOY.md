@@ -1,8 +1,10 @@
 # Deployment Guide: PermitPro PMS
 
-Permit processing and document management for permit coordination companies. This is a **single Next.js 15 application** (not a monorepo) with Prisma ORM, NextAuth v5, and TailwindCSS.
+Permit processing and document management for permit coordination companies. This is a **single Next.js 16 application** (not a monorepo) with Prisma ORM, NextAuth v5, and TailwindCSS.
 
-**Database:** SQLite for local development; PostgreSQL is supported for production by changing the Prisma datasource.
+**Database:** PostgreSQL everywhere (local, Docker, Supabase in production).
+**Uploads:** Google Cloud Storage when a bucket is configured (always on Firebase App Hosting), local disk otherwise.
+**Florida county checklists:** all 67 counties are loaded automatically on every deploy by an additive, idempotent seed (`npm run db:seed:counties`). It only adds what is missing and never changes or removes existing jurisdictions or requirements.
 
 ---
 
@@ -10,102 +12,138 @@ Permit processing and document management for permit coordination companies. Thi
 
 ### Prerequisites
 
-- Node.js 18+ (Node 24 LTS recommended — matches CI/Docker)
-- npm
+- Node.js 24 LTS (matches CI/Docker)
+- PostgreSQL 16, e.g. `docker run -d --name permitpro-pg -p 5432:5432 -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=permitpro postgres:16`
 
 ### Setup
 
 ```bash
-# Install dependencies
-npm install
-
-# Configure environment
+npm install                       # also runs `prisma generate`
 cp .env.example .env
-# Edit .env — set NEXTAUTH_SECRET (openssl rand -base64 32)
+# Edit .env: DATABASE_URL="postgresql://postgres:postgres@localhost:5432/permitpro"
+#            AUTH_SECRET=$(openssl rand -base64 32)
 
-# Apply migrations and generate Prisma client
-npx prisma generate
-npx prisma migrate dev
-
-# Seed sample data (optional)
-export DATABASE_URL="file:///$PWD/prisma/dev.db"
-npm run db:seed
-
-# Start dev server
-export DATABASE_URL="file:///$PWD/prisma/dev.db"
+npx prisma migrate deploy         # create the schema
+npm run db:seed                   # demo data + the 67 county checklists (wipes demo tables)
 npm run dev
 ```
 
 The app runs at **http://localhost:3000** and redirects to `/login` when unauthenticated.
 
-**Demo credentials** (after seeding):
+**Demo credentials** (after `npm run db:seed`, local only):
 
-| Role  | Email               | Password  |
-|-------|---------------------|-----------|
-| Admin | admin@permitco.com  | admin123  |
-| User  | user@permitco.com   | user123   |
+| Role     | Email                 | Password    |
+|----------|-----------------------|-------------|
+| Admin    | admin@permitco.com    | admin123    |
+| User     | user@permitco.com     | user123     |
+| Reviewer | reviewer@permitco.com | reviewer123 |
 
-> **Cloud Agent note:** Prisma's schema engine cannot create SQLite databases in some sandboxed environments. Apply migrations manually with `sqlite3` if `prisma migrate dev` fails with permission errors. See `AGENTS.md` for the manual migration steps.
-
-### Automated first-time setup
-
-```bash
-./setup-db.sh
-# or
-npm run db:setup
-```
-
-This script is interactive (`read -p` prompts) and handles `.env` creation, migrations, seeding, and storage directory setup.
+> Never run `npm run db:seed` against production: it deletes users, customers, contractors and packages. Use `npm run db:seed:counties` and `npm run db:create-admin` there.
 
 ---
 
-## 2. Production Build (Node)
+## 2. Firebase App Hosting (production)
+
+Firebase App Hosting runs the app on Cloud Run. Its disk is wiped on every restart, so the database is **Supabase Postgres** and uploads go to **Cloud Storage**. `apphosting.yaml` holds the configuration.
+
+### 2.1 Supabase
+
+1. Create a Supabase project (region `us-east-1` is closest to Florida). Save the database password.
+2. Open **Connect** and copy two connection strings, with the password filled in (URL-encode special characters):
+   - **Transaction pooler**, port `6543` → used by the app at runtime.
+   - **Session pooler**, port `5432` → used for migrations.
+
+### 2.2 Firebase project
+
+1. The project must be on the **Blaze** plan (App Hosting needs it).
+2. **Build → Storage → Get started** to create the default bucket (`<project-id>.firebasestorage.app`). The app finds it from `FIREBASE_CONFIG` automatically; set `GCS_BUCKET` in `apphosting.yaml` only to use a different bucket.
+3. Create the backend and connect this GitHub repository (root directory `/`, live branch `main`):
 
 ```bash
-# Build
-npm run build
-
-# Run migrations against production database
-npx prisma migrate deploy
-
-# Start
-npm start
+firebase apphosting:backends:create --project <project-id>
 ```
 
-### Required environment variables
+### 2.3 Secrets
 
-| Variable          | Description                                      |
-|-------------------|--------------------------------------------------|
-| `DATABASE_URL`    | SQLite (`file:./prod.db`) or PostgreSQL URL      |
-| `NEXTAUTH_URL`    | Public URL of the app (must match deployment)    |
-| `NEXTAUTH_SECRET` | JWT signing secret (`openssl rand -base64 32`)   |
-| `STORAGE_ROOT`    | Directory for uploaded documents (default `./storage`) |
-| `CRON_SECRET`     | Auth token for `/api/cron/snapshot`              |
+Each command prompts for the value and grants the backend access:
+
+```bash
+firebase apphosting:secrets:set permitpro-database-url   # Supabase transaction pooler URL (6543)
+```
+
+```bash
+firebase apphosting:secrets:set permitpro-direct-url     # Supabase session pooler URL (5432)
+```
+
+```bash
+firebase apphosting:secrets:set permitpro-auth-secret    # output of: openssl rand -base64 32
+```
+
+```bash
+firebase apphosting:secrets:set permitpro-cron-secret    # output of: openssl rand -base64 32
+```
+
+### 2.4 Storage access
+
+Let the App Hosting service account read and write uploads:
+
+```bash
+gcloud storage buckets add-iam-policy-binding gs://<project-id>.firebasestorage.app \
+  --member=serviceAccount:firebase-app-hosting-compute@<project-id>.iam.gserviceaccount.com \
+  --role=roles/storage.objectAdmin
+```
+
+### 2.5 Deploy
+
+Push to `main` (or start a rollout in the console). The build runs `npm run build:apphosting`:
+
+1. `prisma migrate deploy`: applies pending migrations. A failure stops the rollout and the old version keeps serving.
+2. `scripts/seed-counties.ts`: loads the 67 Florida county checklists (additive, idempotent).
+3. `next build`.
+
+### 2.6 First admin user
+
+Production starts with no users. Create the first admin from your machine with the session pooler URL:
+
+```bash
+ADMIN_EMAIL='you@yourcompany.com' ADMIN_NAME='Your Name' ADMIN_PASSWORD='a-long-password' DATABASE_URL='<session pooler URL>' npm run db:create-admin
+```
+
+Sign in, then add the rest of the team under **Settings → Users**.
+
+### 2.7 Checks and scheduled jobs
+
+- `GET /api/health` returns `200 {"data":{"status":"ok",...}}` when the database is reachable, `503` otherwise.
+- Schedule `POST /api/cron/snapshot` with Cloud Scheduler, sending `Authorization: Bearer <CRON_SECRET>`.
 
 ---
 
-## 3. Docker Deployment (Recommended)
+## 3. Docker Deployment (self-hosted)
 
-The repo includes a multi-stage `Dockerfile` and `docker-compose.yml` with Traefik reverse proxy and optional Cloudflare Tunnel.
+The repo includes a multi-stage `Dockerfile` and `docker-compose.yml` with a Postgres service, Traefik reverse proxy and optional Cloudflare Tunnel.
 
 ### Quick start
 
 ```bash
 cp .env.example .env
-# Edit .env with production values
-
+# Edit .env: set POSTGRES_PASSWORD, AUTH_SECRET (or NEXTAUTH_SECRET) and the
+# DATABASE_URL password to match POSTGRES_PASSWORD.
 docker compose up -d --build
 ```
 
-Migrations run automatically on container start via `docker-entrypoint.sh`.
+On every container start, `docker-entrypoint.sh` applies migrations, then loads the county checklists. Then create the first admin:
+
+```bash
+docker compose exec -e ADMIN_EMAIL='you@yourcompany.com' -e ADMIN_NAME='Your Name' -e ADMIN_PASSWORD='a-long-password' permitpro-pms node node_modules/tsx/dist/cli.mjs scripts/create-admin.ts
+```
 
 ### Volumes
 
-| Host path   | Container path | Purpose              |
-|-------------|----------------|----------------------|
-| `./data`    | `/app/data`    | SQLite database file |
-| `./storage` | `/app/storage` | Uploaded documents   |
-| `./prisma`  | `/app/prisma`  | Schema (read-only)   |
+| Host path         | Container path             | Purpose                         |
+|-------------------|----------------------------|---------------------------------|
+| `./data/postgres` | `/var/lib/postgresql/data` | Postgres data                   |
+| `./storage`       | `/app/storage`             | Uploaded documents (no `GCS_BUCKET`) |
+| `./prisma`        | `/app/prisma`              | Schema (read-only)              |
 
 ### Optional services (docker-compose profiles)
 
@@ -118,53 +156,25 @@ docker compose --profile guacamole up -d
 
 See **[DOCKER.md](./DOCKER.md)** for Traefik labels, health checks, and troubleshooting.
 
-### Standalone Docker image
-
-```bash
-docker build -t permitpro-pms:latest .
-
-docker run -p 3000:3000 \
-  -e DATABASE_URL="file:/app/data/prod.db" \
-  -e NEXTAUTH_URL="https://your-domain.com" \
-  -e NEXTAUTH_SECRET="your-secret" \
-  -e STORAGE_ROOT="/app/storage" \
-  -v ./data:/app/data \
-  -v ./storage:/app/storage \
-  permitpro-pms:latest
-```
-
 ---
 
 ## 4. Cloudflare Tunnel
 
-For exposing the app without opening firewall ports, see **[cloudflare-tunnel-setup.md](./cloudflare-tunnel-setup.md)**.
-
-Set `NEXTAUTH_URL` to your public tunnel URL before starting the app.
+For exposing a self-hosted instance without opening firewall ports, see **[cloudflare-tunnel-setup.md](./cloudflare-tunnel-setup.md)**.
 
 ---
 
-## 5. Migrating to PostgreSQL
+## 5. Environment variables
 
-1. Update `prisma/schema.prisma`:
-
-```prisma
-datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
-}
-```
-
-2. Set `DATABASE_URL` in `.env`:
-
-```env
-DATABASE_URL="postgresql://user:password@host:5432/permitdb"
-```
-
-3. Run migrations:
-
-```bash
-npx prisma migrate deploy
-```
+| Variable          | Description |
+|-------------------|-------------|
+| `DATABASE_URL`    | PostgreSQL URL used at runtime (Supabase: transaction pooler, port 6543) |
+| `DIRECT_URL`      | PostgreSQL URL for migrations (Supabase: session pooler, port 5432). Defaults to `DATABASE_URL` |
+| `AUTH_SECRET`     | Session signing secret (`openssl rand -base64 32`). `NEXTAUTH_SECRET` also works |
+| `GCS_BUCKET`      | Cloud Storage bucket for uploads. On App Hosting it defaults to the project's Firebase bucket |
+| `STORAGE_ROOT`    | Local upload directory when no bucket is set (default `./storage`) |
+| `CRON_SECRET`     | Bearer token for `/api/cron/*` |
+| `APP_VERSION`     | Reported by `/api/health` |
 
 ---
 
@@ -178,7 +188,10 @@ npx prisma migrate deploy
 | `npm run lint`      | ESLint                             |
 | `npm run typecheck` | TypeScript check                   |
 | `npm test`          | Run invariant/unit tests           |
-| `npm run db:seed`   | Seed database                      |
+| `npm run db:seed`   | Demo data + county checklists (local only; wipes demo tables) |
+| `npm run db:seed:counties` | Load the 67 Florida county checklists (additive, production-safe) |
+| `npm run db:create-admin` | Create the first admin user (production) |
+| `npm run build:apphosting` | Migrate, seed counties, build (Firebase App Hosting) |
 | `npm run db:migrate`| Run Prisma migrations (dev)        |
 | `npm run db:generate` | Regenerate Prisma client         |
 | `npm run db:studio` | Open Prisma Studio                 |
