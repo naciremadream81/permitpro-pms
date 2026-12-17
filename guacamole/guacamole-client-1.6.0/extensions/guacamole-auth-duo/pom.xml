@@ -118,12 +118,9 @@
             </exclusions>
         </dependency>
 
-        <!-- Force the use of a consistent version of Kotlin standard library common -->
-        <dependency>
-            <groupId>org.jetbrains.kotlin</groupId>
-            <artifactId>kotlin-stdlib-common</artifactId>
-            <version>${kotlin.version}</version>
-        </dependency>
+        <!-- Force the use of a consistent version of the Kotlin standard library.
+             kotlin-stdlib-common is not declared: since Kotlin 1.9.20 it is merged
+             into kotlin-stdlib and is published without a jar. -->
         <dependency>
             <groupId>org.jetbrains.kotlin</groupId>
             <artifactId>kotlin-stdlib-jdk8</artifactId>

@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test lib/readiness-checklist-invariants.test.ts lib/readiness-catalog-invariants.test.ts lib/critical-bug-invariants.test.ts lib/storage-path.test.ts lib/court.test.ts lib/database-compatibility.test.ts lib/permit-detail-v4.test.ts lib/postgres-integration.test.ts",
+    "test": "tsx --test lib/readiness-checklist-invariants.test.ts lib/readiness-catalog-invariants.test.ts lib/critical-bug-invariants.test.ts lib/storage-path.test.ts lib/court.test.ts lib/database-compatibility.test.ts lib/permit-detail-v4.test.ts lib/postgres-integration.test.ts scripts/ci/check-dependency-diff.test.ts",
     "db:setup": "./setup-db.sh",
     "db:seed": "tsx prisma/seed.ts",
     "db:backfill-demo-jurisdictions": "tsx scripts/backfill-demo-jurisdictions.ts",
@@ -41,7 +41,7 @@
     "prisma": "7.10.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-hook-form": "^7.88.0",
+    "react-hook-form": "^7.93.0",
     "tailwind-merge": "^3.4.0",
     "zod": "^4.6.2"
   },
