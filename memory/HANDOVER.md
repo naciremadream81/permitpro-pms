@@ -108,15 +108,15 @@ cloud sessions) and runs `firebase login` there first.
 
 ## Repo housekeeping
 
-- Branch consolidation appears done: remote branches are down to `main`, one
-  Claude branch and 5 Dependabot branches, and 46 archive tags exist.
+- Branch consolidation appears done: 46 archive tags exist, and only `main`,
+  Claude branches and Dependabot branches remain on the remote.
 - Merged since the previous update: #122 (CI guards + vendored guacamole
-  build), #119 (react-hook-form), #123 (postcss), #126 (upload hygiene).
-- Open PRs as of 2026-12-17 (checked, waiting for the owner to merge):
-  - #124: Prisma 7.10.0 to 7.10.1. Its lockfile keeps `prisma`,
-    `@prisma/client`, `@prisma/adapter-pg` and `@prisma/engines` all on
-    7.10.1. All CI checks pass, including the production build.
-  - #125: tailwind-merge 3.4.0 to 3.7.3. All CI checks pass.
+  build), #119 (react-hook-form), #123 (postcss), #126 (upload hygiene),
+  #124 (Prisma 7.10.1; lockfile keeps `prisma`, `@prisma/client`,
+  `@prisma/adapter-pg` and `@prisma/engines` all on 7.10.1) and #125
+  (tailwind-merge 3.7.3). No Dependabot PRs are open as of 2026-12-17.
+- Open: #128, which adds a Playwright end-to-end suite and a CI job. Not yet
+  reviewed in this handover.
 - Supabase project `qhzptrwbsyrqxfhabeit` was `ACTIVE_HEALTHY` on 2026-12-17.
 - Not addressed:
   - Review findings on the `naciremadream81/trillion` repo (PRs #23 and #25).
