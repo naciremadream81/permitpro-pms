@@ -40,11 +40,11 @@ export async function GET(request: NextRequest) {
     // Note: SQLite doesn't support case-insensitive mode, but it's case-insensitive for ASCII by default
     if (search) {
       where.OR = [
-        { projectName: { contains: search } },
-        { projectAddress: { contains: search } },
-        { permitNumber: { contains: search } },
-        { customer: { name: { contains: search } } },
-        { contractor: { companyName: { contains: search } } },
+        { projectName: { contains: search, mode: 'insensitive' as const } },
+        { projectAddress: { contains: search, mode: 'insensitive' as const } },
+        { permitNumber: { contains: search, mode: 'insensitive' as const } },
+        { customer: { name: { contains: search, mode: 'insensitive' as const } } },
+        { contractor: { companyName: { contains: search, mode: 'insensitive' as const } } },
       ]
     }
 
@@ -52,7 +52,7 @@ export async function GET(request: NextRequest) {
     // Type assertions are safe here as the values come from URL query params and Prisma will validate at runtime
     if (status) where.status = status as unknown as Prisma.PermitPackageWhereInput['status']
     if (permitType) where.permitType = permitType as unknown as Prisma.PermitPackageWhereInput['permitType']
-    if (county) where.county = { contains: county }
+    if (county) where.county = { contains: county, mode: 'insensitive' as const }
     if (billingStatus) where.billingStatus = billingStatus as unknown as Prisma.PermitPackageWhereInput['billingStatus']
     if (customerId) where.customerId = customerId
     if (contractorId) where.contractorId = contractorId

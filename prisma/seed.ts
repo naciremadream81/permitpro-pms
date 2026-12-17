@@ -10,6 +10,7 @@
 
 import { prisma } from '../lib/prisma'
 import { hashPassword } from '../lib/auth'
+import { seedFloridaCounties } from '../lib/seed-counties'
 
 
 async function main() {
@@ -554,7 +555,13 @@ async function main() {
     }),
   ])
 
+  // Florida county checklists (all 67 counties). Additive; never cleared above.
+  console.log('🗺️  Seeding Florida county checklists...')
+  const counties = await seedFloridaCounties(prisma, adminUser.id)
+  if (counties.errors.length > 0) throw new Error('County seed failed: ' + counties.errors.join('; '))
+
   console.log('✅ Seed completed successfully!')
+  console.log(`   - ${counties.totalCounties} Florida counties (${counties.totalRequirements} requirements added, ${counties.skippedCount} already present)`)
   console.log(`   - ${customers.length} customers`)
   console.log(`   - ${contractors.length} contractors`)
   console.log(`   - ${permits.length} permit packages`)

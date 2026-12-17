@@ -30,10 +30,10 @@ export async function GET(request: NextRequest) {
     const where = search
       ? {
           OR: [
-            { companyName: { contains: search } },
-            { licenseNumber: { contains: search } },
-            { email: { contains: search } },
-            { phone: { contains: search } },
+            { companyName: { contains: search, mode: 'insensitive' as const } },
+            { licenseNumber: { contains: search, mode: 'insensitive' as const } },
+            { email: { contains: search, mode: 'insensitive' as const } },
+            { phone: { contains: search, mode: 'insensitive' as const } },
           ],
         }
       : {}

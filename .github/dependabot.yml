@@ -12,10 +12,6 @@ updates:
       # eslint-config-next@16 is not compatible with ESLint 10 yet (see PR #102).
       - dependency-name: eslint
         update-types: [version-update:semver-major]
-      # @prisma/adapter-better-sqlite3 pins better-sqlite3 ^12; a major bump
-      # nests a second copy that breaks the native binding in the Next build.
-      - dependency-name: better-sqlite3
-        update-types: [version-update:semver-major]
     groups:
       framework:
         patterns: [next, eslint, eslint-config-next, react, react-dom, '@types/react', '@types/react-dom']
