@@ -7,6 +7,19 @@ import Database from 'better-sqlite3'
 import { PrismaClient } from '@prisma/client'
 import { PrismaBetterSqlite3 } from '@prisma/adapter-better-sqlite3'
 import { databaseUrl } from './database-url'
+import { createRequire } from 'node:module'
+
+test('the Prisma adapter shares the app\'s single better-sqlite3 install', () => {
+  // If the root better-sqlite3 drifts outside the adapter's range, npm nests a
+  // second copy under the adapter. Next's webpack server build then bundles
+  // that nested copy, whose `bindings` loader cannot find its .node file, and
+  // every database query fails at runtime with "Could not locate the bindings
+  // file" while type checking, tests and the build all still pass.
+  const fromRoot = createRequire(path.resolve('package.json')).resolve('better-sqlite3')
+  const adapterEntry = createRequire(path.resolve('package.json')).resolve('@prisma/adapter-better-sqlite3')
+  const fromAdapter = createRequire(adapterEntry).resolve('better-sqlite3')
+  assert.equal(fromAdapter, fromRoot)
+})
 
 test('SQLite URLs retain schema-relative paths', () => {
   assert.equal(databaseUrl('file:./dev.db'), `file:${path.resolve('prisma/dev.db')}`)
