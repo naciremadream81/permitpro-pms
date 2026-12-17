@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test lib/readiness-checklist-invariants.test.ts lib/readiness-catalog-invariants.test.ts lib/critical-bug-invariants.test.ts lib/storage-path.test.ts lib/court.test.ts lib/database-compatibility.test.ts lib/permit-detail-v4.test.ts lib/postgres-integration.test.ts lib/repo-hygiene.test.ts",
+    "test": "tsx --test lib/readiness-checklist-invariants.test.ts lib/readiness-catalog-invariants.test.ts lib/critical-bug-invariants.test.ts lib/storage-path.test.ts lib/court.test.ts lib/database-compatibility.test.ts lib/permit-detail-v4.test.ts lib/postgres-integration.test.ts scripts/ci/check-dependency-diff.test.ts lib/repo-hygiene.test.ts",
     "db:setup": "./setup-db.sh",
     "db:seed": "tsx prisma/seed.ts",
     "db:backfill-demo-jurisdictions": "tsx scripts/backfill-demo-jurisdictions.ts",
