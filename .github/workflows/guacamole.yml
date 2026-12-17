@@ -1,0 +1,45 @@
+name: Guacamole client
+
+# The vendored guacamole-client tree receives security version bumps (pom.xml) but
+# was not built by any workflow. Build and test it whenever it changes.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "guacamole/guacamole-client-*/**"
+      - ".github/workflows/guacamole.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "guacamole/guacamole-client-*/**"
+      - ".github/workflows/guacamole.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: guacamole-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  maven:
+    name: Maven verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 11
+          cache: maven
+
+      - name: Build and test
+        working-directory: guacamole/guacamole-client-1.6.0
+        run: mvn -B -ntp verify
