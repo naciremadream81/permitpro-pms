@@ -19,7 +19,9 @@
     "postinstall": "prisma generate",
     "db:seed:counties": "tsx scripts/seed-counties.ts",
     "build:apphosting": "prisma migrate deploy && tsx scripts/seed-counties.ts && next build --webpack",
-    "db:create-admin": "tsx scripts/create-admin.ts"
+    "db:create-admin": "tsx scripts/create-admin.ts",
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui"
   },
   "dependencies": {
     "@fontsource/barlow": "^5.3.1",
@@ -53,6 +55,7 @@
     "mysql2": "3.24.4"
   },
   "devDependencies": {
+    "@playwright/test": "1.63.0",
     "@types/node": "^26",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
