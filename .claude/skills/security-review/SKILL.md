@@ -7,7 +7,7 @@ You are performing a security review of PermitPro PMS — a Next.js 14 app with 
 
 ## Scope
 
-Review the files specified by the user, or if no files are specified, review all `app/api/` routes plus `lib/auth.ts`, `lib/storage.ts`, and `middleware.ts`.
+Review the files specified by the user, or if no files are specified, review all `app/api/` routes plus `lib/auth.ts`, `lib/storage.ts`, and `proxy.ts`.
 
 ## Checklist
 
@@ -64,8 +64,8 @@ Check for:
 - File size limits: large uploads should be rejected before processing
 - Files should be stored outside the public web root or behind auth checks
 
-### 6. Middleware coverage (`middleware.ts`)
-Check that the Next.js middleware protects all authenticated routes and correctly excludes only public paths (`/login`, `/api/auth`).
+### 6. Proxy coverage (`proxy.ts`)
+Check that the Next.js proxy protects all authenticated routes and correctly excludes only public paths (`/login`, `/api/auth`).
 
 ### 7. Environment variables
 Secrets (database URL, auth secret, API keys) must come from `process.env`, never be hardcoded.
