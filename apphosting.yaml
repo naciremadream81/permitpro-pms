@@ -21,6 +21,11 @@ runConfig:
 # an old schema.
 
 env:
+  # Enable admin-confirmed, single-file Gemini review using the runtime identity.
+  - variable: PERMIT_REVIEW_PROJECT
+    value: "permitpro-pms-e596b"
+    availability: [ RUNTIME ]
+
   # Supabase transaction pooler (port 6543) + ?schema=permitpro. Used at
   # runtime, and by the county seed during the build.
   - variable: DATABASE_URL

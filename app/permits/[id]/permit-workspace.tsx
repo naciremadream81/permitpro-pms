@@ -16,6 +16,7 @@ import { Button } from '@/components/ui/button'
 import { Tag } from '@/components/ui/blueprint'
 import { cn } from '@/lib/utils'
 import { PropertyPanel } from '@/components/permits/property-panel'
+import { checkAttachments } from '@/lib/attachment-check'
 import { PermitValidator } from '@/components/ai/permit-validator'
 import {
   billingLabel,
@@ -39,7 +40,7 @@ import { MobileActionBar, ReadinessRail, SummaryStrip } from '@/components/permi
 import { ChecklistTab } from '@/components/permits/workspace/checklist-tab'
 import { ActivityTab, InspectionsTab, ReviewTab } from '@/components/permits/workspace/review-inspections-activity'
 import { OverviewTab, type OverviewField } from '@/components/permits/workspace/overview-tab'
-import { DocumentsTab, TasksTab } from '@/components/permits/workspace/documents-tasks'
+import { DocumentsTab, TasksTab, type ChecklistUpload } from '@/components/permits/workspace/documents-tasks'
 import { ReasonDialog, WorkspaceDialog } from '@/components/permits/workspace/workspace-dialog'
 
 type DialogState =
@@ -140,6 +141,7 @@ export function PermitWorkspace({
   const latestAssignment = data.assignments[0] ?? null
   const showInspectionsTab = stage === 'issued' || data.inspections.length > 0
 
+  const audit = checkAttachments(data.checklist, data.documents)
   const tabs: Array<{ key: WorkspaceTab; label: string; count?: string; mobile?: boolean }> = [
     { key: 'overview', label: 'Overview' },
     ...(showInspectionsTab
@@ -154,7 +156,7 @@ export function PermitWorkspace({
       count: String(data.tasks.filter((t) => t.status !== 'Completed').length || '') || undefined,
     },
     { key: 'property', label: 'Property' },
-    { key: 'ai', label: 'AI check' },
+    { key: 'ai', label: 'AI check', count: audit.missing ? `${audit.missing} missing` : undefined },
     { key: 'activity', label: 'Activity' },
   ]
   const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({})
@@ -246,13 +248,18 @@ export function PermitWorkspace({
     file: File
     category: string
     notes: string
-    isRequired: boolean
+    item?: WorkspaceChecklistItem
   }): Promise<{ id: string } | string> => {
     const fd = new FormData()
     fd.append('file', form.file)
     fd.append('category', form.category)
     if (form.notes) fd.append('notes', form.notes)
-    fd.append('isRequired', String(form.isRequired))
+    if (form.item) {
+      fd.append('checklistItemId', form.item.id)
+      if (form.item.document) fd.append('replacesId', form.item.document.id)
+    } else if (form.category === 'Inspection') {
+      fd.append('purpose', 'inspection-photo')
+    }
     try {
       const res = await fetch(`/api/permits/${permit.id}/documents`, { method: 'POST', credentials: 'include', body: fd })
       if (res.status === 401) return 'Your session has expired. Refresh the page and try again.'
@@ -275,14 +282,11 @@ export function PermitWorkspace({
           file,
           category: item.requirement.documentCategory,
           notes: `Checklist: ${item.requirement.documentName}`,
-          isRequired: item.requirement.isRequired,
+          item,
         })
         if (typeof doc === 'string') return doc
-        return call(
-          `/api/permits/${permit.id}/checklist/${item.id}`,
-          json('PATCH', { documentId: doc.id, status: 'UPLOADED' }),
-          'Uploaded, but linking to the checklist item failed'
-        )
+        refresh()
+        return null
       }),
     verify: (item: WorkspaceChecklistItem) => itemCall(item, () => verifyChecklistDocument(item)),
     restore: (item: WorkspaceChecklistItem) =>
@@ -347,8 +351,8 @@ export function PermitWorkspace({
     setBusyComment(null)
     if (failure) setError(failure)
   }
-  const uploadFromDocuments = async (form: { file: File; category: string; notes: string; isRequired: boolean }) => {
-    const doc = await uploadDocument(form)
+  const uploadFromDocuments = async (form: ChecklistUpload) => {
+    const doc = await uploadDocument({ ...form, category: form.item.requirement.documentCategory })
     if (typeof doc === 'string') return doc
     refresh()
     return null
@@ -520,6 +524,7 @@ export function PermitWorkspace({
             )}
             {tab === 'documents' && (
               <DocumentsTab
+                items={data.checklist}
                 documents={data.documents}
                 canUpload={canEditPackage}
                 downloading={downloading}
@@ -532,7 +537,11 @@ export function PermitWorkspace({
               <TasksTab tasks={data.tasks} canEdit={canEditPackage} onCreate={createTask} onStatus={setTaskStatus} />
             )}
             {tab === 'property' && <PropertyPanel address={permit.projectAddress} />}
-            {tab === 'ai' && <PermitValidator permitId={permit.id} />}
+            {tab === 'ai' && <PermitValidator
+              key={JSON.stringify([permit.permitType, data.checklist.map(i => [i.id, i.document?.id, i.status, i.requirement.documentName])])}
+              data={data}
+              openChecklist={() => setTab('checklist')}
+            />}
             {tab === 'activity' && <ActivityTab activity={data.activity} total={data.activityTotal} />}
           </div>
         </section>
@@ -633,7 +642,7 @@ export function PermitWorkspace({
           inspectionId={dialog.inspectionId}
           onClose={() => setDialog(null)}
           uploadPhoto={(file, type) =>
-            uploadDocument({ file, category: 'Inspection', notes: `Inspection photo: ${type}`, isRequired: false })
+            uploadDocument({ file, category: 'Inspection', notes: `Inspection photo: ${type}` })
           }
           onConfirm={(inspectionId, body) =>
             call(`/api/permits/${permit.id}/inspections/${inspectionId}`, json('PATCH', body), 'Failed to log inspection')

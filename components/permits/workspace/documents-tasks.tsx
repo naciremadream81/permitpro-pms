@@ -10,25 +10,18 @@ import {
   formatBytes,
   shortDate,
   type WorkspaceDocument,
+  type WorkspaceChecklistItem,
   type WorkspaceTask,
 } from '@/lib/permit-workspace'
 import { WorkspaceDialog } from './workspace-dialog'
 
-// Must match the DocumentCategory enum in prisma/schema.prisma
-const CATEGORIES = [
-  'Application',
-  'Plans',
-  'Specifications',
-  'Engineering',
-  'Photos',
-  'Correspondence',
-  'Inspection',
-  'Certificate',
-  'Other',
-]
+import { acceptsFile, suggestItem } from '@/lib/attachment-check'
+
+export type ChecklistUpload = { file: File; item: WorkspaceChecklistItem; notes: string }
 
 export function DocumentsTab({
   documents,
+  items,
   canUpload,
   downloading,
   onDownloadAll,
@@ -36,10 +29,11 @@ export function DocumentsTab({
   onSaveNotes,
 }: {
   documents: WorkspaceDocument[]
+  items: WorkspaceChecklistItem[]
   canUpload: boolean
   downloading: boolean
   onDownloadAll: () => void
-  onUpload: (form: { file: File; category: string; notes: string; isRequired: boolean }) => Promise<string | null>
+  onUpload: (form: ChecklistUpload) => Promise<string | null>
   onSaveNotes: (doc: WorkspaceDocument, notes: string) => Promise<string | null>
 }) {
   const [uploadOpen, setUploadOpen] = useState(false)
@@ -109,7 +103,7 @@ export function DocumentsTab({
                     </div>
                   </td>
                   <td className={`border-b border-border p-[7px] align-top ${d.linkedItem ? 'text-ink' : 'text-muted'}`}>
-                    {d.linkedItem ?? 'Unlinked'}
+                    {d.linkedItem ?? (d.category === 'Inspection' ? 'Inspection' : 'Unlinked · assign from Checklist')}
                   </td>
                   <td className="whitespace-nowrap border-b border-border p-[7px] align-top text-muted">
                     {shortDate(d.uploadedAt)}
@@ -123,7 +117,7 @@ export function DocumentsTab({
           </table>
         )}
       </BlueprintFrame>
-      {uploadOpen && <UploadDialog onClose={() => setUploadOpen(false)} onUpload={onUpload} />}
+      {uploadOpen && <UploadDialog items={items.filter(acceptsFile)} onClose={() => setUploadOpen(false)} onUpload={onUpload} />}
       {notesFor && (
         <NotesDialog doc={notesFor} onClose={() => setNotesFor(null)} onSave={onSaveNotes} />
       )}
@@ -132,24 +126,27 @@ export function DocumentsTab({
 }
 
 function UploadDialog({
+  items,
   onClose,
   onUpload,
 }: {
+  items: WorkspaceChecklistItem[]
   onClose: () => void
-  onUpload: (form: { file: File; category: string; notes: string; isRequired: boolean }) => Promise<string | null>
+  onUpload: (form: ChecklistUpload) => Promise<string | null>
 }) {
   const [file, setFile] = useState<File | null>(null)
-  const [category, setCategory] = useState('Application')
+  const [itemId, setItemId] = useState('')
+  const item = items.find(i => i.id === itemId)
+  const suggestion = file && suggestItem(file.name, items)
   const [notes, setNotes] = useState('')
-  const [isRequired, setIsRequired] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   const submit = async () => {
-    if (!file) return
+    if (!file || !item) return
     setBusy(true)
     setError(null)
-    const failure = await onUpload({ file, category, notes, isRequired })
+    const failure = await onUpload({ file, item, notes })
     setBusy(false)
     if (failure) setError(failure)
     else onClose()
@@ -164,8 +161,8 @@ function UploadDialog({
           <Button variant="outline" onClick={onClose} data-dialog-close>
             Cancel
           </Button>
-          <Button onClick={submit} disabled={!file || busy}>
-            {busy ? 'Uploading…' : 'Upload'}
+          <Button onClick={submit} disabled={!file || !item || busy}>
+            {busy ? 'Uploading…' : item?.document ? 'Replace attachment' : 'Upload'}
           </Button>
         </>
       }
@@ -175,22 +172,31 @@ function UploadDialog({
         <input type="file" onChange={(e) => setFile(e.target.files?.[0] ?? null)} className="pp-input" />
       </label>
       <label className="flex flex-col gap-1 text-[12px] text-muted">
-        Category
-        <select value={category} onChange={(e) => setCategory(e.target.value)} className="pp-input">
-          {CATEGORIES.map((c) => (
-            <option key={c} value={c}>
-              {c}
+        Checklist item
+        <select required value={itemId} onChange={e => setItemId(e.target.value)} className="pp-input">
+          <option value="">Select the requirement this file satisfies</option>
+          {items.map(i => (
+            <option key={i.id} value={i.id}>
+              {i.requirement.documentName}{i.document ? ' (replace)' : ''}
             </option>
           ))}
         </select>
       </label>
+      {!items.length && <p>No available items. Check the county and permit type or restore a waived item.</p>}
+      {suggestion && !item && (
+        <Button variant="outline" onClick={() => setItemId(suggestion.id)}>
+          Use suggested match · {suggestion.requirement.documentName}
+        </Button>
+      )}
+      {item && (
+        <p className="text-sm">
+          {item.requirement.documentCategory} · {item.requirement.isRequired ? 'Required' : 'Optional'}
+          {item.document && ` · Replaces ${item.document.fileName}. The original stays in Documents.`}
+        </p>
+      )}
       <label className="flex flex-col gap-1 text-[12px] text-muted">
         Notes / labels
         <textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} className="pp-input" />
-      </label>
-      <label className="flex items-center gap-2 text-[14px] text-ink">
-        <input type="checkbox" checked={isRequired} onChange={(e) => setIsRequired(e.target.checked)} />
-        Required document
       </label>
       {error && (
         <p role="alert" className="text-[13px] font-semibold text-destructive">
