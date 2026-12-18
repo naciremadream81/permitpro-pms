@@ -15,6 +15,7 @@ import { Button } from '@/components/ui/button'
 import Link from 'next/link'
 import { FormDataNotice } from '@/components/legal/form-data-notice'
 import { FLORIDA_COUNTIES } from '@/lib/florida-counties'
+import { CountyPreview } from '@/components/permits/county-preview'
 
 interface Customer {
   id: string
@@ -349,6 +350,10 @@ export default function NewPermitPage() {
                   ))}
                 </select>
               </div>
+
+              {formData.county && (
+                <CountyPreview key={formData.county + formData.permitType} county={formData.county} permitType={formData.permitType} />
+              )}
 
               {/* Jurisdiction Notes */}
               <div>

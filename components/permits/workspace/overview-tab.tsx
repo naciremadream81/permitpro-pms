@@ -50,7 +50,7 @@ export function OverviewTab({
 
   useEffect(() => {
     if (editing !== 'jurisdictionId' || jurisdictions.length) return
-    fetch('/api/jurisdictions?state=FL', { credentials: 'include' })
+    fetch('/api/jurisdictions?state=FL&isActive=true', { credentials: 'include' })
       .then((r) => (r.ok ? r.json() : { data: [] }))
       .then((d) => setJurisdictions(d.data ?? []))
       .catch(() => {})

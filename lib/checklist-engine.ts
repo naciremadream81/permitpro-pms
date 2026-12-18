@@ -193,7 +193,7 @@ export async function checklistCompletionPct(packageId: string): Promise<number>
   })
 
   const required = items.filter((i) => i.requirement.isRequired)
-  if (required.length === 0) return 100
+  if (required.length === 0) return 0
 
   const done = required.filter((i) =>
     i.status === 'VERIFIED' || i.status === 'WAIVED' || i.status === 'NOT_APPLICABLE'
