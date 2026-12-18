@@ -12,11 +12,13 @@ runConfig:
   cpu: 1
   memoryMiB: 1024
 
-scripts:
-  # Apply migrations and load the 67 Florida county checklists (additive,
-  # idempotent) before building. A failed migration fails the rollout, so
-  # the new code never serves against an old schema.
-  buildCommand: npm run build:apphosting
+# No scripts.buildCommand: a custom build command makes App Hosting skip its
+# Next.js adapter and run `npm ci` without package.json `overrides`, which
+# fails. The default `npm run build` runs the `prebuild` hook
+# (scripts/apphosting-prebuild.mjs), which applies migrations and loads the
+# 67 Florida county checklists (additive, idempotent) before `next build`.
+# A failed migration fails the rollout, so the new code never serves against
+# an old schema.
 
 env:
   # Supabase transaction pooler (port 6543) + ?schema=permitpro. Used at

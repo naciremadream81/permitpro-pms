@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "prebuild": "node scripts/apphosting-prebuild.mjs",
     "build": "next build --webpack",
     "start": "next start",
     "lint": "eslint .",
@@ -18,7 +19,6 @@
     "db:studio": "prisma studio",
     "postinstall": "prisma generate",
     "db:seed:counties": "tsx scripts/seed-counties.ts",
-    "build:apphosting": "prisma migrate deploy && tsx scripts/seed-counties.ts && next build --webpack",
     "db:create-admin": "tsx scripts/create-admin.ts",
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui"
