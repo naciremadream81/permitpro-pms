@@ -741,3 +741,32 @@ describe('document verification promotes linked checklist items', () => {
     assert.match(source, /verifyChecklistDocument/)
   })
 })
+
+describe('dashboard session cookies', () => {
+  it('accepts the Auth.js cookie for HTTPS, forwarded HTTPS and local HTTP', async () => {
+    const { NextRequest } = await import('next/server')
+    const { encode } = await import('next-auth/jwt')
+    const { proxy } = await import('../proxy')
+    const previous = process.env.AUTH_SECRET
+    const secret = crypto.randomUUID()
+    process.env.AUTH_SECRET = secret
+    try {
+      for (const [protocol, forwarded, secure] of [
+        ['https', false, true], ['http', true, true], ['http', false, false],
+      ] as const) {
+        const url = `${protocol}://localhost/dashboard`
+        const headers = new Headers()
+        if (forwarded) headers.set('x-forwarded-proto', 'https')
+        const name = secure ? '__Secure-authjs.session-token' : 'authjs.session-token'
+        const value = await encode({ token: { sub: 'test' }, secret, salt: name })
+        headers.set('cookie', `${name}=${value}`)
+        assert.equal((await proxy(new NextRequest(url, { headers }))).status, 200, url)
+        headers.delete('cookie')
+        assert.equal((await proxy(new NextRequest(url, { headers }))).status, 307)
+      }
+    } finally {
+      if (previous === undefined) delete process.env.AUTH_SECRET
+      else process.env.AUTH_SECRET = previous
+    }
+  })
+})
