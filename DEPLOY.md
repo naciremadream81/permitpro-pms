@@ -105,7 +105,9 @@ gcloud storage buckets add-iam-policy-binding gs://<project-id>.firebasestorage.
 
 ### 2.5 Deploy
 
-Push to `main` (or start a rollout in the console). The build runs `npm run build:apphosting`:
+Do not set `scripts.buildCommand` in `apphosting.yaml`: App Hosting then skips its Next.js adapter and its `npm ci` ignores `package.json` `overrides` ("Missing: … from lock file").
+
+Push to `main` (or start a rollout in the console). App Hosting runs `npm run build`, whose `prebuild` hook (`scripts/apphosting-prebuild.mjs`) does steps 1–2 only when `FIREBASE_APP_HOSTING` is set:
 
 1. `prisma migrate deploy`: applies pending migrations. A failure stops the rollout and the old version keeps serving.
 2. `scripts/seed-counties.ts`: loads the 67 Florida county checklists (additive, idempotent).
@@ -201,7 +203,6 @@ For exposing a self-hosted instance without opening firewall ports, see **[cloud
 | `npm run db:seed`   | Demo data + county checklists (local only; wipes demo tables) |
 | `npm run db:seed:counties` | Load the 67 Florida county checklists (additive, production-safe) |
 | `npm run db:create-admin` | Create the first admin user (production) |
-| `npm run build:apphosting` | Migrate, seed counties, build (Firebase App Hosting) |
 | `npm run db:migrate`| Run Prisma migrations (dev)        |
 | `npm run db:generate` | Regenerate Prisma client         |
 | `npm run db:studio` | Open Prisma Studio                 |
