@@ -7,6 +7,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getSession } from '@/lib/auth-helpers'
 import { syncChecklist } from '@/lib/checklist-engine'
+import { resolvePermitCounty } from '@/lib/permit-county'
 import { prisma } from '@/lib/prisma'
 import { permitPackageUpdateSchema } from '@/lib/validations'
 import { Prisma } from '@prisma/client'
@@ -100,6 +101,12 @@ export async function PATCH(request: NextRequest, props: { params: Promise<{ id:
     if (!currentPermit) {
       return NextResponse.json({ error: 'Permit not found' }, { status: 404 })
     }
+
+    const location = await resolvePermitCounty(prisma, validatedData)
+    if (!location) {
+      return NextResponse.json({ error: 'Select a matching active county or jurisdiction.' }, { status: 400 })
+    }
+    Object.assign(validatedData, location)
 
     // Convert date strings to Date objects
     const data: Prisma.PermitPackageUpdateInput = { ...validatedData }
