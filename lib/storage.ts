@@ -29,8 +29,14 @@ function uniqueFileName(originalName: string): string {
 /**
  * Storage interface that can be implemented by different storage backends
  */
+/**
+ * Top-level folder a stored file belongs to. Each owner (permit package or
+ * contractor) gets one folder below it: {scope}/{ownerId}/{fileName}.
+ */
+export type StorageScope = 'permits' | 'contractors'
+
 export interface StorageAdapter {
-  save(file: Buffer, fileName: string, permitId: string): Promise<string>
+  save(file: Buffer, fileName: string, ownerId: string, scope?: StorageScope): Promise<string>
   get(filePath: string): Promise<Buffer>
   delete(filePath: string): Promise<void>
   exists(filePath: string): Promise<boolean>
@@ -39,7 +45,7 @@ export interface StorageAdapter {
 /**
  * Local File System Storage Adapter
  * 
- * Stores files in a directory structure: storage/permits/{permitId}/{fileName}
+ * Stores files in a directory structure: storage/{scope}/{ownerId}/{fileName}
  */
 export class LocalStorageAdapter implements StorageAdapter {
   private rootPath: string
@@ -83,18 +89,21 @@ export class LocalStorageAdapter implements StorageAdapter {
    * Save a file to local storage
    * @param file - File buffer to save
    * @param fileName - Original file name
-   * @param permitId - Permit package ID for organization
+   * @param ownerId - Permit package or contractor ID (one path segment)
+   * @param scope - Top-level folder: 'permits' (default) or 'contractors'
    * @returns Storage path relative to root
    */
-  async save(file: Buffer, fileName: string, permitId: string): Promise<string> {
+  async save(file: Buffer, fileName: string, ownerId: string, scope: StorageScope = 'permits'): Promise<string> {
     // Validate file size
     if (file.length > MAX_FILE_SIZE) {
       throw new Error(`File size exceeds maximum allowed size of ${MAX_FILE_SIZE / 1024 / 1024}MB`)
     }
 
-    // Create permit-specific directory
-    const baseDir = path.resolve(this.rootPath, 'permits')
-    const permitDir = path.resolve(baseDir, permitId)
+    assertValidOwnerId(ownerId)
+
+    // Create the owner's directory
+    const baseDir = path.resolve(this.rootPath, scopeFolder(scope))
+    const permitDir = path.resolve(baseDir, ownerId)
     const relativePermitDir = path.relative(baseDir, permitDir)
     if (relativePermitDir.startsWith('..') || path.isAbsolute(relativePermitDir)) {
       throw new Error('Invalid permit identifier')
@@ -113,7 +122,7 @@ export class LocalStorageAdapter implements StorageAdapter {
     await fs.writeFile(filePath, file)
 
     // Return relative path for database storage
-    return path.join('permits', permitId, uniqueFileName)
+    return path.join(scopeFolder(scope), ownerId, uniqueFileName)
   }
 
   /**
@@ -160,6 +169,24 @@ export class LocalStorageAdapter implements StorageAdapter {
   }
 }
 
+/** Map a scope to its folder, rejecting anything outside the allowed set. */
+function scopeFolder(scope: StorageScope): StorageScope {
+  if (scope !== 'permits' && scope !== 'contractors') {
+    throw new Error('Invalid storage scope')
+  }
+  return scope
+}
+
+/**
+ * An owner ID is exactly one path segment: no separators, NUL, or dot
+ * segments. Shared by both backends so they accept the same IDs.
+ */
+function assertValidOwnerId(ownerId: string): void {
+  if (!ownerId || ownerId === '.' || ownerId === '..' || /[\\/\0]/.test(ownerId)) {
+    throw new Error('Invalid permit identifier')
+  }
+}
+
 /**
  * Validate a stored object key (e.g. "permits/{id}/{file}") for an object
  * store. Same contract as LocalStorageAdapter.resolveWithinRoot: anything
@@ -189,7 +216,7 @@ export interface GcsBucketLike {
 /**
  * Google Cloud Storage adapter, for Firebase App Hosting / Cloud Run where
  * local disk does not survive restarts. Object keys match the local layout
- * (permits/{permitId}/{fileName}), so stored paths are portable between
+ * ({scope}/{ownerId}/{fileName}), so stored paths are portable between
  * backends. Credentials come from Application Default Credentials (the App
  * Hosting service account in production).
  */
@@ -203,14 +230,12 @@ export class GcsStorageAdapter implements StorageAdapter {
         : Promise.resolve(bucket)
   }
 
-  async save(file: Buffer, fileName: string, permitId: string): Promise<string> {
+  async save(file: Buffer, fileName: string, ownerId: string, scope: StorageScope = 'permits'): Promise<string> {
     if (file.length > MAX_FILE_SIZE) {
       throw new Error(`File size exceeds maximum allowed size of ${MAX_FILE_SIZE / 1024 / 1024}MB`)
     }
-    if (!permitId || permitId === '.' || permitId === '..' || /[\\/\0]/.test(permitId)) {
-      throw new Error('Invalid permit identifier')
-    }
-    const key = normalizeObjectKey(path.posix.join('permits', permitId, uniqueFileName(fileName)))
+    assertValidOwnerId(ownerId)
+    const key = normalizeObjectKey(path.posix.join(scopeFolder(scope), ownerId, uniqueFileName(fileName)))
     const bucket = await this.bucketPromise
     await bucket.file(key).save(file, {
       resumable: false,

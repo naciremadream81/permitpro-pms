@@ -52,12 +52,18 @@ export const authConfig: NextAuthConfig = {
         const user = await authenticateUser(email, password)
         
         // Return user object if authentication succeeds, null otherwise
-        return user ? { id: user.id, email: user.email, name: user.name, role: user.role } : null
+        return user
+          ? { id: user.id, email: user.email, name: user.name, role: user.role, tokenVersion: user.tokenVersion }
+          : null
       },
     }),
   ],
   session: {
     strategy: 'jwt',
+    // A stolen or stale cookie stops working within a working day. The role,
+    // deletion and tokenVersion are also re-checked on every API call
+    // (lib/auth-helpers.ts getSession).
+    maxAge: 8 * 60 * 60,
   },
   pages: {
     signIn: '/login',
@@ -74,6 +80,7 @@ export const authConfig: NextAuthConfig = {
         token.email = user.email
         token.name = user.name
         token.role = user.role
+        token.tokenVersion = user.tokenVersion ?? 0
       }
       return token
     },
@@ -88,6 +95,8 @@ export const authConfig: NextAuthConfig = {
         session.user.email = token.email as string
         session.user.name = token.name as string
         session.user.role = token.role as string
+        // Cookies issued before tokenVersion existed carry none; they belong to version 0.
+        session.user.tokenVersion = typeof token.tokenVersion === 'number' ? token.tokenVersion : 0
       }
       return session
     },

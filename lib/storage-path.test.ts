@@ -42,6 +42,18 @@ describe('LocalStorageAdapter path containment', () => {
     assert.equal(await storage.exists(escape), false)
     await assert.rejects(() => storage.delete(escape), /outside storage root/)
   })
+
+  it('saves contractor files under contractors/{id}/ and reads them back', async () => {
+    const key = await storage.save(Buffer.from('license'), 'license.pdf', 'ctr1', 'contractors')
+    assert.match(key, /^contractors\/ctr1\/license_\d+_[0-9a-f]{8}\.pdf$/)
+    assert.equal((await storage.get(key)).toString(), 'license')
+  })
+
+  it('rejects multi-segment owner ids, like the GCS backend', async () => {
+    for (const id of ['a/b', 'contractors/ctr1', '..', '']) {
+      await assert.rejects(() => storage.save(Buffer.from('x'), 'f.pdf', id), /Invalid permit identifier/, id)
+    }
+  })
 })
 
 function fakeBucket() {
@@ -74,6 +86,13 @@ describe('GcsStorageAdapter', () => {
     assert.deepEqual(saves[0].options?.preconditionOpts, { ifGenerationMatch: 0 })
     await gcs.delete(key)
     assert.equal(await gcs.exists(key), false)
+  })
+
+  it('saves contractor files under contractors/{id}/ (regression: uploads were rejected)', async () => {
+    const gcs = new GcsStorageAdapter(fakeBucket().bucket)
+    const key = await gcs.save(Buffer.from('license'), 'license.pdf', 'ctr1', 'contractors')
+    assert.match(key, /^contractors\/ctr1\/license_\d+_[0-9a-f]{8}\.pdf$/)
+    assert.equal((await gcs.get(key)).toString(), 'license')
   })
 
   it('rejects traversal in keys and permit ids', async () => {

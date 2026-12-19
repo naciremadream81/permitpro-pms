@@ -91,6 +91,10 @@ export async function PATCH(request: NextRequest, props: { params: Promise<{ id:
     if (validatedData.isOut !== undefined) updateData.isOut = validatedData.isOut
     if (validatedData.password) {
       updateData.passwordHash = await hashPassword(validatedData.password)
+      // Sign out every existing session for this user, and lift any lockout.
+      updateData.tokenVersion = { increment: 1 }
+      updateData.failedLogins = 0
+      updateData.lockedUntil = null
     }
 
     // Update user

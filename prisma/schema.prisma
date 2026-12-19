@@ -24,6 +24,11 @@ model User {
   role          String    @default("coordinator")
   // Reviewer marked out of office: Send to review falls back to the jurisdiction's backup reviewer
   isOut         Boolean   @default(false)
+  // Brute-force protection: consecutive failed sign-ins and the lockout they triggered
+  failedLogins  Int       @default(0)
+  lockedUntil   DateTime?
+  // Bumped on password change; sessions carrying an older value are rejected
+  tokenVersion  Int       @default(0)
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 
