@@ -12,34 +12,41 @@ runConfig:
   cpu: 1
   memoryMiB: 1024
 
-scripts:
-  # Apply migrations and load the 67 Florida county checklists (additive,
-  # idempotent) before building. A failed migration fails the rollout, so
-  # the new code never serves against an old schema.
-  buildCommand: npm run build:apphosting
+# No scripts.buildCommand: a custom build command makes App Hosting skip its
+# Next.js adapter and run `npm ci` without package.json `overrides`, which
+# fails. The default `npm run build` runs the `prebuild` hook
+# (scripts/apphosting-prebuild.mjs), which applies migrations and loads the
+# 67 Florida county checklists (additive, idempotent) before `next build`.
+# A failed migration fails the rollout, so the new code never serves against
+# an old schema.
 
 env:
+  # Enable admin-confirmed, single-file Gemini review using the runtime identity.
+  - variable: PERMIT_REVIEW_PROJECT
+    value: "permitpro-pms-e596b"
+    availability: [ RUNTIME ]
+
   # Supabase transaction pooler (port 6543) + ?schema=permitpro. Used at
   # runtime, and by the county seed during the build.
   - variable: DATABASE_URL
     secret: permitpro-database-url
-    availability: [BUILD, RUNTIME]
+    availability: [ BUILD, RUNTIME ]
 
   # Supabase session pooler (port 5432) + ?schema=permitpro. Used by
   # `prisma migrate deploy`.
   - variable: DIRECT_URL
     secret: permitpro-direct-url
-    availability: [BUILD]
+    availability: [ BUILD ]
 
   # Signs session cookies. Generate with: openssl rand -base64 32
   - variable: AUTH_SECRET
     secret: permitpro-auth-secret
-    availability: [RUNTIME]
+    availability: [ RUNTIME ]
 
   # Bearer token for /api/cron/* (called by Cloud Scheduler).
   - variable: CRON_SECRET
     secret: permitpro-cron-secret
-    availability: [RUNTIME]
+    availability: [ RUNTIME ]
 
   # Uploads go to Cloud Storage. Unset, the project's default Firebase
   # Storage bucket (from FIREBASE_CONFIG) is used.
@@ -48,7 +55,7 @@ env:
 
   - variable: NEXT_PUBLIC_SHOW_DEMO_CREDENTIALS
     value: "false"
-    availability: [BUILD, RUNTIME]
+    availability: [ BUILD, RUNTIME ]
 
   # Business details shown in the footer and policy pages (build-time).
   # - variable: NEXT_PUBLIC_BUSINESS_LEGAL_NAME

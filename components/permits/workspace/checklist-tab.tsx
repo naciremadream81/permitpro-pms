@@ -216,7 +216,7 @@ export function ChecklistTab({
           className="max-w-[10rem] truncate border border-border bg-transparent px-1.5 py-0.5 text-[12px] text-ink"
         >
           <option value="">Link doc…</option>
-          {documents.map((d) => (
+          {documents.filter(d => d.category === item.requirement.documentCategory && d.status !== 'Rejected').map((d) => (
             <option key={d.id} value={d.id}>
               {d.fileName}
             </option>

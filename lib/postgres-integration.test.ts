@@ -53,6 +53,32 @@ test('Postgres integration', { skip: !enabled && 'set PG_INTEGRATION=1 with a mi
     assert.equal(await authenticateUser(`nobody${Date.now()}@test.local`, 'x'), null)
   })
 
+  await t.test('every Florida form option resolves and supports all nine permit types', async () => {
+    const { resolvePermitCounty } = await import('./permit-county')
+    const { FLORIDA_COUNTIES } = await import('./florida-counties')
+    const { permitTypeEnum } = await import('./validations')
+    const { requirementAppliesToPermitType } = await import('./checklist-engine')
+    const ids = new Set<string>()
+    for (const county of FLORIDA_COUNTIES) {
+      const match = await resolvePermitCounty(prisma, { county })
+      assert.ok(match?.jurisdictionId, county)
+      ids.add(match.jurisdictionId)
+      const rows = await prisma.requirement.findMany({
+        where: { jurisdictionId: match.jurisdictionId, isActive: true },
+      })
+      for (const type of permitTypeEnum.options) {
+        assert.ok(rows.some(row => requirementAppliesToPermitType(row.permitTypes, type)), county + type)
+      }
+    }
+    assert.equal(ids.size, 67)
+    const polk = await resolvePermitCounty(prisma, { county: 'Polk' })
+    assert.ok(polk?.jurisdictionId)
+    assert.deepEqual(await resolvePermitCounty(prisma, { jurisdictionId: polk.jurisdictionId }), polk)
+    assert.equal(await resolvePermitCounty(prisma, { ...polk, county: 'Lee' }), null)
+    assert.equal(await resolvePermitCounty(prisma, { county: 'Unknown' }), null)
+    assert.deepEqual(await resolvePermitCounty(prisma, {}), {})
+  })
+
   await t.test('search is case-insensitive', async () => {
     const tag = `CaseTest${Date.now()}`
     await prisma.customer.create({ data: { name: tag } })

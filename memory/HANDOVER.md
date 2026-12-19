@@ -60,7 +60,8 @@ Replace `<project>` with the Firebase project ID.
    `gcloud storage buckets add-iam-policy-binding gs://<bucket> --member=serviceAccount:firebase-app-hosting-compute@<project>.iam.gserviceaccount.com --role=roles/storage.objectAdmin`
 5. Roll out with
    `firebase apphosting:rollouts:create permitpro --git-branch main`.
-   - The build runs `npm run build:apphosting`: `prisma migrate deploy`,
+   - The build runs `npm run build`; its `prebuild` hook (App Hosting only)
+     runs `prisma migrate deploy`,
      then the county seed (67 FL counties, ~3,149 requirements), then
      `next build`.
    - Check that `/api/health` returns 200.

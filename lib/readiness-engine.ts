@@ -471,7 +471,7 @@ export async function evaluateReadiness(
     )
   }).length
   const checklistPct =
-    totalRequired === 0 ? 100 : Math.round((completedRequired / totalRequired) * 100)
+    totalRequired === 0 ? 0 : Math.round((completedRequired / totalRequired) * 100)
 
   return {
     isReady: remaining.length === 0,

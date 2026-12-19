@@ -180,3 +180,35 @@ describe('codex review follow-ups', () => {
     assert.match(block, /isResolved: false/)
   })
 })
+
+describe('permit attachment checks', () => {
+  it('requires a unique name match and never guesses a replacement', async () => {
+    const { suggestItem, checkAttachments } = await import('./attachment-check')
+    const requirement = { documentName: 'Site Plan', documentCategory: 'Plans', isRequired: true, isMandatoryForSubmission: true, helpText: null }
+    const item = { id: 'a', status: 'PENDING', notes: null, requirement, override: null, waiver: null, document: null }
+    const doc = { id: 'd', category: 'Plans', fileName: 'Site_Plan.pdf', status: 'Pending', isVerified: false,
+      fileSize: 12, versionTag: null, notes: null, linkedItem: 'Site Plan', uploadedAt: '', uploadedByName: 'QA' }
+    const linked = { ...item, status: 'UPLOADED', document: doc }
+    assert.equal(suggestItem(doc.fileName, [item]), item)
+    assert.equal(suggestItem(doc.fileName, [item, item]), undefined)
+    assert.equal(suggestItem(doc.fileName, [linked]), undefined)
+    assert.equal(checkAttachments([linked], [doc]).rows[0].issue, 'Awaiting review')
+    assert.equal(checkAttachments([linked], []).missing, 1)
+    for (const change of [{ status: 'Rejected' }, { category: 'Other' }, { fileSize: 0 }]) {
+      assert.equal(checkAttachments([linked], [{ ...doc, ...change }]).missing, 1)
+    }
+    assert.equal(checkAttachments([{ ...item, status: 'WAIVED' }], []).required, 0)
+    assert.equal(checkAttachments([item], [{ ...doc, linkedItem: null }]).unlinked.length, 1)
+  })
+
+  it('requires per-file consent and rejects unsupported bytes and approval decisions', async () => {
+    const { reviewRequest, reviewMimeType, reviewResult } = await import('./permit-analysis')
+    const input = { permitId: 'p', itemId: 'i', documentId: 'd', permitType: 'Building', requirementName: 'Plans' }
+    assert.equal(reviewRequest.safeParse(input).success, false)
+    assert.equal(reviewRequest.safeParse({ ...input, consent: false }).success, false)
+    assert.equal(reviewRequest.safeParse({ ...input, consent: true }).success, true)
+    assert.equal(reviewMimeType(Buffer.from('wrong format')), null)
+    assert.equal(reviewMimeType(Buffer.from('%PDF-1.4')), 'application/pdf')
+    assert.equal(reviewResult.safeParse({ assessment: 'approved', explanation: 'Trust me', checks: [] }).success, false)
+  })
+})

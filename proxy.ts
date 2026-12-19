@@ -33,7 +33,10 @@ export async function proxy(request: NextRequest) {
   }
 
   const secret = process.env.AUTH_SECRET ?? process.env.NEXTAUTH_SECRET
-  const token = await getToken({ req: request, secret })
+  // Match Auth.js cookie naming on HTTPS, including TLS terminated by App Hosting.
+  const secureCookie = nextUrl.protocol === 'https:' ||
+    request.headers.get('x-forwarded-proto') === 'https'
+  const token = await getToken({ req: request, secret, secureCookie })
 
   if (!token) {
     const loginUrl = new URL('/login', request.url)

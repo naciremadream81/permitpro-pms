@@ -7,6 +7,7 @@
 
 import { NextRequest, NextResponse } from 'next/server'
 import { getSession } from '@/lib/auth-helpers'
+import { resolvePermitCounty } from '@/lib/permit-county'
 import { prisma } from '@/lib/prisma'
 import { permitPackageSchema } from '@/lib/validations'
 import { generateChecklist } from '@/lib/checklist-engine'
@@ -134,6 +135,12 @@ export async function POST(request: NextRequest) {
       )
     }
 
+    const location = await resolvePermitCounty(prisma, validatedData)
+    if (!location) {
+      return NextResponse.json({ error: 'Select a matching active county or jurisdiction.' }, { status: 400 })
+    }
+    Object.assign(validatedData, location)
+
     // Convert date strings to Date objects and structure for Prisma
     // Note: We use customerId/contractorId directly as Prisma accepts both formats at runtime
     const { customerId, contractorId, targetIssueDate, ...rest } = validatedData
@@ -144,42 +151,46 @@ export async function POST(request: NextRequest) {
       targetIssueDate: targetIssueDate ? new Date(targetIssueDate) : undefined,
     } as unknown as Parameters<typeof prisma.permitPackage.create>[0]['data']
 
-    // Create permit package
-    const permitPackage = await prisma.permitPackage.create({
-      data,
-      include: {
-        customer: {
-          select: { id: true, name: true },
+    const created = await prisma.$transaction(async (tx) => {
+      // Create permit package
+      const permitPackage = await tx.permitPackage.create({
+        data,
+        include: {
+          customer: {
+            select: { id: true, name: true },
+          },
+          contractor: {
+            select: { id: true, companyName: true },
+          },
         },
-        contractor: {
-          select: { id: true, companyName: true },
+      })
+
+      // Create activity log entry
+      await tx.activityLog.create({
+        data: {
+          permitPackageId: permitPackage.id,
+          userId: session.user.id,
+          activityType: 'StatusChange',
+          description: `Permit package created`,
+          newValue: permitPackage.status,
         },
-      },
+      })
+
+      // Set lastActivityAt
+      await tx.permitPackage.update({
+        where: { id: permitPackage.id },
+        data: { lastActivityAt: new Date() },
+      })
+
+      // Auto-generate checklist from jurisdiction requirements (if jurisdiction linked)
+      if (permitPackage.jurisdictionId) {
+        await generateChecklist(permitPackage.id, tx)
+      }
+
+      return permitPackage
     })
 
-    // Create activity log entry
-    await prisma.activityLog.create({
-      data: {
-        permitPackageId: permitPackage.id,
-        userId: session.user.id,
-        activityType: 'StatusChange',
-        description: `Permit package created`,
-        newValue: permitPackage.status,
-      },
-    })
-
-    // Set lastActivityAt
-    await prisma.permitPackage.update({
-      where: { id: permitPackage.id },
-      data: { lastActivityAt: new Date() },
-    })
-
-    // Auto-generate checklist from jurisdiction requirements (if jurisdiction linked)
-    if (permitPackage.jurisdictionId) {
-      await generateChecklist(permitPackage.id)
-    }
-
-    return NextResponse.json({ data: permitPackage }, { status: 201 })
+    return NextResponse.json({ data: created }, { status: 201 })
   } catch (error) {
     return handleApiError(error, 'Failed to create permit')
   }
