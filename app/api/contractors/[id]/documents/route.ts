@@ -86,7 +86,7 @@ export async function POST(request: NextRequest, props: { params: Promise<{ id: 
 
     const buffer = Buffer.from(await file.arrayBuffer())
     // Store under a contractor sub-path
-    const storagePath = await storage.save(buffer, file.name, `contractors/${params.id}`)
+    const storagePath = await storage.save(buffer, file.name, params.id, 'contractors')
 
     // Supersede + create must be atomic. Otherwise a failed create leaves every
     // prior LICENSE/WORKERS_COMP/LIABILITY row superseded and none active.
