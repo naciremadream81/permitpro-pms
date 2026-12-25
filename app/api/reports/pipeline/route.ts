@@ -2,7 +2,7 @@
  * Package Pipeline Report API
  *
  * Returns all active packages enriched with operational metrics:
- * age in current stage, checklist completion, contractor compliance status.
+ * activity age, checklist completion, contractor compliance status.
  */
 
 import { NextRequest, NextResponse } from 'next/server'
@@ -19,9 +19,10 @@ export async function GET(request: NextRequest) {
     const jurisdictionId = searchParams.get('jurisdictionId')
     const permitType = searchParams.get('permitType')
     const stage = searchParams.get('stage')
+    const includeSubmitted = searchParams.get('includeSubmitted') !== 'false'
 
     const where: Record<string, unknown> = {
-      status: { notIn: ['FinaledClosed', 'Canceled'] },
+      status: { notIn: includeSubmitted ? ['FinaledClosed', 'Canceled'] : ['FinaledClosed', 'Canceled', 'Submitted', 'InReview'] },
     }
     if (coordinatorId) where.coordinatorId = coordinatorId
     if (jurisdictionId) where.jurisdictionId = jurisdictionId
@@ -73,7 +74,7 @@ export async function GET(request: NextRequest) {
 
       // Days since last activity
       const lastActivity = pkg.lastActivityAt ?? pkg.openedDate
-      const daysIdle = Math.floor((now.getTime() - lastActivity.getTime()) / (1000 * 60 * 60 * 24))
+      const daysIdle = Math.max(0, Math.floor((now.getTime() - lastActivity.getTime()) / (1000 * 60 * 60 * 24)))
 
       // Contractor compliance
       const docs = pkg.contractor.contractorDocuments
@@ -82,9 +83,12 @@ export async function GET(request: NextRequest) {
       const insuranceExpiry = docs.find((d) => d.type === 'LIABILITY')?.expirationDate
         ?? pkg.contractor.liabilityExpirationDate
         ?? null
+      const workersCompExpiry = docs.find((d) => d.type === 'WORKERS_COMP')?.expirationDate
+        ?? pkg.contractor.workersCompExpirationDate
+        ?? null
 
       let contractorStatus: 'ok' | 'expiring' | 'expired' = 'ok'
-      for (const expiry of [licenseExpiry, insuranceExpiry]) {
+      for (const expiry of [licenseExpiry, insuranceExpiry, workersCompExpiry]) {
         if (!expiry) continue
         const days = Math.floor((expiry.getTime() - now.getTime()) / (1000 * 60 * 60 * 24))
         if (days < 0) { contractorStatus = 'expired'; break }
@@ -111,6 +115,7 @@ export async function GET(request: NextRequest) {
         checklistDone: done.length,
         contractorStatus,
         inReview: pkg.reviewAssignments.length > 0,
+        currentOwner: pkg.status === 'Submitted' || pkg.status === 'InReview' ? 'Jurisdiction' : 'Internal team',
       }
     })
 
