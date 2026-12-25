@@ -119,17 +119,25 @@ export const exportStatusEnum = z.enum([
 // USER
 // ============================================================================
 
+// 12 characters matches scripts/create-admin.ts. bcrypt ignores everything
+// past 72 bytes, so longer passwords are refused rather than silently cut.
+export const MIN_PASSWORD_LENGTH = 12
+const passwordSchema = z
+  .string()
+  .min(MIN_PASSWORD_LENGTH, `Password must be at least ${MIN_PASSWORD_LENGTH} characters`)
+  .refine((p) => new TextEncoder().encode(p).length <= 72, 'Password must be at most 72 bytes')
+
 export const userSchema = z.object({
   email: z.string().email('Invalid email'),
   name: z.string().min(1, 'Name is required'),
-  password: z.string().min(6, 'Password must be at least 6 characters'),
+  password: passwordSchema,
   role: userRoleEnum.default('coordinator'),
 })
 
 export const userUpdateSchema = z.object({
   email: z.string().email('Invalid email').optional(),
   name: z.string().min(1, 'Name is required').optional(),
-  password: z.string().min(6, 'Password must be at least 6 characters').optional(),
+  password: passwordSchema.optional(),
   role: userRoleEnum.optional(),
   // Reviewer out of office → Send to review uses the jurisdiction's backup
   isOut: z.boolean().optional(),
@@ -444,3 +452,51 @@ export const jurisdictionInspectionTypesSchema = z.object({
     )
     .max(60),
 })
+
+// ============================================================================
+// PERMIT TYPE DEFINITIONS (admin)
+// ============================================================================
+
+export const permitTypeCreateSchema = z.object({
+  code: z
+    .string()
+    .trim()
+    .min(1, 'code is required')
+    .max(50)
+    .transform((c) => c.replace(/\s+/g, '_').replace(/[^a-zA-Z0-9_]/g, ''))
+    .refine((c) => c.length > 0, 'code must contain letters or digits'),
+  label: z.string().trim().min(1, 'label is required').max(100),
+  description: z.string().trim().max(500).nullish(),
+})
+
+export const permitTypeUpdateSchema = z
+  .object({
+    label: z.string().trim().min(1).max(100).optional(),
+    description: z.string().trim().max(500).nullable().optional(),
+    isActive: z.boolean().optional(),
+  })
+  .strict()
+
+// ============================================================================
+// REQUIREMENT RESTORE (admin)
+// ============================================================================
+
+export const requirementRestoreSchema = z.object({
+  changeLogId: z.string().min(1, 'changeLogId is required'),
+})
+
+/**
+ * Editable requirement fields as stored in a change-log snapshot. Older
+ * snapshots can lack fields added since; a missing field is left unchanged.
+ */
+export const requirementSnapshotSchema = z.object({
+  documentName: z.string().min(1),
+  documentCategory: documentCategoryEnum,
+  permitTypes: z.string(),
+  isRequired: z.boolean(),
+  isMandatoryForSubmission: z.boolean(),
+  description: z.string().nullable(),
+  helpText: z.string().nullable(),
+  order: z.number().int(),
+  isActive: z.boolean(),
+}).partial()

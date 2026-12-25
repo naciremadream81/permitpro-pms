@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { GoogleAuth } from 'google-auth-library'
 import { getSession } from '@/lib/auth-helpers'
+import { isAdminRole } from '@/lib/permissions'
 import { prisma } from '@/lib/prisma'
 import { storage } from '@/lib/storage'
 import { requirementAppliesToPermitType } from '@/lib/checklist-engine'
@@ -25,13 +26,13 @@ export async function GET(request: NextRequest) {
       available[doc.id] = await storage.exists(doc.storagePath).catch(() => null)
     }))
   }
-  return NextResponse.json({ available, enabled: !!project && session.user.role === 'admin' },
+  return NextResponse.json({ available, enabled: !!project && isAdminRole(session.user.role) },
     { headers: { 'Cache-Control': 'private, no-store' } })
 }
 
 export async function POST(request: NextRequest) {
   const session = await getSession()
-  if (!session?.user?.id || session.user.role !== 'admin') return error('Administrator access required.', 403)
+  if (!session?.user?.id || !isAdminRole(session.user.role)) return error('Administrator access required.', 403)
   if (!project) return error('Content review is disabled.', 503)
   if (request.headers.get('sec-fetch-site') !== 'same-origin' ||
       !request.headers.get('content-type')?.startsWith('application/json')) return error('Use the permit page.', 403)

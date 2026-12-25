@@ -202,3 +202,15 @@ export function normalizeRole(role: string | null | undefined): UserRole {
   if (role === 'coordinator' || role === 'user') return 'coordinator'
   throw new ForbiddenError(`Unrecognized role '${role ?? 'none'}'`)
 }
+
+/**
+ * True only for the admin role. Never throws: an unknown role is not admin.
+ * Use this instead of comparing role strings directly.
+ */
+export function isAdminRole(role: string | null | undefined): boolean {
+  try {
+    return normalizeRole(role) === 'admin'
+  } catch {
+    return false
+  }
+}

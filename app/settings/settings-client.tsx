@@ -252,7 +252,8 @@ export function SettingsClient() {
                   value={formData.password}
                   onChange={handleChange}
                   className="pp-input"
-                  minLength={6}
+                  minLength={12}
+                  maxLength={72}
                 />
               </div>
               <div>

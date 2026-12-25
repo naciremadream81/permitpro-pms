@@ -8,7 +8,12 @@ import { enforce, normalizeRole } from '@/lib/permissions'
 import { prisma } from '@/lib/prisma'
 import { storage } from '@/lib/storage'
 import { contractorDocumentSchema } from '@/lib/validations'
-import { handleApiError, requirePermission, validateUploadedFile } from '@/lib/api-security'
+import {
+  fileContentMatchesExtension,
+  handleApiError,
+  requirePermission,
+  validateUploadedFile,
+} from '@/lib/api-security'
 
 // GET /api/contractors/[id]/documents
 export async function GET(_request: NextRequest, props: { params: Promise<{ id: string }> }) {
@@ -85,6 +90,9 @@ export async function POST(request: NextRequest, props: { params: Promise<{ id: 
     })
 
     const buffer = Buffer.from(await file.arrayBuffer())
+    if (!fileContentMatchesExtension(buffer, file.name)) {
+      return NextResponse.json({ error: "The file's contents don't match its type." }, { status: 400 })
+    }
     // Store under a contractor sub-path
     const storagePath = await storage.save(buffer, file.name, params.id, 'contractors')
 

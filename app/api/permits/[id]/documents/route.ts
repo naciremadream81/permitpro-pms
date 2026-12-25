@@ -12,7 +12,12 @@ import { storage, getMimeType } from '@/lib/storage'
 import { documentCategoryEnum } from '@/lib/validations'
 import { requirementAppliesToPermitType } from '@/lib/checklist-engine'
 import { randomBytes } from 'crypto'
-import { handleApiError, requirePermission, validateUploadedFile } from '@/lib/api-security'
+import {
+  fileContentMatchesExtension,
+  handleApiError,
+  requirePermission,
+  validateUploadedFile,
+} from '@/lib/api-security'
 
 // GET /api/permits/[id]/documents - List all documents for a permit
 export async function GET(request: NextRequest, props: { params: Promise<{ id: string }> }) {
@@ -137,6 +142,9 @@ export async function POST(request: NextRequest, props: { params: Promise<{ id: 
     // Convert file to buffer
     const arrayBuffer = await file.arrayBuffer()
     const buffer = Buffer.from(arrayBuffer)
+    if (!fileContentMatchesExtension(buffer, file.name)) {
+      return NextResponse.json({ error: "The file's contents don't match its type." }, { status: 400 })
+    }
 
     // Resolve version parent before writing to storage so a rejected parent
     // (wrong package / missing id) cannot leave an orphan blob on disk.

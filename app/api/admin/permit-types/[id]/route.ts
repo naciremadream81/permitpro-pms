@@ -4,43 +4,33 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server'
-import { getSession } from '@/lib/auth-helpers'
+import { requireAdmin } from '@/lib/auth-helpers'
+import { handleApiError } from '@/lib/api-security'
 import { prisma } from '@/lib/prisma'
+import { permitTypeUpdateSchema } from '@/lib/validations'
 
 export async function PATCH(request: NextRequest, props: { params: Promise<{ id: string }> }) {
   const params = await props.params;
   try {
-    const session = await getSession()
-    if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-    if (session.user?.role !== 'admin')
-      return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+    await requireAdmin()
 
-    const body = await request.json()
-    const { label, description, isActive } = body
+    const data = permitTypeUpdateSchema.parse(await request.json())
 
     const updated = await prisma.permitTypeDefinition.update({
       where: { id: params.id },
-      data: {
-        ...(label !== undefined       ? { label }       : {}),
-        ...(description !== undefined ? { description } : {}),
-        ...(isActive !== undefined    ? { isActive }    : {}),
-      },
+      data,
     })
 
     return NextResponse.json({ data: updated })
   } catch (error) {
-    console.error('PATCH /api/admin/permit-types/[id]:', error)
-    return NextResponse.json({ error: 'Failed to update permit type' }, { status: 500 })
+    return handleApiError(error, 'Failed to update permit type', { notFoundMessage: 'Not found' })
   }
 }
 
 export async function DELETE(_request: NextRequest, props: { params: Promise<{ id: string }> }) {
   const params = await props.params;
   try {
-    const session = await getSession()
-    if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-    if (session.user?.role !== 'admin')
-      return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+    await requireAdmin()
 
     const type = await prisma.permitTypeDefinition.findUnique({ where: { id: params.id } })
     if (!type) return NextResponse.json({ error: 'Not found' }, { status: 404 })
@@ -55,7 +45,6 @@ export async function DELETE(_request: NextRequest, props: { params: Promise<{ i
 
     return NextResponse.json({ data: updated })
   } catch (error) {
-    console.error('DELETE /api/admin/permit-types/[id]:', error)
-    return NextResponse.json({ error: 'Failed to delete permit type' }, { status: 500 })
+    return handleApiError(error, 'Failed to delete permit type')
   }
 }
