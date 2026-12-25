@@ -15,7 +15,8 @@ import type { Action, Resource } from '@/lib/permissions'
  *
  * JWT sessions alone are sticky: a demoted or deleted user would otherwise
  * keep their previous privileges until sign-out or token expiry. All API
- * auth helpers go through this path so authorization always uses the live role.
+ * auth helpers go through this path so authorization always uses the live role,
+ * and sessions from before the user's last password change are rejected.
  */
 export async function getSession() {
   const session = await auth()
@@ -25,11 +26,17 @@ export async function getSession() {
 
   const user = await prisma.user.findUnique({
     where: { id: session.user.id },
-    select: { role: true },
+    select: { role: true, tokenVersion: true },
   })
 
   // Deleted accounts must not retain API access via a stale JWT.
   if (!user) {
+    return null
+  }
+
+  // A password change bumps tokenVersion, which signs out every session
+  // issued before it.
+  if ((session.user.tokenVersion ?? 0) !== user.tokenVersion) {
     return null
   }
 

@@ -8,6 +8,8 @@ import { AppLayout } from '@/components/layout/app-layout'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { prisma } from '@/lib/prisma'
+import { getSession } from '@/lib/auth-helpers'
+import { redirect } from 'next/navigation'
 import Link from 'next/link'
 
 async function getCustomers(searchParams: { [key: string]: string | string[] | undefined }) {
@@ -45,6 +47,11 @@ export default async function CustomersPage(
     searchParams: Promise<{ [key: string]: string | string[] | undefined }>
   }
 ) {
+  // The proxy only checks that the cookie is valid. getSession also rejects
+  // deleted users and sessions revoked by a password change.
+  const session = await getSession()
+  if (!session) redirect('/login')
+
   const searchParams = await props.searchParams;
   const data = await getCustomers(searchParams)
 

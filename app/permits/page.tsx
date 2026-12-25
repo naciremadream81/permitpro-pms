@@ -9,6 +9,8 @@ import { PageHeader } from '@/components/layout/page-header'
 import { StatusBadge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { prisma } from '@/lib/prisma'
+import { getSession } from '@/lib/auth-helpers'
+import { redirect } from 'next/navigation'
 import { formatDate, formatPermitType, formatStatus } from '@/lib/utils'
 import {
   COURT_META,
@@ -147,6 +149,11 @@ export default async function PermitsPage(
     searchParams: Promise<{ [key: string]: string | string[] | undefined }>
   }
 ) {
+  // The proxy only checks that the cookie is valid. getSession also rejects
+  // deleted users and sessions revoked by a password change.
+  const session = await getSession()
+  if (!session) redirect('/login')
+
   const searchParams = await props.searchParams
   const data = await getPermits(searchParams)
   const stalledFilter =

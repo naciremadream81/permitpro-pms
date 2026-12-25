@@ -7,23 +7,16 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server'
-import { getSession } from '@/lib/auth-helpers'
+import { requireAdmin } from '@/lib/auth-helpers'
+import { handleApiError } from '@/lib/api-security'
 import { prisma } from '@/lib/prisma'
-import { DocumentCategory } from '@prisma/client'
+import { requirementRestoreSchema, requirementSnapshotSchema } from '@/lib/validations'
 
 export async function POST(request: NextRequest, props: { params: Promise<{ id: string }> }) {
   const params = await props.params;
   try {
-    const session = await getSession()
-    if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-    if (session.user?.role !== 'admin')
-      return NextResponse.json({ error: 'Forbidden — admin only' }, { status: 403 })
-
-    const body = await request.json()
-    const { changeLogId } = body
-
-    if (!changeLogId)
-      return NextResponse.json({ error: 'changeLogId is required' }, { status: 400 })
+    const session = await requireAdmin()
+    const { changeLogId } = requirementRestoreSchema.parse(await request.json())
 
     // Load the snapshot
     const log = await prisma.requirementChangeLog.findUnique({
@@ -32,9 +25,11 @@ export async function POST(request: NextRequest, props: { params: Promise<{ id: 
     if (!log || log.requirementId !== params.id)
       return NextResponse.json({ error: 'Change log entry not found' }, { status: 404 })
 
-    let snapshot: Record<string, unknown>
+    // Only the editable fields are taken from the snapshot, and each is
+    // type-checked, so id/createdAt/jurisdictionId can never be restored.
+    let snapshot
     try {
-      snapshot = JSON.parse(log.snapshot)
+      snapshot = requirementSnapshotSchema.parse(JSON.parse(log.snapshot))
     } catch {
       return NextResponse.json({ error: 'Invalid snapshot data' }, { status: 422 })
     }
@@ -48,24 +43,14 @@ export async function POST(request: NextRequest, props: { params: Promise<{ id: 
     // Restore — only restore editable fields, never id/createdAt/jurisdictionId
     const restored = await prisma.requirement.update({
       where: { id: params.id },
-      data: {
-        documentName:            snapshot.documentName as string,
-        documentCategory:        snapshot.documentCategory as DocumentCategory,
-        permitTypes:             snapshot.permitTypes as string,
-        isRequired:              snapshot.isRequired as boolean,
-        isMandatoryForSubmission: snapshot.isMandatoryForSubmission as boolean,
-        description:             snapshot.description as string | null,
-        helpText:                snapshot.helpText as string | null,
-        order:                   snapshot.order as number,
-        isActive:                snapshot.isActive as boolean,
-      },
+      data: snapshot,
     })
 
     // Log the restore action
     await prisma.requirementChangeLog.create({
       data: {
         requirementId: params.id,
-        changedBy:     session.user.id as string,
+        changedBy:     session.user.id,
         action:        'RESTORED',
         fieldName:     null,
         oldValue:      JSON.stringify(current),
@@ -76,7 +61,6 @@ export async function POST(request: NextRequest, props: { params: Promise<{ id: 
 
     return NextResponse.json({ data: restored })
   } catch (error) {
-    console.error('POST /api/requirements/[id]/restore:', error)
-    return NextResponse.json({ error: 'Restore failed' }, { status: 500 })
+    return handleApiError(error, 'Restore failed')
   }
 }

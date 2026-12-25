@@ -92,6 +92,37 @@ export function validateUploadedFile(
   return { ok: true }
 }
 
+const startsWith = (buf: Uint8Array, sig: number[]) => sig.every((b, i) => buf[i] === b)
+const ascii = (s: string) => [...s].map((c) => c.charCodeAt(0))
+const ZIP = [0x50, 0x4b, 0x03, 0x04] // .docx/.xlsx are ZIP containers
+const OLE = [0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1] // legacy .doc/.xls
+
+const SIGNATURES: Record<string, number[][]> = {
+  '.jpg': [[0xff, 0xd8, 0xff]],
+  '.jpeg': [[0xff, 0xd8, 0xff]],
+  '.png': [[0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]],
+  '.gif': [ascii('GIF87a'), ascii('GIF89a')],
+  '.docx': [ZIP],
+  '.xlsx': [ZIP],
+  '.doc': [OLE],
+  '.xls': [OLE],
+}
+
+/**
+ * Check that a file's leading bytes match its extension, so a renamed file
+ * (an HTML page saved as .pdf, say) is refused. Plain text has no signature;
+ * it is accepted when its first 8 KB contain no NUL bytes. A PDF header
+ * may sit anywhere in the first 1 KB.
+ */
+export function fileContentMatchesExtension(buffer: Uint8Array, fileName: string): boolean {
+  const ext = path.extname(fileName).toLowerCase()
+  if (ext === '.txt') return !buffer.subarray(0, 8192).includes(0)
+  // PDF readers accept up to 1 KB of leading junk before the header.
+  if (ext === '.pdf') return Buffer.from(buffer.subarray(0, 1024)).includes('%PDF-')
+  const signatures = SIGNATURES[ext]
+  return !!signatures && signatures.some((sig) => startsWith(buffer, sig))
+}
+
 /**
  * Bound pagination query params to prevent unbounded result sets.
  */

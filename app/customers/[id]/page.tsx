@@ -8,7 +8,8 @@
 import { AppLayout } from '@/components/layout/app-layout'
 import { CustomerDetailClient } from './customer-detail-client'
 import { prisma } from '@/lib/prisma'
-import { notFound } from 'next/navigation'
+import { getSession } from '@/lib/auth-helpers'
+import { notFound, redirect } from 'next/navigation'
 
 async function getCustomer(id: string) {
   const customer = await prisma.customer.findUnique({
@@ -36,6 +37,11 @@ export default async function CustomerDetailPage(
     params: Promise<{ id: string }>
   }
 ) {
+  // The proxy only checks that the cookie is valid. getSession also rejects
+  // deleted users and sessions revoked by a password change.
+  const session = await getSession()
+  if (!session) redirect('/login')
+
   const params = await props.params;
   const customer = await getCustomer(params.id)
 

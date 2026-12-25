@@ -3,6 +3,7 @@
 import { useEffect, useState, useMemo } from 'react'
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
+import { useSession } from 'next-auth/react'
 import {
   ChevronRight, Plus, Trash2, ToggleLeft, ToggleRight, Save,
   History, X, RotateCcw, Clock,
@@ -13,6 +14,7 @@ import { AppLayout } from '@/components/layout/app-layout'
 import { PageHeader } from '@/components/layout/page-header'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
+import { isAdminRole } from '@/lib/permissions'
 
 // ── Types ────────────────────────────────────────────────────────────────────
 type DocumentCategory =
@@ -84,6 +86,7 @@ function EditableRequirementRow({
   onToggle,
   onDelete,
   onShowHistory,
+  isAdmin = false,
 }: {
   req: Requirement
   onSave: (id: string, updates: Partial<Requirement>) => Promise<void>
@@ -185,7 +188,8 @@ function EditableRequirementRow({
           : <span className="text-xs text-muted">—</span>}
       </td>
       <td className="px-4 py-2.5 text-center">
-        <button type="button" onClick={() => onToggle(req.id, req.isActive)} title={req.isActive ? 'Deactivate' : 'Activate'}>
+        <button type="button" onClick={() => onToggle(req.id, req.isActive)} disabled={!isAdmin}
+          title={req.isActive ? 'Deactivate' : 'Activate'} className="disabled:cursor-not-allowed">
           {req.isActive
             ? <ToggleRight className="h-5 w-5 text-accent" />
             : <ToggleLeft className="h-5 w-5 text-muted" />}
@@ -193,18 +197,22 @@ function EditableRequirementRow({
       </td>
       <td className="px-4 py-2.5">
         <div className="flex items-center justify-end gap-1 opacity-0 transition-opacity group-hover:opacity-100">
-          <button type="button" onClick={() => setEditing(true)} title="Edit"
-            className="p-1.5 text-muted transition-colors hover:bg-accent-muted hover:text-accent">
-            <Pencil className="h-3.5 w-3.5" />
-          </button>
+          {isAdmin && (
+            <button type="button" onClick={() => setEditing(true)} title="Edit"
+              className="p-1.5 text-muted transition-colors hover:bg-accent-muted hover:text-accent">
+              <Pencil className="h-3.5 w-3.5" />
+            </button>
+          )}
           <button type="button" onClick={() => onShowHistory(req.id)} title="Version history"
             className="p-1.5 text-muted transition-colors hover:bg-surface-inset hover:text-ink">
             <History className="h-3.5 w-3.5" />
           </button>
-          <button type="button" onClick={() => onDelete(req.id)} title="Delete"
-            className="p-1.5 text-muted transition-colors hover:bg-surface-inset hover:text-destructive">
-            <Trash2 className="h-3.5 w-3.5" />
-          </button>
+          {isAdmin && (
+            <button type="button" onClick={() => onDelete(req.id)} title="Delete"
+              className="p-1.5 text-muted transition-colors hover:bg-surface-inset hover:text-destructive">
+              <Trash2 className="h-3.5 w-3.5" />
+            </button>
+          )}
         </div>
       </td>
     </tr>
@@ -318,7 +326,9 @@ export default function CountyDetailPage() {
   const [error, setError] = useState<string | null>(null)
   const [historyReqId, setHistoryReqId] = useState<string | null>(null)
   const [showInactive, setShowInactive] = useState(false)
-  const isAdmin = true // TODO: wire to session.user.role
+  // Hides edit controls from non-admins. The API enforces admin on every write.
+  const { data: session } = useSession()
+  const isAdmin = isAdminRole(session?.user?.role)
 
   const [newReq, setNewReq] = useState({
     documentName: '',
@@ -438,10 +448,12 @@ export default function CountyDetailPage() {
           title={displayName}
           description={`${countyCode} · FL · ${jurisdiction ? `${totalActive} active requirements` : 'Not seeded'}`}
           actions={
-            <Button onClick={() => setShowAddForm(true)} disabled={!jurisdiction} className="gap-2">
-              <Plus className="h-4 w-4" />
-              Add Requirement
-            </Button>
+            isAdmin ? (
+              <Button onClick={() => setShowAddForm(true)} disabled={!jurisdiction} className="gap-2">
+                <Plus className="h-4 w-4" />
+                Add Requirement
+              </Button>
+            ) : undefined
           }
         />
         {/* Not seeded warning */}

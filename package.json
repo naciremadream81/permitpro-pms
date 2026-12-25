@@ -9,7 +9,7 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test lib/readiness-checklist-invariants.test.ts lib/readiness-catalog-invariants.test.ts lib/critical-bug-invariants.test.ts lib/storage-path.test.ts lib/court.test.ts lib/database-compatibility.test.ts lib/permit-detail-v4.test.ts lib/postgres-integration.test.ts scripts/ci/check-dependency-diff.test.ts lib/repo-hygiene.test.ts",
+    "test": "tsx --test lib/readiness-checklist-invariants.test.ts lib/readiness-catalog-invariants.test.ts lib/critical-bug-invariants.test.ts lib/storage-path.test.ts lib/security-hardening.test.ts lib/court.test.ts lib/database-compatibility.test.ts lib/permit-detail-v4.test.ts lib/postgres-integration.test.ts scripts/ci/check-dependency-diff.test.ts lib/repo-hygiene.test.ts",
     "db:setup": "./setup-db.sh",
     "db:seed": "tsx prisma/seed.ts",
     "db:backfill-demo-jurisdictions": "tsx scripts/backfill-demo-jurisdictions.ts",
@@ -53,7 +53,7 @@
     "sharp@<0.35.4": "0.35.4",
     "postcss": "8.5.35",
     "deepmerge-ts": "8.0.2",
-    "mysql2": "3.24.4",
+    "mysql2": "3.27.0",
     "effect": "3.22.6",
     "readdir-glob": "4.0.0"
   },
