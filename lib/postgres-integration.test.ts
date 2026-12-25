@@ -53,6 +53,37 @@ test('Postgres integration', { skip: !enabled && 'set PG_INTEGRATION=1 with a mi
     assert.equal(await authenticateUser(`nobody${Date.now()}@test.local`, 'x'), null)
   })
 
+  await t.test('concurrent wrong passwords cannot exceed the attempt limit', async () => {
+    const { authenticateUser, hashPassword, MAX_FAILED_LOGINS } = await import('./auth')
+    const email = `burst${Date.now()}@test.local`
+    const user = await prisma.user.create({
+      data: { email, name: 'Burst', role: 'coordinator', passwordHash: await hashPassword('right-password') },
+    })
+
+    // Regression: the lock used to be checked before bcrypt ran, so every
+    // attempt in a simultaneous burst was checked. Now each attempt must
+    // claim one of MAX_FAILED_LOGINS slots first.
+    const results = await Promise.all(
+      Array.from({ length: 30 }, (_, i) => authenticateUser(email, `wrong-${i}`))
+    )
+    assert.ok(results.every((r) => r === null))
+    const after = await prisma.user.findUniqueOrThrow({ where: { id: user.id } })
+    assert.equal(after.failedLogins, MAX_FAILED_LOGINS)
+    assert.ok(after.lockedUntil && after.lockedUntil > new Date())
+    assert.equal(await authenticateUser(email, 'right-password'), null)
+  })
+
+  await t.test('only MAX_FAILED_LOGINS concurrent attempts can claim a slot', async () => {
+    const { reserveLoginAttempt, hashPassword, MAX_FAILED_LOGINS } = await import('./auth')
+    const email = `slots${Date.now()}@test.local`
+    await prisma.user.create({
+      data: { email, name: 'Slots', role: 'coordinator', passwordHash: await hashPassword('x-password') },
+    })
+    const claimed = await Promise.all(Array.from({ length: 30 }, () => reserveLoginAttempt(email)))
+    assert.equal(claimed.filter(Boolean).length, MAX_FAILED_LOGINS)
+    assert.equal(await reserveLoginAttempt(`nobody${Date.now()}@test.local`), false)
+  })
+
   await t.test('every Florida form option resolves and supports all nine permit types', async () => {
     const { resolvePermitCounty } = await import('./permit-county')
     const { FLORIDA_COUNTIES } = await import('./florida-counties')

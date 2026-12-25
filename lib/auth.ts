@@ -44,11 +44,37 @@ function dummyHash(): Promise<string> {
 }
 
 /**
+ * Claim one of the MAX_FAILED_LOGINS attempt slots for an account before its
+ * password is checked. Returns false when the account does not exist, is
+ * locked, or every slot is taken.
+ *
+ * The claim is a single conditional UPDATE. Postgres re-checks the WHERE
+ * clause under the row lock, so however many requests arrive at once, at
+ * most MAX_FAILED_LOGINS of them get a slot. A slot is released only by a
+ * successful sign-in; a failed attempt keeps it.
+ */
+export async function reserveLoginAttempt(email: string): Promise<boolean> {
+  const now = new Date()
+  // An expired lock gives the account a fresh set of attempts.
+  await prisma.user.updateMany({
+    where: { email, lockedUntil: { lte: now } },
+    data: { failedLogins: 0, lockedUntil: null },
+  })
+  const { count } = await prisma.user.updateMany({
+    where: { email, lockedUntil: null, failedLogins: { lt: MAX_FAILED_LOGINS } },
+    data: { failedLogins: { increment: 1 } },
+  })
+  return count === 1
+}
+
+/**
  * Authenticate a user with email and password.
  *
- * Locks the account for LOCKOUT_MS after MAX_FAILED_LOGINS consecutive
- * failures. State lives in the database, so the limit holds across every
- * server instance. A successful sign-in resets the counter.
+ * Each attempt must first claim a slot (reserveLoginAttempt), so an account
+ * gets at most MAX_FAILED_LOGINS password checks, even from simultaneous
+ * requests. Once they are used up the account locks for LOCKOUT_MS. State
+ * lives in the database, so the limit holds across every server instance.
+ * A successful sign-in resets the counter.
  *
  * @param email - User email
  * @param password - Plain text password
@@ -59,24 +85,27 @@ export async function authenticateUser(email: string, password: string) {
     where: { email },
   })
 
-  if (user?.lockedUntil && user.lockedUntil > new Date()) {
+  if (!user) {
+    // Same bcrypt cost as a wrong password, so timing does not reveal
+    // which emails are registered.
+    await verifyPassword(password, await dummyHash())
     return null
   }
 
-  const isValid = await verifyPassword(password, user?.passwordHash || (await dummyHash()))
-  if (!user || !user.passwordHash || !isValid) {
-    if (user) {
-      await recordFailedLogin(user.id)
-    }
+  if (!(await reserveLoginAttempt(email))) {
     return null
   }
 
-  if (user.failedLogins > 0 || user.lockedUntil) {
-    await prisma.user.update({
-      where: { id: user.id },
-      data: { failedLogins: 0, lockedUntil: null },
-    })
+  const isValid = !!user.passwordHash && (await verifyPassword(password, user.passwordHash))
+  if (!isValid) {
+    await lockIfLimitReached(user.id)
+    return null
   }
+
+  await prisma.user.update({
+    where: { id: user.id },
+    data: { failedLogins: 0, lockedUntil: null },
+  })
 
   // Return user without password hash or lockout bookkeeping
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -84,20 +113,10 @@ export async function authenticateUser(email: string, password: string) {
   return userWithoutPassword
 }
 
-/**
- * Count a failed sign-in and lock the account once the limit is reached.
- * The increment is atomic, so concurrent guesses cannot slip past the limit.
- */
-async function recordFailedLogin(userId: string): Promise<void> {
-  const { failedLogins } = await prisma.user.update({
-    where: { id: userId },
-    data: { failedLogins: { increment: 1 } },
-    select: { failedLogins: true },
+/** Lock the account once every attempt slot has been spent on a failure. */
+async function lockIfLimitReached(userId: string): Promise<void> {
+  await prisma.user.updateMany({
+    where: { id: userId, lockedUntil: null, failedLogins: { gte: MAX_FAILED_LOGINS } },
+    data: { lockedUntil: new Date(Date.now() + LOCKOUT_MS) },
   })
-  if (failedLogins >= MAX_FAILED_LOGINS) {
-    await prisma.user.update({
-      where: { id: userId },
-      data: { failedLogins: 0, lockedUntil: new Date(Date.now() + LOCKOUT_MS) },
-    })
-  }
 }
