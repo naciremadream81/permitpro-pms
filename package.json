@@ -28,7 +28,7 @@
     "@fontsource/barlow-condensed": "^5.3.1",
     "@google-cloud/storage": "^9.1.0",
     "google-auth-library": "11.4.1",
-    "@hookform/resolvers": "^5.2.2",
+    "@hookform/resolvers": "^7.0.26",
     "@prisma/adapter-pg": "^7.10.0",
     "@prisma/client": "7.10.1",
     "@types/archiver": "^8.0.0",
