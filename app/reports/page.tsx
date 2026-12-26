@@ -145,13 +145,10 @@ function Th({
   label, field, sort, onSort,
 }: { label: string; field: string; sort: { by: string; dir: 'asc' | 'desc' }; onSort: (f: string) => void }) {
   return (
-    <th
-      className="px-3 py-2 text-left text-xs font-medium text-muted uppercase tracking-wide cursor-pointer select-none whitespace-nowrap hover:text-ink"
-      onClick={() => onSort(field)}
-    >
-      <span className="inline-flex items-center gap-1">
+    <th className="px-3 py-2 text-left text-xs font-medium text-muted uppercase tracking-wide whitespace-nowrap" aria-sort={sort.by === field ? (sort.dir === 'asc' ? 'ascending' : 'descending') : 'none'}>
+      <button type="button" onClick={() => onSort(field)} className="inline-flex min-h-9 items-center gap-1 rounded-md px-1 text-left hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]">
         {label} <SortIcon field={field} sort={sort} />
-      </span>
+      </button>
     </th>
   )
 }
@@ -161,14 +158,23 @@ function Th({
 function PipelineReport() {
   const [rows, setRows] = useState<PipelineRow[]>([])
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
   const [sort, setSort] = useState<{ by: string; dir: 'asc' | 'desc' }>({ by: 'daysIdle', dir: 'desc' })
 
   const load = useCallback(async () => {
     setLoading(true)
-    const res = await fetch('/api/reports/pipeline')
-    const json = await res.json()
-    setRows(json.data ?? [])
-    setLoading(false)
+    setError(null)
+    try {
+      const res = await fetch('/api/reports/pipeline')
+      if (!res.ok) throw new Error('Unable to retrieve the package pipeline.')
+      const json = await res.json()
+      if (!Array.isArray(json.data)) throw new Error('Unexpected report response.')
+      setRows(json.data)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Report unavailable.')
+    } finally {
+      setLoading(false)
+    }
   }, [])
 
   useEffect(() => { load() }, [load])
@@ -187,10 +193,11 @@ function PipelineReport() {
   })
 
   if (loading) return <TableSkeleton cols={8} />
+  if (error) return <p role="alert" className="rounded-lg border border-destructive p-4 text-sm text-destructive">{error} <button type="button" className="underline" onClick={load}>Retry</button></p>
 
   return (
-    <div className="overflow-x-auto">
-      <p className="text-sm text-muted mb-3">{rows.length} active packages</p>
+    <div className="overflow-x-auto rounded-xl border border-border bg-surface p-3 shadow-sm">
+      <p className="text-sm text-muted mb-3">{rows.length} open packages (including submitted and in-review)</p>
       <table className="w-full text-sm">
         <thead className="border-b bg-surface-inset">
           <tr>
@@ -242,15 +249,24 @@ function PipelineReport() {
 function StalledReport() {
   const [rows, setRows] = useState<StalledRow[]>([])
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
   const [days, setDays] = useState(3)
   const [sort, setSort] = useState<{ by: string; dir: 'asc' | 'desc' }>({ by: 'daysIdle', dir: 'desc' })
 
   const load = useCallback(async () => {
     setLoading(true)
-    const res = await fetch(`/api/reports/stalled?days=${days}`)
-    const json = await res.json()
-    setRows(json.data ?? [])
-    setLoading(false)
+    setError(null)
+    try {
+      const res = await fetch(`/api/reports/stalled?days=${days}`)
+      if (!res.ok) throw new Error('Unable to retrieve stalled packages.')
+      const json = await res.json()
+      if (!Array.isArray(json.data)) throw new Error('Unexpected report response.')
+      setRows(json.data)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Report unavailable.')
+    } finally {
+      setLoading(false)
+    }
   }, [days])
 
   useEffect(() => { load() }, [load])
@@ -269,6 +285,7 @@ function StalledReport() {
   })
 
   if (loading) return <TableSkeleton cols={6} />
+  if (error) return <p role="alert" className="rounded-lg border border-destructive p-4 text-sm text-destructive">{error} <button type="button" className="underline" onClick={load}>Retry</button></p>
 
   return (
     <div className="space-y-3">
@@ -327,13 +344,27 @@ function ContractorComplianceReport() {
   const [rows, setRows] = useState<ContractorComplianceRow[]>([])
   const [loading, setLoading] = useState(true)
 
-  useEffect(() => {
-    fetch('/api/reports/contractor-compliance')
-      .then(r => r.json())
-      .then(j => { setRows(j.data ?? []); setLoading(false) })
+  const [error, setError] = useState<string | null>(null)
+  const load = useCallback(async () => {
+    setLoading(true)
+    setError(null)
+    try {
+      const response = await fetch('/api/reports/contractor-compliance')
+      if (!response.ok) throw new Error('Unable to load report.')
+      const result = await response.json()
+      if (!Array.isArray(result.data)) throw new Error('Unexpected report response.')
+      setRows(result.data)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Report unavailable.')
+    } finally {
+      setLoading(false)
+    }
   }, [])
+  useEffect(() => { void load() }, [load])
 
   if (loading) return <TableSkeleton cols={7} />
+  if (error) return <p role="alert" className="rounded-lg border border-destructive p-4 text-sm text-destructive">{error} <button type="button" className="underline" onClick={load}>Retry</button></p>
+  if (rows.length === 0) return <p className="rounded-xl border border-border bg-surface p-6 text-sm text-muted">No records available for this report.</p>
 
   const expired = rows.filter(r => r.overallStatus === 'expired').length
   const expiring = rows.filter(r => r.overallStatus === 'expiring').length
@@ -401,13 +432,27 @@ function ReviewPerformanceReport() {
   const [rows, setRows] = useState<ReviewPerformanceRow[]>([])
   const [loading, setLoading] = useState(true)
 
-  useEffect(() => {
-    fetch('/api/reports/review-performance')
-      .then(r => r.json())
-      .then(j => { setRows(j.data ?? []); setLoading(false) })
+  const [error, setError] = useState<string | null>(null)
+  const load = useCallback(async () => {
+    setLoading(true)
+    setError(null)
+    try {
+      const response = await fetch('/api/reports/review-performance')
+      if (!response.ok) throw new Error('Unable to load report.')
+      const result = await response.json()
+      if (!Array.isArray(result.data)) throw new Error('Unexpected report response.')
+      setRows(result.data)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Report unavailable.')
+    } finally {
+      setLoading(false)
+    }
   }, [])
+  useEffect(() => { void load() }, [load])
 
   if (loading) return <TableSkeleton cols={7} />
+  if (error) return <p role="alert" className="rounded-lg border border-destructive p-4 text-sm text-destructive">{error} <button type="button" className="underline" onClick={load}>Retry</button></p>
+  if (rows.length === 0) return <p className="rounded-xl border border-border bg-surface p-6 text-sm text-muted">No records available for this report.</p>
 
   return (
     <div className="overflow-x-auto">
@@ -483,6 +528,7 @@ function SavedViewsPanel({ activeType, onLoad }: {
   const [saveName, setSaveName] = useState('')
   const [saveShared, setSaveShared] = useState(false)
   const [saving, setSaving] = useState(false)
+  const [saveError, setSaveError] = useState<string | null>(null)
 
   async function refresh() {
     const res = await fetch('/api/reports/saved')
@@ -496,25 +542,37 @@ function SavedViewsPanel({ activeType, onLoad }: {
   async function saveView() {
     if (!saveName.trim()) return
     setSaving(true)
-    await fetch('/api/reports/saved', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        name: saveName.trim(),
-        isShared: saveShared,
-        reportType: activeType.toUpperCase().replace(/-/g, '_') as string,
-        filters: '{}',
-        columns: '[]',
-      }),
-    })
-    setSaveName('')
-    setSaveShared(false)
-    setSaving(false)
-    await refresh()
+    setSaveError(null)
+    try {
+      const response = await fetch('/api/reports/saved', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: saveName.trim(),
+          isShared: saveShared,
+          reportType: ({ pipeline: 'PACKAGE_PIPELINE', stalled: 'STALLED_PACKAGES', 'contractor-compliance': 'CONTRACTOR_COMPLIANCE', 'review-performance': 'REVIEW_PERFORMANCE' } as const)[activeType],
+          filters: '{}',
+          columns: '[]',
+        }),
+      })
+      if (!response.ok) throw new Error('Unable to save this report view.')
+      setSaveName('')
+      setSaveShared(false)
+      await refresh()
+    } catch (error) {
+      setSaveError(error instanceof Error ? error.message : 'Unable to save this view.')
+    } finally {
+      setSaving(false)
+    }
   }
 
   async function deleteReport(id: string) {
-    await fetch(`/api/reports/saved/${id}`, { method: 'DELETE' })
+    if (!window.confirm('Delete this saved view?')) return
+    const response = await fetch(`/api/reports/saved/${id}`, { method: 'DELETE' })
+    if (!response.ok) {
+      setSaveError('Unable to delete this saved view.')
+      return
+    }
     setReports(prev => prev.filter(r => r.id !== id))
   }
 
@@ -545,6 +603,7 @@ function SavedViewsPanel({ activeType, onLoad }: {
           <Bookmark className="h-3.5 w-3.5 mr-1" />
           {saving ? 'Saving…' : 'Save View'}
         </Button>
+        {saveError && <p role="alert" className="text-xs text-destructive">{saveError}</p>}
       </div>
 
       {/* Saved list */}
@@ -574,6 +633,7 @@ function SavedViewsPanel({ activeType, onLoad }: {
                 </button>
                 <button
                   onClick={() => deleteReport(r.id)}
+                  aria-label={`Delete saved view ${r.name}`}
                   className="opacity-0 group-hover:opacity-100 text-muted hover:text-destructive p-0.5 transition-opacity"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
@@ -590,7 +650,7 @@ function SavedViewsPanel({ activeType, onLoad }: {
 // ─── Main Page ────────────────────────────────────────────────────────────────
 
 const TABS: { id: ReportType; label: string; icon: React.ReactNode; description: string }[] = [
-  { id: 'pipeline', label: 'Package Pipeline', icon: <BarChart3 className="h-4 w-4" />, description: 'All active packages with operational metrics' },
+  { id: 'pipeline', label: 'Package Pipeline', icon: <BarChart3 className="h-4 w-4" />, description: 'All open packages, including those submitted to jurisdictions' },
   { id: 'stalled', label: 'Stalled Packages', icon: <Clock className="h-4 w-4" />, description: 'Packages with no recent activity' },
   { id: 'contractor-compliance', label: 'Contractor Compliance', icon: <ShieldAlert className="h-4 w-4" />, description: 'License and insurance expiry status' },
   { id: 'review-performance', label: 'Review Performance', icon: <Star className="h-4 w-4" />, description: 'Per-reviewer approval and SLA metrics' },
@@ -633,17 +693,19 @@ export default function ReportsPage() {
           }
         />
 
-        <div className="flex gap-8 items-start pt-5">
+        <div className="flex flex-col gap-6 pt-5 lg:flex-row lg:items-start">
           {/* Main panel */}
           <div className="flex-1 min-w-0">
             {/* Tabs */}
-            <div className="flex gap-0 border-b border-border">
+            <div className="flex gap-1 overflow-x-auto border-b border-border" role="tablist" aria-label="Report categories">
               {TABS.map(tab => (
                 <button
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id)}
+                  role="tab"
+                  aria-selected={activeTab === tab.id}
                   className={cn(
-                    'flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 -mb-px transition-colors',
+                    'flex shrink-0 items-center gap-2 whitespace-nowrap rounded-t-lg px-4 py-3 text-sm font-medium border-b-2 -mb-px transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]',
                     activeTab === tab.id
                       ? 'border-accent text-accent'
                       : 'border-transparent text-muted hover:text-ink hover:border-border'
@@ -656,7 +718,7 @@ export default function ReportsPage() {
             </div>
 
             {/* Report section */}
-            <section aria-label={activeTabConfig.label} className="pt-5">
+            <section aria-label={activeTabConfig.label} role="tabpanel" className="pt-5">
               <div className="flex items-center gap-2">
                 {activeTabConfig.icon}
                 <h2 className="text-xs font-bold uppercase tracking-[0.1em] text-ink">
@@ -674,7 +736,7 @@ export default function ReportsPage() {
           </div>
 
           {/* Saved views sidebar */}
-          <div className="w-56 flex-shrink-0 border-l border-border pl-6">
+          <div className="w-full flex-shrink-0 rounded-xl border border-border bg-surface p-5 shadow-sm lg:w-64">
             <p className="text-xs font-bold uppercase tracking-[0.1em] text-ink">Saved Views</p>
             <div className="mt-4">
               <SavedViewsPanel activeType={activeTab} onLoad={handleLoadSaved} />
