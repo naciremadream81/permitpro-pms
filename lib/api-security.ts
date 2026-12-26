@@ -11,7 +11,10 @@ import type { Session } from 'next-auth'
 import { ForbiddenError, UnauthorizedError, enforce, normalizeRole } from '@/lib/permissions'
 import type { Action, Resource } from '@/lib/permissions'
 
-export const MAX_UPLOAD_BYTES = 50 * 1024 * 1024 // 50MB
+// Keep in step with experimental.proxyClientMaxBodySize in next.config.mjs,
+// which must leave room for multipart overhead, and below Cloud Run's 32 MiB
+// request cap on App Hosting.
+export const MAX_UPLOAD_BYTES = 30 * 1024 * 1024 // 30MB
 export const MAX_PAGE_LIMIT = 100
 
 const ALLOWED_UPLOAD_EXTENSIONS = new Set([
@@ -121,6 +124,27 @@ export function fileContentMatchesExtension(buffer: Uint8Array, fileName: string
   if (ext === '.pdf') return Buffer.from(buffer.subarray(0, 1024)).includes('%PDF-')
   const signatures = SIGNATURES[ext]
   return !!signatures && signatures.some((sig) => startsWith(buffer, sig))
+}
+
+/**
+ * Parse an upload request's multipart body. Returns null when the body can't
+ * be parsed, which almost always means it went past the proxy's body limit
+ * and arrived cut off; the caller answers 413 instead of a generic 500.
+ */
+export async function readUploadForm(request: Request): Promise<FormData | null> {
+  try {
+    return await request.formData()
+  } catch {
+    return null
+  }
+}
+
+/** Response for an upload whose body was too large to read. */
+export function uploadTooLargeResponse(): NextResponse {
+  return NextResponse.json(
+    { error: `File size exceeds maximum of ${MAX_UPLOAD_BYTES / 1024 / 1024}MB` },
+    { status: 413 }
+  )
 }
 
 /**

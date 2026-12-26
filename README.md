@@ -442,7 +442,7 @@ npx prisma generate
 ### File Upload Issues
 
 - Check `STORAGE_ROOT` directory exists and is writable
-- Verify file size limits (default: 50MB)
+- Verify file size limits (default: 30MB; see `MAX_UPLOAD_BYTES` and `proxyClientMaxBodySize`)
 - Check disk space
 
 ## License

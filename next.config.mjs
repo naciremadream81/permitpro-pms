@@ -21,6 +21,13 @@ const nextConfig = {
   // Loaded at runtime from node_modules (traced into the standalone build).
   serverExternalPackages: ['@google-cloud/storage'],
   poweredByHeader: false,
+  experimental: {
+    // proxy.ts makes Next.js buffer each request body, by default only up to
+    // 10 MB; larger uploads reached the route cut off and failed. 31 MB fits
+    // a 30 MB file (MAX_UPLOAD_BYTES in lib/api-security.ts) plus multipart
+    // overhead, and stays under Cloud Run's 32 MiB request cap.
+    proxyClientMaxBodySize: '31mb',
+  },
   async headers() {
     return [{ source: '/:path*', headers: securityHeaders }];
   },

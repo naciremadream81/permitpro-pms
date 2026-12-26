@@ -5,7 +5,7 @@
 
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
-import { fileContentMatchesExtension } from './api-security'
+import { fileContentMatchesExtension, readUploadForm, uploadTooLargeResponse } from './api-security'
 import { isAdminRole } from './permissions'
 import {
   userSchema,
@@ -41,6 +41,25 @@ describe('fileContentMatchesExtension', () => {
   it('only finds a PDF header within the first 1 KB', () => {
     const late = Buffer.concat([Buffer.alloc(1100, 0x20), Buffer.from('%PDF-1.4')])
     assert.equal(fileContentMatchesExtension(late, 'late.pdf'), false)
+  })
+})
+
+describe('readUploadForm', () => {
+  it('returns null for a cut-off multipart body, answered with 413', async () => {
+    const req = new Request('http://localhost/upload', {
+      method: 'POST',
+      headers: { 'content-type': 'multipart/form-data; boundary=x' },
+      body: '--x\r\nContent-Disposition: form-data; name="file"; filename="a.pdf"\r\n\r\n%PDF-1.4',
+    })
+    assert.equal(await readUploadForm(req), null)
+    assert.equal(uploadTooLargeResponse().status, 413)
+  })
+
+  it('parses a complete body', async () => {
+    const body = new FormData()
+    body.set('file', new File(['%PDF-1.4'], 'a.pdf'))
+    const form = await readUploadForm(new Request('http://localhost/upload', { method: 'POST', body }))
+    assert.ok(form?.get('file') instanceof File)
   })
 })
 
