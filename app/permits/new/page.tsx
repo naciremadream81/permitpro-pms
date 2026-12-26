@@ -96,6 +96,7 @@ export default function NewPermitPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    if (loading) return
     setError('')
     setLoading(true)
 
@@ -107,44 +108,28 @@ export default function NewPermitPage() {
         throw new Error('Customer name is required')
       }
 
+      if (!formData.contractorId || !formData.projectName.trim() || !formData.projectAddress.trim() || !formData.county) {
+        throw new Error('Select a contractor and county, and enter a project name and address.')
+      }
       const customerName = formData.customerName.trim()
 
-      // Try to search for existing customer by name
-      // If search fails for any reason, we'll create the customer directly
-      try {
-        const searchResponse = await fetch(`/api/customers?search=${encodeURIComponent(customerName)}`)
-        
-        if (searchResponse.ok) {
-          const searchData = await searchResponse.json()
-          const existingCustomer = searchData.data?.find(
-            (c: Customer) => c.name.toLowerCase() === customerName.toLowerCase()
-          )
-          
-          if (existingCustomer) {
-            // Use existing customer
-            customerId = existingCustomer.id
-          } else {
-            // Customer not found, create new one
-            customerId = await createCustomer(customerName)
-          }
-        } else {
-          // Search failed (might be auth issue), try to create customer directly
-          const errorText = await searchResponse.text().catch(() => 'Unknown error')
-          console.warn(`Customer search failed (${searchResponse.status}): ${errorText}. Creating customer directly.`)
-          customerId = await createCustomer(customerName)
-        }
-      } catch (searchError) {
-        // If search throws an error (network, etc.), try to create customer directly
-        console.warn('Customer search error, creating customer directly:', searchError)
-        customerId = await createCustomer(customerName)
-      }
+      // Never create a customer when lookup fails: a failed lookup is not evidence of absence.
+      const searchResponse = await fetch(`/api/customers?search=${encodeURIComponent(customerName)}`)
+      if (!searchResponse.ok) throw new Error('Unable to check existing customers. Please retry.')
+      const searchData = await searchResponse.json()
+      if (!Array.isArray(searchData.data)) throw new Error('Unexpected customer lookup response.')
+      const matches = searchData.data.filter(
+        (customer: Customer) => customer.name.trim().toLowerCase() === customerName.toLowerCase()
+      )
+      if (matches.length > 1) throw new Error('Multiple customers have this name. Resolve duplicate customer records before continuing.')
+      customerId = matches.length === 1 ? matches[0].id : await createCustomer(customerName)
 
       // Step 2: Create permit with the customer ID
       const submitData: Record<string, unknown> = {
         customerId,
         contractorId: formData.contractorId,
-        projectName: formData.projectName,
-        projectAddress: formData.projectAddress,
+        projectName: formData.projectName.trim(),
+        projectAddress: formData.projectAddress.trim(),
         permitType: formData.permitType,
         status: formData.status,
         internalStage: formData.internalStage,
@@ -203,7 +188,7 @@ export default function NewPermitPage() {
     return (
       <AppLayout>
         <div className="flex items-center justify-center py-12">
-          <p className="text-gray-600">Loading form data...</p>
+          <p className="text-muted">Loading form data...</p>
         </div>
       </AppLayout>
     )
@@ -211,9 +196,9 @@ export default function NewPermitPage() {
 
   return (
     <AppLayout>
-      <div className="space-y-6">
-        <div className="flex items-center justify-between">
-          <h1 className="text-3xl font-bold text-gray-900">New Permit</h1>
+      <div className="mx-auto max-w-4xl space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h1 className="text-3xl font-bold text-ink">New Permit</h1>
           <Link href="/permits">
             <Button variant="outline">Cancel</Button>
           </Link>
@@ -226,15 +211,15 @@ export default function NewPermitPage() {
           <CardContent>
             <form onSubmit={handleSubmit} className="space-y-6">
               {error && (
-                <div className="rounded-md bg-red-50 p-4">
-                  <p className="text-sm text-red-800">{error}</p>
+                <div role="alert" className="rounded-lg border border-destructive p-4">
+                  <p className="text-sm text-destructive">{error}</p>
                 </div>
               )}
 
               {/* Customer Name (Text Input) */}
               <div>
-                <label htmlFor="customerName" className="block text-sm font-medium text-gray-700 mb-1">
-                  Customer Name <span className="text-red-500">*</span>
+                <label htmlFor="customerName" className="block text-sm font-medium text-ink mb-1">
+                  Customer Name <span className="text-destructive">*</span>
                 </label>
                 <input
                   type="text"
@@ -243,18 +228,18 @@ export default function NewPermitPage() {
                   required
                   value={formData.customerName}
                   onChange={handleChange}
-                  className="w-full rounded-md border border-gray-300 px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-blue-500"
+                  className="w-full rounded-md border border-border bg-surface px-3 py-2.5 text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)]"
                   placeholder="Enter customer name (e.g., ABC Development LLC)"
                 />
-                <p className="mt-1 text-xs text-gray-500">
+                <p className="mt-1 text-xs text-muted">
                   Enter the customer name. A new customer will be created if one doesn&apos;t exist.
                 </p>
               </div>
 
               {/* Contractor Selection */}
               <div>
-                <label htmlFor="contractorId" className="block text-sm font-medium text-gray-700 mb-1">
-                  Contractor <span className="text-red-500">*</span>
+                <label htmlFor="contractorId" className="block text-sm font-medium text-ink mb-1">
+                  Contractor <span className="text-destructive">*</span>
                 </label>
                 <select
                   id="contractorId"
@@ -262,7 +247,7 @@ export default function NewPermitPage() {
                   required
                   value={formData.contractorId}
                   onChange={handleChange}
-                  className="w-full rounded-md border border-gray-300 px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-blue-500"
+                  className="w-full rounded-md border border-border bg-surface px-3 py-2.5 text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)]"
                 >
                   <option value="">Select a contractor...</option>
                   {contractors.map((contractor) => (
@@ -275,8 +260,8 @@ export default function NewPermitPage() {
 
               {/* Project Name */}
               <div>
-                <label htmlFor="projectName" className="block text-sm font-medium text-gray-700 mb-1">
-                  Project Name <span className="text-red-500">*</span>
+                <label htmlFor="projectName" className="block text-sm font-medium text-ink mb-1">
+                  Project Name <span className="text-destructive">*</span>
                 </label>
                 <input
                   type="text"
@@ -285,15 +270,15 @@ export default function NewPermitPage() {
                   required
                   value={formData.projectName}
                   onChange={handleChange}
-                  className="w-full rounded-md border border-gray-300 px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-blue-500"
+                  className="w-full rounded-md border border-border bg-surface px-3 py-2.5 text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)]"
                   placeholder="e.g., Office Building Renovation"
                 />
               </div>
 
               {/* Project Address */}
               <div>
-                <label htmlFor="projectAddress" className="block text-sm font-medium text-gray-700 mb-1">
-                  Project Address <span className="text-red-500">*</span>
+                <label htmlFor="projectAddress" className="block text-sm font-medium text-ink mb-1">
+                  Project Address <span className="text-destructive">*</span>
                 </label>
                 <input
                   type="text"
@@ -302,15 +287,15 @@ export default function NewPermitPage() {
                   required
                   value={formData.projectAddress}
                   onChange={handleChange}
-                  className="w-full rounded-md border border-gray-300 px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-blue-500"
+                  className="w-full rounded-md border border-border bg-surface px-3 py-2.5 text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)]"
                   placeholder="e.g., 123 Main Street, City, State ZIP"
                 />
               </div>
 
               {/* Permit Type */}
               <div>
-                <label htmlFor="permitType" className="block text-sm font-medium text-gray-700 mb-1">
-                  Permit Type <span className="text-red-500">*</span>
+                <label htmlFor="permitType" className="block text-sm font-medium text-ink mb-1">
+                  Permit Type <span className="text-destructive">*</span>
                 </label>
                 <select
                   id="permitType"
@@ -318,7 +303,7 @@ export default function NewPermitPage() {
                   required
                   value={formData.permitType}
                   onChange={handleChange}
-                  className="w-full rounded-md border border-gray-300 px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-blue-500"
+                  className="w-full rounded-md border border-border bg-surface px-3 py-2.5 text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)]"
                 >
                   <option value="Building">Building</option>
                   <option value="Electrical">Electrical</option>
@@ -334,15 +319,16 @@ export default function NewPermitPage() {
 
               {/* County */}
               <div>
-                <label htmlFor="county" className="block text-sm font-medium text-gray-700 mb-1">
-                  County
+                <label htmlFor="county" className="block text-sm font-medium text-ink mb-1">
+                  County <span className="text-destructive">*</span>
                 </label>
                 <select
                   id="county"
                   name="county"
+                  required
                   value={formData.county}
                   onChange={handleChange}
-                  className="w-full rounded-md border border-gray-300 px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-blue-500"
+                  className="w-full rounded-md border border-border bg-surface px-3 py-2.5 text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)]"
                 >
                   <option value="">Select a county...</option>
                   {FLORIDA_COUNTIES.map((c) => (
@@ -357,7 +343,7 @@ export default function NewPermitPage() {
 
               {/* Jurisdiction Notes */}
               <div>
-                <label htmlFor="jurisdictionNotes" className="block text-sm font-medium text-gray-700 mb-1">
+                <label htmlFor="jurisdictionNotes" className="block text-sm font-medium text-ink mb-1">
                   Jurisdiction Notes
                 </label>
                 <textarea
@@ -366,14 +352,14 @@ export default function NewPermitPage() {
                   rows={3}
                   value={formData.jurisdictionNotes}
                   onChange={handleChange}
-                  className="w-full rounded-md border border-gray-300 px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-blue-500"
+                  className="w-full rounded-md border border-border bg-surface px-3 py-2.5 text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)]"
                   placeholder="Any special requirements or notes about the jurisdiction..."
                 />
               </div>
 
               {/* Target Issue Date */}
               <div>
-                <label htmlFor="targetIssueDate" className="block text-sm font-medium text-gray-700 mb-1">
+                <label htmlFor="targetIssueDate" className="block text-sm font-medium text-ink mb-1">
                   Target Issue Date
                 </label>
                 <input
@@ -382,13 +368,13 @@ export default function NewPermitPage() {
                   name="targetIssueDate"
                   value={formData.targetIssueDate}
                   onChange={handleChange}
-                  className="w-full rounded-md border border-gray-300 px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-blue-500"
+                  className="w-full rounded-md border border-border bg-surface px-3 py-2.5 text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)]"
                 />
               </div>
 
               {/* Billing Notes */}
               <div>
-                <label htmlFor="billingNotes" className="block text-sm font-medium text-gray-700 mb-1">
+                <label htmlFor="billingNotes" className="block text-sm font-medium text-ink mb-1">
                   Billing Notes
                 </label>
                 <textarea
@@ -397,7 +383,7 @@ export default function NewPermitPage() {
                   rows={2}
                   value={formData.billingNotes}
                   onChange={handleChange}
-                  className="w-full rounded-md border border-gray-300 px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-blue-500"
+                  className="w-full rounded-md border border-border bg-surface px-3 py-2.5 text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)]"
                   placeholder="Any notes for the billing department..."
                 />
               </div>
@@ -414,7 +400,7 @@ export default function NewPermitPage() {
                     Cancel
                   </Button>
                 </Link>
-                <Button type="submit" disabled={loading}>
+                <Button type="submit" disabled={loading || contractors.length === 0}>
                   {loading ? 'Creating...' : 'Create Permit'}
                 </Button>
               </div>
