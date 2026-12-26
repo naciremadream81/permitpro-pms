@@ -10,7 +10,7 @@ export function SiteFooter() {
       <div className="flex flex-col gap-3 text-xs text-muted sm:flex-row sm:items-center sm:justify-between">
         <div>
           <p className="font-medium text-ink">{siteConfig.legalName}</p>
-          {siteConfig.address && <p className="mt-0.5">{siteConfig.address}</p>}
+          <p className="mt-0.5">{siteConfig.address}</p>
           <p className="mt-1">
             <a
               href={`mailto:${siteConfig.supportEmail}`}
@@ -18,17 +18,13 @@ export function SiteFooter() {
             >
               {siteConfig.supportEmail}
             </a>
-            {siteConfig.phone && (
-              <>
-                {' · '}
-                <a
-                  href={`tel:${siteConfig.phone.replace(/\D/g, '')}`}
-                  className="underline-offset-2 hover:text-ink hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)]"
-                >
-                  {siteConfig.phone}
-                </a>
-              </>
-            )}
+            {' · '}
+            <a
+              href={`tel:${siteConfig.phone.replace(/\D/g, '')}`}
+              className="underline-offset-2 hover:text-ink hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)]"
+            >
+              {siteConfig.phone}
+            </a>
           </p>
           <p className="mt-2">
             © {siteConfig.copyrightYear} {siteConfig.legalName}. All rights
