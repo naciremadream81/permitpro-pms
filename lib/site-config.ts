@@ -14,10 +14,10 @@ export const siteConfig = {
     'PermitPro LLC',
   address:
     process.env.NEXT_PUBLIC_BUSINESS_ADDRESS ??
-    '123 Business Plaza, Suite 100, Miami, FL 33101, United States',
+    '',
   email:
     process.env.NEXT_PUBLIC_BUSINESS_EMAIL ?? 'legal@permitpro.icu',
-  phone: process.env.NEXT_PUBLIC_BUSINESS_PHONE ?? '+1 (305) 555-0100',
+  phone: process.env.NEXT_PUBLIC_BUSINESS_PHONE ?? '',
   supportEmail:
     process.env.NEXT_PUBLIC_SUPPORT_EMAIL ?? 'support@permitpro.icu',
 
