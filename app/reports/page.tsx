@@ -500,6 +500,7 @@ function SavedViewsPanel({ activeType, onLoad }: {
   const [saveName, setSaveName] = useState('')
   const [saveShared, setSaveShared] = useState(false)
   const [saving, setSaving] = useState(false)
+  const [saveError, setSaveError] = useState<string | null>(null)
 
   async function refresh() {
     const res = await fetch('/api/reports/saved')
@@ -513,25 +514,37 @@ function SavedViewsPanel({ activeType, onLoad }: {
   async function saveView() {
     if (!saveName.trim()) return
     setSaving(true)
-    await fetch('/api/reports/saved', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        name: saveName.trim(),
-        isShared: saveShared,
-        reportType: activeType.toUpperCase().replace(/-/g, '_') as string,
-        filters: '{}',
-        columns: '[]',
-      }),
-    })
-    setSaveName('')
-    setSaveShared(false)
-    setSaving(false)
-    await refresh()
+    setSaveError(null)
+    try {
+      const response = await fetch('/api/reports/saved', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: saveName.trim(),
+          isShared: saveShared,
+          reportType: ({ pipeline: 'PACKAGE_PIPELINE', stalled: 'STALLED_PACKAGES', 'contractor-compliance': 'CONTRACTOR_COMPLIANCE', 'review-performance': 'REVIEW_PERFORMANCE' } as const)[activeType],
+          filters: '{}',
+          columns: '[]',
+        }),
+      })
+      if (!response.ok) throw new Error('Unable to save this report view.')
+      setSaveName('')
+      setSaveShared(false)
+      await refresh()
+    } catch (error) {
+      setSaveError(error instanceof Error ? error.message : 'Unable to save this view.')
+    } finally {
+      setSaving(false)
+    }
   }
 
   async function deleteReport(id: string) {
-    await fetch(`/api/reports/saved/${id}`, { method: 'DELETE' })
+    if (!window.confirm('Delete this saved view?')) return
+    const response = await fetch(`/api/reports/saved/${id}`, { method: 'DELETE' })
+    if (!response.ok) {
+      setSaveError('Unable to delete this saved view.')
+      return
+    }
     setReports(prev => prev.filter(r => r.id !== id))
   }
 
@@ -562,6 +575,7 @@ function SavedViewsPanel({ activeType, onLoad }: {
           <Bookmark className="h-3.5 w-3.5 mr-1" />
           {saving ? 'Saving…' : 'Save View'}
         </Button>
+        {saveError && <p role="alert" className="text-xs text-destructive">{saveError}</p>}
       </div>
 
       {/* Saved list */}
@@ -591,6 +605,7 @@ function SavedViewsPanel({ activeType, onLoad }: {
                 </button>
                 <button
                   onClick={() => deleteReport(r.id)}
+                  aria-label={`Delete saved view ${r.name}`}
                   className="opacity-0 group-hover:opacity-100 text-muted hover:text-destructive p-0.5 transition-opacity"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
