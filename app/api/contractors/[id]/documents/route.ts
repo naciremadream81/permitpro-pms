@@ -11,7 +11,9 @@ import { contractorDocumentSchema } from '@/lib/validations'
 import {
   fileContentMatchesExtension,
   handleApiError,
+  readUploadForm,
   requirePermission,
+  uploadTooLargeResponse,
   validateUploadedFile,
 } from '@/lib/api-security'
 
@@ -65,7 +67,8 @@ export async function POST(request: NextRequest, props: { params: Promise<{ id: 
     if (!contractor)
       return NextResponse.json({ error: 'Contractor not found' }, { status: 404 })
 
-    const formData = await request.formData()
+    const formData = await readUploadForm(request)
+    if (!formData) return uploadTooLargeResponse()
     const file = formData.get('file') as File | null
     if (!file)
       return NextResponse.json({ error: 'No file provided' }, { status: 400 })

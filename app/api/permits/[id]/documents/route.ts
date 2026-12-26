@@ -15,7 +15,9 @@ import { randomBytes } from 'crypto'
 import {
   fileContentMatchesExtension,
   handleApiError,
+  readUploadForm,
   requirePermission,
+  uploadTooLargeResponse,
   validateUploadedFile,
 } from '@/lib/api-security'
 
@@ -95,7 +97,8 @@ export async function POST(request: NextRequest, props: { params: Promise<{ id: 
     }
 
     // Parse form data
-    const formData = await request.formData()
+    const formData = await readUploadForm(request)
+    if (!formData) return uploadTooLargeResponse()
     const file = formData.get('file') as File | null
     const category = formData.get('category') as string
     const notes = formData.get('notes') as string | null
