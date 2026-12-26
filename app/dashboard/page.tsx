@@ -316,12 +316,12 @@ function PackageRow({ pkg, court }: { pkg: BoardPackage; court: Court }) {
         <span className="block truncate text-xs text-muted">{pkg.contractor.companyName}</span>
       </span>
 
-      <span className="hidden md:block">
+      <span className="col-start-2 md:col-auto">
         <StatusBadge status={pkg.status} />
       </span>
 
-      <span className={cn('hidden truncate text-[13px] md:block', stalled ? 'font-semibold text-urgent' : 'text-ink')}>
-        {nextAction}
+      <span className={cn('col-start-2 text-[13px] md:col-auto md:truncate', stalled ? 'font-semibold text-urgent' : 'text-ink')}>
+        <span className="text-muted md:hidden">Next: </span>{nextAction}
       </span>
     </Link>
   )
@@ -330,7 +330,7 @@ function PackageRow({ pkg, court }: { pkg: BoardPackage; court: Court }) {
 function CourtGroup({ court, packages }: { court: Court; packages: BoardPackage[] }) {
   const meta = COURT_META[court]
   return (
-    <section className="pt-8" aria-label={meta.label}>
+    <section className="mt-6 rounded-xl border border-border bg-surface p-4 shadow-card md:p-6" aria-label={meta.label}>
       <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1">
         <div className={cn('flex h-7 w-7 items-center justify-center rounded text-sm font-bold text-white flex-shrink-0', meta.barClass)}>
           {packages.length}
@@ -376,8 +376,7 @@ export default async function DashboardPage() {
     courtCounts.contractor += s._count
   }
 
-  const usingTeamFallback = role === 'admin' && data.myPackages.length === 0
-  const boardPackages = usingTeamFallback ? data.teamPackages : data.myPackages
+  const boardPackages = role === 'admin' ? data.teamPackages : data.myPackages
   const groups = groupByCourt(boardPackages)
   const hasNotices =
     data.stalledCount > 0 || data.contractorAlerts > 0 || data.openReviewComments > 0
@@ -398,7 +397,7 @@ export default async function DashboardPage() {
         />
 
         {hasNotices && (
-          <section aria-label="Notices" className="pt-4">
+          <section aria-label="Notices" className="space-y-2 pt-4">
             <p className="text-xs font-semibold uppercase tracking-[0.08em] text-muted">
               Notices — requires action
             </p>
@@ -423,7 +422,7 @@ export default async function DashboardPage() {
                 <b className="font-semibold">
                   {data.contractorAlerts} contractor compliance doc{data.contractorAlerts !== 1 ? 's' : ''}
                 </b>{' '}
-                expire within {COMPLIANCE_WARN_DAYS} days
+                are expired or expire within {COMPLIANCE_WARN_DAYS} days
               </NoticeRow>
             )}
             {data.openReviewComments > 0 && (
@@ -446,9 +445,9 @@ export default async function DashboardPage() {
           <DistributionBar counts={courtCounts} />
         </div>
 
-        {usingTeamFallback && data.teamPackages.length > 0 && (
+        {role === 'admin' && data.teamPackages.length > 0 && (
           <p className="pt-4 text-sm text-muted">
-            No packages assigned to you personally — showing the team pipeline.
+            Showing the team pipeline, including unassigned packages.
           </p>
         )}
 
@@ -528,7 +527,7 @@ export default async function DashboardPage() {
         <div className="mt-12 flex flex-wrap justify-between gap-2 border-t border-border pt-3 text-[11px] font-medium text-muted">
           <span>
             {data.contractorAlerts > 0
-              ? `${data.contractorAlerts} compliance doc${data.contractorAlerts !== 1 ? 's' : ''} expiring — see Contractors`
+              ? `${data.contractorAlerts} compliance doc${data.contractorAlerts !== 1 ? 's' : ''} expired or expiring — see Contractors`
               : 'Contractor compliance: no expirations within 30 days'}
           </span>
           <span>PermitPro PMS · Operations Board</span>
