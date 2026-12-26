@@ -7,7 +7,7 @@
 
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { AppLayout } from '@/components/layout/app-layout'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -30,6 +30,7 @@ interface Contractor {
 export default function NewPermitPage() {
   const router = useRouter()
   const [loading, setLoading] = useState(false)
+  const submitting = useRef(false)
   const [error, setError] = useState('')
   const [contractors, setContractors] = useState<Contractor[]>([])
   const [loadingData, setLoadingData] = useState(true)
@@ -96,7 +97,8 @@ export default function NewPermitPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (loading) return
+    if (submitting.current) return
+    submitting.current = true
     setError('')
     setLoading(true)
 
@@ -155,7 +157,7 @@ export default function NewPermitPage() {
       })
 
       if (!response.ok) {
-        const errorData = await response.json()
+        const errorData = await response.json().catch(() => ({}))
         throw new Error(errorData.error || 'Failed to create permit')
       }
 
@@ -163,13 +165,14 @@ export default function NewPermitPage() {
       
       // Reset loading state before redirect
       // This ensures the button state is correct if user navigates back
-      setLoading(false)
+      // Keep submission locked until navigation completes.
       
       // Redirect to the new permit detail page
       router.push(`/permits/${result.data.id}`)
       router.refresh()
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to create permit')
+      submitting.current = false
       setLoading(false)
     }
   }
@@ -198,7 +201,7 @@ export default function NewPermitPage() {
     <AppLayout>
       <div className="mx-auto max-w-4xl space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h1 className="text-3xl font-bold text-ink">New Permit</h1>
+          <div><h1 className="text-3xl font-bold text-ink">New Permit</h1><p className="mt-1 text-sm text-muted">Enter project details to start your permit package and jurisdiction checklist.</p></div>
           <Link href="/permits">
             <Button variant="outline">Cancel</Button>
           </Link>
@@ -209,13 +212,15 @@ export default function NewPermitPage() {
             <CardTitle>Permit Information</CardTitle>
           </CardHeader>
           <CardContent>
-            <form onSubmit={handleSubmit} className="space-y-6">
+            <form onSubmit={handleSubmit} className="space-y-6" aria-busy={loading}>
               {error && (
                 <div role="alert" className="rounded-lg border border-destructive p-4">
                   <p className="text-sm text-destructive">{error}</p>
                 </div>
               )}
 
+              {!loadingData && contractors.length === 0 && <p role="status" className="rounded-lg border border-border bg-surface-inset p-4 text-sm text-ink">No contractors are available. <Link href="/contractors" className="font-medium underline">Open contractors</Link> to check or add a contractor before creating a permit.</p>}
+              <fieldset disabled={loading} className="space-y-6">
               {/* Customer Name (Text Input) */}
               <div>
                 <label htmlFor="customerName" className="block text-sm font-medium text-ink mb-1">
@@ -388,13 +393,14 @@ export default function NewPermitPage() {
                 />
               </div>
 
+              </fieldset>
               {/* Form Actions */}
               <FormDataNotice
                 purpose="Project and customer information is stored to prepare and track permit packages."
                 thirdParty="Project addresses may be sent to Esri ArcGIS for geocoding and Florida property parcel lookup when you use property lookup features."
               />
 
-              <div className="flex items-center justify-end gap-4 border-t pt-4">
+              <div className="flex flex-wrap items-center justify-end gap-4 border-t pt-4">
                 <Link href="/permits">
                   <Button type="button" variant="outline" disabled={loading}>
                     Cancel
