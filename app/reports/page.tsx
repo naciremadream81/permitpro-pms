@@ -344,13 +344,27 @@ function ContractorComplianceReport() {
   const [rows, setRows] = useState<ContractorComplianceRow[]>([])
   const [loading, setLoading] = useState(true)
 
-  useEffect(() => {
-    fetch('/api/reports/contractor-compliance')
-      .then(r => r.json())
-      .then(j => { setRows(j.data ?? []); setLoading(false) })
+  const [error, setError] = useState<string | null>(null)
+  const load = useCallback(async () => {
+    setLoading(true)
+    setError(null)
+    try {
+      const response = await fetch('/api/reports/contractor-compliance')
+      if (!response.ok) throw new Error('Unable to load report.')
+      const result = await response.json()
+      if (!Array.isArray(result.data)) throw new Error('Unexpected report response.')
+      setRows(result.data)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Report unavailable.')
+    } finally {
+      setLoading(false)
+    }
   }, [])
+  useEffect(() => { void load() }, [load])
 
   if (loading) return <TableSkeleton cols={7} />
+  if (error) return <p role="alert" className="rounded-lg border border-destructive p-4 text-sm text-destructive">{error} <button type="button" className="underline" onClick={load}>Retry</button></p>
+  if (rows.length === 0) return <p className="rounded-xl border border-border bg-surface p-6 text-sm text-muted">No records available for this report.</p>
 
   const expired = rows.filter(r => r.overallStatus === 'expired').length
   const expiring = rows.filter(r => r.overallStatus === 'expiring').length
@@ -418,13 +432,27 @@ function ReviewPerformanceReport() {
   const [rows, setRows] = useState<ReviewPerformanceRow[]>([])
   const [loading, setLoading] = useState(true)
 
-  useEffect(() => {
-    fetch('/api/reports/review-performance')
-      .then(r => r.json())
-      .then(j => { setRows(j.data ?? []); setLoading(false) })
+  const [error, setError] = useState<string | null>(null)
+  const load = useCallback(async () => {
+    setLoading(true)
+    setError(null)
+    try {
+      const response = await fetch('/api/reports/review-performance')
+      if (!response.ok) throw new Error('Unable to load report.')
+      const result = await response.json()
+      if (!Array.isArray(result.data)) throw new Error('Unexpected report response.')
+      setRows(result.data)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Report unavailable.')
+    } finally {
+      setLoading(false)
+    }
   }, [])
+  useEffect(() => { void load() }, [load])
 
   if (loading) return <TableSkeleton cols={7} />
+  if (error) return <p role="alert" className="rounded-lg border border-destructive p-4 text-sm text-destructive">{error} <button type="button" className="underline" onClick={load}>Retry</button></p>
+  if (rows.length === 0) return <p className="rounded-xl border border-border bg-surface p-6 text-sm text-muted">No records available for this report.</p>
 
   return (
     <div className="overflow-x-auto">
